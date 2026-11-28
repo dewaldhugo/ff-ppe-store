@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="60" height="38" viewBox="0 0 60 38" role="img" aria-label="Mastercard">
+  <title>Mastercard</title>
+  <rect x="0.5" y="0.5" width="59" height="37" rx="6" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <svg x="6" y="6" width="48" height="26" viewBox="0 0 48 30" fill="none"><path d="M28.81 6.35H19.19V23.65H28.81V6.35Z" fill="#FF5F00"/><path d="M19.8 15C19.8 11.49 21.45 8.36 24 6.35C22.13 4.88 19.77 4 17.2 4C11.12 4 6.2 8.92 6.2 15C6.2 21.08 11.12 26 17.2 26C19.77 26 22.13 25.12 24 23.65C21.45 21.64 19.8 18.51 19.8 15Z" fill="#EB001B"/><path d="M41.8 15C41.8 21.08 36.88 26 30.8 26C28.23 26 25.87 25.12 24 23.65C26.55 21.64 28.2 18.51 28.2 15C28.2 11.49 26.55 8.36 24 6.35C25.87 4.88 28.23 4 30.8 4C36.88 4 41.8 8.92 41.8 15Z" fill="#F79E1B"/>
+  </svg>
+</svg>

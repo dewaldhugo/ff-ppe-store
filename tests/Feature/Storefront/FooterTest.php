@@ -133,15 +133,19 @@ it('fixes the address, phone and email in config/store.php, with no environment 
     }
 });
 
-it('shows the supplied card picture in the footer, next to the copyright, with its own description', function (): void {
+it('shows the payment badges in the footer, next to the copyright: Stripe, Visa, Mastercard and American Express', function (): void {
     $html = $this->get(route('about'))->assertOk()->getContent();
 
     preg_match('#<footer.*?</footer>#s', $html, $footer);
-    preg_match('#<img[^>]*data-footer-payments[^>]*>#s', $footer[0] ?? '', $image);
+    preg_match('#<ul[^>]*data-footer-payments[^>]*>.*?</ul>#s', $footer[0] ?? '', $list);
+    preg_match_all('#<img[^>]*data-payment-badge="([a-z]+)"[^>]*>#', $list[0] ?? '', $badges, PREG_SET_ORDER);
 
-    expect($image[0] ?? '')->toContain('src="'.asset('images/payments/stripe-cards.png').'"')->toContain('width="722"')->toContain('height="260"')
-        ->toMatch('#alt="[^"]*Visa[^"]*Mastercard[^"]*American Express[^"]*Discover[^"]*"#')
-        ->and(strpos($footer[0], 'data-copyright'))->toBeLessThan(strpos($footer[0], 'data-footer-payments'))
-        ->and(is_file(public_path('images/payments/stripe-cards.png')))->toBeTrue()
-        ->and(getimagesize(public_path('images/payments/stripe-cards.png'))[0])->toBe(722);
+    expect($list[0] ?? '')->toContain('aria-label="Accepted payment methods"')
+        ->and(array_column($badges, 1))->toBe(['stripe', 'visa', 'mastercard', 'amex'])
+        ->and(strpos($footer[0], 'data-copyright'))->toBeLessThan(strpos($footer[0], 'data-footer-payments'));
+
+    foreach ($badges as [$tag, $name]) {
+        expect($tag)->toContain('src="'.asset('images/payments/badge-'.$name.'.svg').'"')->toContain('width="60"')->toContain('height="38"')->toMatch('#alt="[^"]+"#')
+            ->and(is_file(public_path('images/payments/badge-'.$name.'.svg')))->toBeTrue();
+    }
 });
