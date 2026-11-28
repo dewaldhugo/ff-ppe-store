@@ -110,6 +110,25 @@ it('has a Videos page listing every active video, none of them autoplaying', fun
         ->and($html)->not->toContain('Hidden')->not->toMatch('/<video[^>]*\sautoplay/')->toContain('data-video-caption');
 });
 
+it('shows the videos on the Videos page in a random order on each load, every active one each time', function (): void {
+    foreach (range(1, 6) as $n) {
+        homeVideo(['label' => "Video {$n}", 'url' => "https://cdn.example.test/v{$n}.mp4", 'position' => $n]);
+    }
+
+    $orders = [];
+
+    foreach (range(1, 30) as $ignored) {
+        preg_match_all('#data-video-label="([^"]+)"#', $this->get(route('videos'))->assertOk()->getContent(), $found);
+
+        // Always all six, whatever the order.
+        expect($found[1])->toHaveCount(6)->and(array_unique($found[1]))->toHaveCount(6);
+
+        $orders[implode(',', $found[1])] = true;
+    }
+
+    // The list order is by position, but the page is shuffled: 30 loads of six videos do not all come out the same.
+    expect(count($orders))->toBeGreaterThan(1);
+});
 it('has the Videos page in the standard list when none have been added', function (): void {
     $html = $this->get(route('videos'))->assertOk()->getContent();
 
