@@ -132,3 +132,20 @@ it('fixes the address, phone and email in config/store.php, with no environment 
         expect($text)->not->toContain('STORE_ADDRESS=')->not->toContain('STORE_PHONE=')->not->toContain('STORE_EMAIL=');
     }
 });
+
+it('shows the card logos that are on disk in the footer, next to the copyright, and never a broken image', function (): void {
+    $html = $this->get(route('about'))->assertOk()->getContent();
+
+    preg_match('#<footer.*?</footer>#s', $html, $footer);
+    preg_match('#<ul[^>]*data-footer-payments[^>]*>.*?</ul>#s', $footer[0] ?? '', $logos);
+
+    // Visa and Mastercard files are in public/images/payments; Amex shows only once its official file is added.
+    foreach (['visa', 'mastercard', 'amex'] as $brand) {
+        $onDisk = is_file(public_path("images/payments/{$brand}.svg")) || is_file(public_path("images/payments/{$brand}.png"));
+
+        expect(str_contains($logos[0] ?? '', 'data-payment-logo="'.$brand.'"'))->toBe($onDisk, $brand);
+    }
+
+    expect($footer[0])->toContain('data-footer-payments')
+        ->and(strpos($footer[0], 'data-copyright'))->toBeLessThan(strpos($footer[0], 'data-footer-payments'));
+});
