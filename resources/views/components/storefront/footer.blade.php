@@ -76,16 +76,12 @@
                 <p data-company-number>Company Registration Number: 13184904.</p>
             </div>
 
-            {{-- The cards taken, as one supplied picture (Stripe, Visa, Mastercard, American Express and Discover), unaltered: public/images/payments/stripe-cards.png. --}}
-            <img
-                src="{{ asset('images/payments/stripe-cards.png') }}"
-                alt="Secure card payments by Stripe: Visa, Mastercard, American Express and Discover"
-                width="722"
-                height="260"
-                loading="lazy"
-                class="h-16 w-auto self-start sm:self-auto"
-                data-footer-payments
-            >
+            {{-- The ways to pay, as small badges (public/images/payments/badge-*.svg: Stripe, Visa, Mastercard, American Express). Each is a whole 60 x 38 card, so it needs no styling of its own. --}}
+            <ul class="flex flex-wrap items-center gap-2.5" aria-label="Accepted payment methods" data-footer-payments>
+                @foreach (['stripe' => 'Stripe', 'visa' => 'Visa', 'mastercard' => 'Mastercard', 'amex' => 'American Express'] as $badge => $label)
+                    <li><img src="{{ asset('images/payments/badge-'.$badge.'.svg') }}" alt="{{ $label }}" title="{{ $label }}" width="60" height="38" loading="lazy" class="h-[38px] w-[60px]" data-payment-badge="{{ $badge }}"></li>
+                @endforeach
+            </ul>
         </x-ui.container>
     </div>
 </footer>
