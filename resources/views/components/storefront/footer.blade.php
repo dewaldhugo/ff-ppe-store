@@ -76,8 +76,16 @@
                 <p data-company-number>Company Registration Number: 13184904.</p>
             </div>
 
-            {{-- The cards the store takes (the checkout's logos, unaltered): drawn only for the files in public/images/payments, so Amex appears once its official file (amex.svg or amex.png) is there. --}}
-            <x-checkout.payment-logos :names="['visa', 'mastercard', 'amex']" class="sm:justify-end" data-footer-payments />
+            {{-- The cards taken, as one supplied picture (Stripe, Visa, Mastercard, American Express and Discover), unaltered: public/images/payments/stripe-cards.png. --}}
+            <img
+                src="{{ asset('images/payments/stripe-cards.png') }}"
+                alt="Secure card payments by Stripe: Visa, Mastercard, American Express and Discover"
+                width="722"
+                height="260"
+                loading="lazy"
+                class="h-16 w-auto self-start sm:self-auto"
+                data-footer-payments
+            >
         </x-ui.container>
     </div>
 </footer>

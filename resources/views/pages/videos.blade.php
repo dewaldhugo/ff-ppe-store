@@ -1,10 +1,12 @@
 {{--
     The Videos page: /videos (route name videos), in the main menu. Every active video of the admin's Home videos list (or the standard
-    list in config/homepage.php while none have been added), in their order, as players that do not start by themselves. Each shows the
+    list in config/homepage.php while none have been added), in a random order on every page load, as players that do not start by themselves. Each shows the
     frame one second in, with its caption and its link. Not shown to search engines while STORE_NOINDEX is true, like every page.
 --}}
 @php
+    // Every active video, in a new random order on each page load (the page is never cached).
     $videos = app(\App\Domain\Catalogue\Home\HomeVideos::class)->active();
+    shuffle($videos);
 @endphp
 
 <x-layouts.storefront title="Videos" description="Short films on safety footwear and the features that matter on site, from toe caps and midsoles to slip resistance.">
