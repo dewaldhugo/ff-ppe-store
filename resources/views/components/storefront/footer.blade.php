@@ -6,8 +6,9 @@
 @endphp
 
 <footer class="surface-dark bg-brand-charcoal text-white">
-    <x-ui.container class="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-5">
-        <div class="space-y-3 text-sm sm:col-span-2 lg:col-span-1">
+    {{-- Two columns even on a phone: the logo and contact details across the top, then Products beside Customer service and Company beside Legal, so the footer is not one long list. Five columns from lg. --}}
+    <x-ui.container class="grid grid-cols-2 gap-x-6 gap-y-8 py-8 sm:gap-10 sm:py-12 lg:grid-cols-5">
+        <div class="col-span-2 space-y-2 text-sm sm:space-y-3 lg:col-span-1">
             <a href="{{ route('home') }}" class="inline-block" data-footer-logo>
                 <x-storefront.logo light />
             </a>
@@ -30,7 +31,7 @@
 
         <nav aria-labelledby="footer-products">
             <h2 id="footer-products" class="{{ $heading }}">Products</h2>
-            <ul class="mt-4 space-y-2 text-sm" data-footer-categories>
+            <ul class="mt-3 space-y-2 text-sm sm:mt-4" data-footer-categories>
                 @foreach ($categories as $category)
                     <li><a href="{{ $category['url'] }}" class="{{ $link }}">{{ $category['name'] }}</a></li>
                 @endforeach
@@ -39,7 +40,7 @@
 
         <nav aria-labelledby="footer-service">
             <h2 id="footer-service" class="{{ $heading }}">Customer service</h2>
-            <ul class="mt-4 space-y-2 text-sm">
+            <ul class="mt-3 space-y-2 text-sm sm:mt-4">
                 <li><a href="{{ route('contact') }}" class="{{ $link }}">Contact</a></li>
                 <li><a href="{{ route('size-guide') }}" class="{{ $link }}">Size Guide</a></li>
                 <li><a href="{{ route('technical-features') }}" class="{{ $link }}">Technical Features</a></li>
@@ -52,14 +53,14 @@
 
         <nav aria-labelledby="footer-company">
             <h2 id="footer-company" class="{{ $heading }}">Company</h2>
-            <ul class="mt-4 space-y-2 text-sm">
+            <ul class="mt-3 space-y-2 text-sm sm:mt-4">
                 <li><a href="{{ route('about') }}" class="{{ $link }}">About</a></li>
             </ul>
         </nav>
 
         <nav aria-labelledby="footer-legal">
             <h2 id="footer-legal" class="{{ $heading }}">Legal</h2>
-            <ul class="mt-4 space-y-2 text-sm">
+            <ul class="mt-3 space-y-2 text-sm sm:mt-4">
                 <li><a href="{{ route('terms') }}" class="{{ $link }}">Terms and Conditions</a></li>
                 <li><a href="{{ route('privacy') }}" class="{{ $link }}">Privacy Policy</a></li>
                 <li><a href="{{ route('cookies') }}" class="{{ $link }}">Cookie Policy</a></li>
