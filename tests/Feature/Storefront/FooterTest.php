@@ -149,3 +149,19 @@ it('shows the payment badges in the footer, next to the copyright: Stripe, Visa,
             ->and(is_file(public_path('images/payments/badge-'.$name.'.svg')))->toBeTrue();
     }
 });
+
+it('lays the footer out in two columns on a phone, with the contact block across the top, and five from lg', function (): void {
+    $html = $this->get(route('about'))->assertOk()->getContent();
+
+    preg_match('#<footer.*?</footer>#s', $html, $footer);
+    preg_match('#<div class="mx-auto[^"]*grid[^"]*"#', $footer[0] ?? '', $grid);
+    preg_match('#<div class="([^"]*)"[^>]*>\s*<a[^>]*data-footer-logo#s', $footer[0] ?? '', $brand);
+
+    expect($grid[0] ?? '')->toContain('grid-cols-2')->toContain('lg:grid-cols-5')->toContain('py-8')->toContain('gap-y-8')
+        ->and($brand[1] ?? '')->toContain('col-span-2')->toContain('lg:col-span-1');
+
+    // All four link groups are still there, each with its heading.
+    foreach (['footer-products', 'footer-service', 'footer-company', 'footer-legal'] as $id) {
+        expect($footer[0])->toContain('id="'.$id.'"');
+    }
+});
