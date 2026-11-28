@@ -69,10 +69,15 @@
     </x-ui.container>
 
     <div class="border-t border-white/20">
-        <x-ui.container class="space-y-2 py-6 text-sm text-white/90">
-            {{-- Fixed wording from the client: it names the company and a year, and does not follow the .env or the date. --}}
-            <p data-copyright>Copyright &copy; Frontline Holdings Ltd. 2021. All rights reserved.</p>
-            <p data-company-number>Company Registration Number: 13184904.</p>
+        <x-ui.container class="flex flex-col gap-4 py-6 text-sm text-white/90 sm:flex-row sm:items-center sm:justify-between">
+            <div class="space-y-2">
+                {{-- Fixed wording from the client: it names the company and a year, and does not follow the .env or the date. --}}
+                <p data-copyright>Copyright &copy; Frontline Holdings Ltd. 2021. All rights reserved.</p>
+                <p data-company-number>Company Registration Number: 13184904.</p>
+            </div>
+
+            {{-- The cards the store takes (the checkout's logos, unaltered): drawn only for the files in public/images/payments, so Amex appears once its official file (amex.svg or amex.png) is there. --}}
+            <x-checkout.payment-logos :names="['visa', 'mastercard', 'amex']" class="sm:justify-end" data-footer-payments />
         </x-ui.container>
     </div>
 </footer>
