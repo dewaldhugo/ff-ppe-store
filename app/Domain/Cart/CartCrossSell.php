@@ -16,7 +16,7 @@ use Lunar\Models\Product;
  */
 final class CartCrossSell
 {
-    public const int LIMIT = 4;
+    public const int LIMIT = 6;
 
     /** How many cart products are asked, so the page does not search for a long cart's every line. */
     private const int FROM = 3;
