@@ -10,9 +10,9 @@ use Lunar\Models\Cart;
 use Lunar\Models\Product;
 
 /**
- * "You may also need" on the cart page: what goes with the products in the cart. It is the product page's related products (the
- * vendors' cross-sell links first, then peers from the same category, RelatedProductIds) of the first few products in the cart,
- * less what is already in the cart, a few from each so one product does not take every place.
+ * "You may also need" on the cart page: what goes with the products in the cart. For each of the first few products in the cart
+ * that is first what goes with its category (socks and insoles with footwear, Complements), then the product page's related products
+ * (the vendors' cross-sell links, then peers from the same category, RelatedProductIds), less what is already in the cart, a few from each so one product does not take every place.
  */
 final class CartCrossSell
 {
@@ -21,7 +21,7 @@ final class CartCrossSell
     /** How many cart products are asked, so the page does not search for a long cart's every line. */
     private const int FROM = 3;
 
-    public function __construct(private readonly RelatedProductIds $related) {}
+    public function __construct(private readonly RelatedProductIds $related, private readonly Complements $complements) {}
 
     /** @return Collection<int, Product> */
     public function for(Cart $cart): Collection
@@ -33,13 +33,18 @@ final class CartCrossSell
         }
 
         $lists = $inCart->take(self::FROM)
-            ->map(fn (int $id): array => array_values(array_diff($this->related->for(Product::query()->findOrFail($id)), $inCart->all())))
+            ->map(function (int $id) use ($inCart): array {
+                $product = Product::query()->findOrFail($id);
+
+                // What goes with it (socks with shoes) comes first, then the product page's related products.
+                return array_values(array_unique(array_diff([...$this->complements->for($product), ...$this->related->for($product)], $inCart->all())));
+            })
             ->all();
 
         // One from each product in turn, then the next of each, so the choice is spread across the cart.
         $ids = [];
 
-        for ($i = 0; count($ids) < self::LIMIT * 2 && $i < RelatedProductIds::MAXIMUM; $i++) {
+        for ($i = 0; count($ids) < self::LIMIT * 2 && $i < RelatedProductIds::MAXIMUM * 2; $i++) {
             foreach ($lists as $list) {
                 if (isset($list[$i]) && ! in_array($list[$i], $ids, true)) {
                     $ids[] = $list[$i];
