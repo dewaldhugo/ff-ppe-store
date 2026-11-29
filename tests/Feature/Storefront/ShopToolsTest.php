@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use App\Domain\Cart\CartCrossSell;
+use App\Domain\Cart\Complements;
+use App\Domain\Catalogue\Collections\CategoryTree;
 use App\Domain\Catalogue\Recent\RecentlyViewed;
 use App\Livewire\Quote\RequestForm;
 use App\Mail\QuoteRequested;
@@ -211,4 +213,16 @@ it('uses UK English and no em dashes in its copy', function (): void {
 
         expect($text)->not->toContain('—')->and($text)->not->toMatch('/\b(color|center|organization|program)\b/i');
     }
+});
+
+it('has rules that only name real leaf categories, and offers socks and insoles with any footwear', function (): void {
+    $leaves = CategoryTree::leaves();
+
+    foreach (Complements::RULES as $from => $targets) {
+        expect($leaves)->toContain($from)->and(array_diff($targets, $leaves))->toBe([]);
+    }
+
+    expect(Complements::categoriesFor('safety-boots'))->toBe(['socks', 'insoles-laces-shoe-care'])
+        ->and(Complements::categoriesFor('casual-footwear'))->toBe(['socks', 'insoles-laces-shoe-care'])
+        ->and(Complements::categoriesFor('no-such-category'))->toBe([]);
 });
