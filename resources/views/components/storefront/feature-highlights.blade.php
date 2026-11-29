@@ -17,7 +17,7 @@
                         <img src="{{ $tile['image'] }}" alt="" width="255" height="260" loading="lazy" class="h-[95px] w-[95px] shrink-0 object-cover sm:h-[109px] sm:w-[109px]">
                         <div>
                             <h3 class="text-sm font-bold uppercase text-brand-teal-light">{{ $tile['title'] }}</h3>
-                            <p class="mt-2 text-[0.70875rem] leading-relaxed">{{ $tile['text'] }}</p>
+                            <p class="mt-2 text-[0.77963rem] leading-relaxed">{{ $tile['text'] }}</p>
                         </div>
                     </li>
                 @endforeach

@@ -14,9 +14,9 @@ final class CategoryCardImage
     public const string DIRECTORY = 'images/categories';
 
     /** Pixel size of the files, used for the width and height attributes. */
-    public const int WIDTH = 263;
+    public const int WIDTH = 640;
 
-    public const int HEIGHT = 318;
+    public const int HEIGHT = 640;
 
     /**
      * @return array{src: string, width: int, height: int}|null
@@ -33,6 +33,7 @@ final class CategoryCardImage
             return null;
         }
 
-        return ['src' => asset($path), 'width' => self::WIDTH, 'height' => self::HEIGHT];
+        // The file's modified time is the version, so a replaced picture is never served from a browser's cache.
+        return ['src' => asset($path).'?v='.filemtime(public_path($path)),'width' => self::WIDTH, 'height' => self::HEIGHT];
     }
 }

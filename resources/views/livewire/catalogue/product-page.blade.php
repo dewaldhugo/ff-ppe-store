@@ -76,7 +76,7 @@
             <h1 id="product-heading" class="flex flex-wrap items-center gap-x-3 gap-y-1 text-3xl font-bold leading-tight tracking-tight">
                 {{ $product->translateAttribute('name') }}
                 @if (($safetyStandard['class'] ?? null) !== null)
-                    <span class="rounded bg-brand-teal-light px-3 text-[1.35rem] text-brand-navy" data-name-class>{{ $safetyStandard['class'] }}</span>
+                    <span class="rounded bg-brand-teal-light px-3 text-[1.485rem] text-brand-navy" data-name-class>{{ $safetyStandard['class'] }}</span>
                 @endif
             </h1>
             <p class="mt-2 text-lg text-ink-muted">{{ $product->translateAttribute('title') }}</p>
@@ -90,7 +90,7 @@
                     @if ($pricesVary)
                         <span class="text-ink-muted">From</span>
                     @endif
-                    <span class="text-[1.944rem] font-semibold text-brand-navy">{{ $price->formatted() }}</span>
+                    <span class="text-[2.1384rem] font-semibold text-brand-navy">{{ $price->formatted() }}</span>
                     <span class="text-sm text-ink-muted">{{ $price->suffix() }}</span>
                 </p>
             @endif

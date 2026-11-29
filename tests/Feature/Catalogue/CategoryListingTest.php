@@ -236,7 +236,7 @@ it('sets the product name on a card at 15px with 6px of space above and below', 
     expect($headings[1])->not->toBeEmpty();
 
     foreach ($headings[1] as $classes) {
-        expect($classes)->toContain('text-[0.84375rem]')->toContain('font-semibold')->toContain('py-1.5');
+        expect($classes)->toContain('text-[0.92813rem]')->toContain('font-semibold')->toContain('py-1.5');
     }
 });
 
