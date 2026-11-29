@@ -66,7 +66,7 @@
                                 @endif
                                 <h3 @class(['text-xl font-bold', 'text-white' => $dark, 'text-ink' => ! $dark])>{{ $item['title'] }}</h3>
                             </div>
-                            <p @class(['mt-2 flex-1 text-[0.81rem]', 'text-white' => $dark, 'text-ink-muted' => ! $dark])>{{ $item['text'] ?? '' }}</p>
+                            <p @class(['mt-2 flex-1 text-[0.891rem]', 'text-white' => $dark, 'text-ink-muted' => ! $dark])>{{ $item['text'] ?? '' }}</p>
                             {{-- The whole card is the link: its stretched ::after covers it. It looks like the site's buttons: teal with navy words, white on hover (light teal on the plain card). --}}
                             <a href="{{ route($item['route']) }}" @class(['mt-5 inline-flex w-fit items-center gap-2 rounded-md px-5 py-2.5 font-semibold transition-colors after:absolute after:inset-0', 'bg-brand-teal-bright text-brand-navy hover:bg-white' => $dark, 'bg-brand-teal text-white hover:bg-brand-navy' => ! $dark])>
                                 {{ $item['link'] ?? $item['title'] }}

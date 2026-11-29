@@ -113,10 +113,10 @@
             {{-- Shifted down, as a block, from the sm breakpoint. Moved up by 10% of the hero's minimum height (3.3rem of 33rem, 3.96rem of 39.6rem on a laptop), so both land on 3.3rem. --}}
             <div data-hero-text class="sm:translate-y-[3.3rem]">
                 {{-- From sm up the heading wraps onto the next line at 60% of the text column's width. On a phone it uses the full width. --}}
-                <h1 id="home-hero-title" class="hero-text-shadow sm:max-w-[60%] text-[1.5777rem] text-white sm:text-[2.2275rem] lg:text-[2.475rem]" data-hero-heading>{{ $heroSet['heading'] }}</h1>
+                <h1 id="home-hero-title" class="hero-text-shadow sm:max-w-[60%] text-[1.73547rem] text-white sm:text-[2.45025rem] lg:text-[2.7225rem]" data-hero-heading>{{ $heroSet['heading'] }}</h1>
                 {{-- Not shown on a phone (below the sm breakpoint, 640px): the heading and the buttons are enough there. --}}
                 @if (filled($heroSet['sub_heading']))
-                    <p class="hero-text-shadow mt-4 hidden max-w-2xl text-[1.11375rem] text-white/90 sm:block" data-hero-subheading>{{ $heroSet['sub_heading'] }}</p>
+                    <p class="hero-text-shadow mt-4 hidden max-w-2xl text-[1.22513rem] text-white/90 sm:block" data-hero-subheading>{{ $heroSet['sub_heading'] }}</p>
                 @endif
 
                 <div class="mt-8 flex flex-wrap gap-4">
