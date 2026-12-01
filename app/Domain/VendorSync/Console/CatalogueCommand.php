@@ -14,9 +14,10 @@ use Illuminate\Console\Command;
 final class CatalogueCommand extends Command
 {
     protected $signature = 'vendorsync:catalogue
-        {vendor : Vendor code (SJ or FS)}
+        {vendor : Vendor code (SJ, FS or BS)}
         {--dry-run : Run everything except the writes and print the counts and a sample}
         {--force : Reprocess products whose payload is unchanged}
+        {--limit= : A test run: read only the first N records of the source. Products it does not reach are not treated as missing}
         {--without-images : Do not queue image jobs after the run}
         {--accept-price-changes= : Apply held price changes for these vendor SKUs (comma separated). Without a value it needs --all}
         {--accept-product= : Apply held price changes for these vendor product IDs (comma separated), as printed in brackets in the report}
@@ -40,11 +41,21 @@ final class CatalogueCommand extends Command
             return self::FAILURE;
         }
 
+        $limit = $this->limit();
+
+        if ($limit === false) {
+            return self::FAILURE;
+        }
+
+        if ($limit !== null) {
+            $this->warn("TEST RUN: only the first {$limit} records of the source are read. Products it does not reach are not treated as missing, and the run is not a baseline for the safety threshold.");
+        }
+
         $started = microtime(true);
         $dryRun = (bool) $this->option('dry-run');
         $report = $importer->run($vendor, $dryRun, (bool) $this->option('force'), accepted: $accepted, onProduct: function (string $name, int $seen, int $total): void {
             $this->line("{$name} ({$seen} of {$total})");
-        });
+        }, limit: $limit);
 
         $this->render($report);
 
@@ -88,6 +99,26 @@ final class CatalogueCommand extends Command
         }
 
         return new AcceptedPrices($skus, $products, $all);
+    }
+
+    /**
+     * The `--limit` option: null when it is not given, false when it is refused (not a whole number of 1 or more).
+     */
+    private function limit(): int|false|null
+    {
+        if (! $this->input->hasParameterOption('--limit')) {
+            return null;
+        }
+
+        $value = trim((string) $this->option('limit'));
+
+        if (preg_match('/^[1-9]\d*$/', $value) !== 1) {
+            $this->error('--limit needs a whole number of 1 or more, for example --limit=200.');
+
+            return false;
+        }
+
+        return (int) $value;
     }
 
     /**

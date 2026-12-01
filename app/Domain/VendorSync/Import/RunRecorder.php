@@ -125,6 +125,8 @@ final class RunRecorder
             ->where('vendor_id', $vendor->id)
             ->where('type', $type)
             ->where('status', RunReport::SUCCEEDED)
+            // A test run (`--limit`) saw only a few records, so it is not what a later run is compared with.
+            ->whereNull('stats->limit')
             ->latest('id')
             ->first();
     }

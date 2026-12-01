@@ -17,6 +17,7 @@ use App\Domain\VendorSync\Models\VendorProduct;
 use App\Domain\VendorSync\Normalisers\PricingRules;
 use App\Domain\VendorSync\Support\RequestTimer;
 use Closure;
+use Generator;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\File;
@@ -50,6 +51,9 @@ final class CatalogueImporter
 
     private AcceptedPrices $accepted;
 
+    /** Set for a test run that reads only the first N records of the source (`--limit`). Null for a normal run. */
+    private ?int $limit = null;
+
     public function __construct(
         private readonly Container $container,
         private readonly RunRecorder $runs,
@@ -66,8 +70,11 @@ final class CatalogueImporter
      *                                                             display name, how many have been seen so far
      *                                                             (1-based) and the total the source reported. Pure
      *                                                             progress output: never affects what is imported.
+     * @param  int|null  $limit  Read only the first N records of the source: a test run. Products the run does not reach are not
+     *                           counted as missing from the feed, the safety threshold is not applied, and the run is never the
+     *                           baseline of a later run's threshold (it records `limit` in its stats).
      */
-    public function run(string $vendorCode, bool $dryRun = false, bool $force = false, ?VendorSource $source = null, AcceptedPrices $accepted = new AcceptedPrices, ?Closure $onProduct = null): RunReport
+    public function run(string $vendorCode, bool $dryRun = false, bool $force = false, ?VendorSource $source = null, AcceptedPrices $accepted = new AcceptedPrices, ?Closure $onProduct = null, ?int $limit = null): RunReport
     {
         $code = strtoupper($vendorCode);
         $source ??= $this->container->make("vendorsync.source.{$code}");
@@ -75,6 +82,7 @@ final class CatalogueImporter
         $mapper = $this->container->make("vendorsync.mapper.{$code}");
 
         $this->accepted = $accepted;
+        $this->limit = $limit !== null && $limit > 0 ? $limit : null;
         $this->timer->reset();
         $this->startedAt = microtime(true);
 
@@ -114,9 +122,12 @@ final class CatalogueImporter
         $run = $this->runs->start($vendor, self::TYPE);
 
         try {
-            $batch = $source->fetch();
-            // Decided from the product count, before any detail is fetched.
-            $this->assertEnoughProducts($vendor, $batch);
+            $batch = $this->limited($source->fetch());
+
+            // Decided from the product count, before any detail is fetched. A test run reads too few records for it to mean anything.
+            if ($this->limit === null) {
+                $this->assertEnoughProducts($vendor, $batch);
+            }
 
             // A fresh writer per run: it memoises option values and settings.
             /** @var CatalogueWriter $writer */
@@ -129,7 +140,10 @@ final class CatalogueImporter
                 });
             });
 
-            $source->completed();
+            // The source archives what it has processed. A test run did not process the whole file, so it must stay.
+            if ($this->limit === null) {
+                $source->completed();
+            }
             $report->finish(RunReport::SUCCEEDED);
         } catch (SourceAborted $exception) {
             $report->finish(RunReport::ABORTED, $exception->getMessage());
@@ -168,9 +182,9 @@ final class CatalogueImporter
 
         try {
             $vendor = Vendor::query()->where('code', $code)->first();
-            $batch = $source->fetch();
+            $batch = $this->limited($source->fetch());
 
-            if ($vendor !== null) {
+            if ($vendor !== null && $this->limit === null) {
                 $this->assertEnoughProducts($vendor, $batch);
             }
 
@@ -206,7 +220,39 @@ final class CatalogueImporter
             'elapsed_seconds' => round($elapsed, 3),
             'peak_memory_mb' => round(memory_get_peak_usage(true) / 1048576, 1),
             ...$report->fetchCounts(),
+            // Recorded only for a test run: RunRecorder::lastSuccessful() skips such a run.
+            ...($this->limit === null ? [] : ['limit' => $this->limit]),
         ];
+    }
+
+    /**
+     * A test run sees only the first records of the source. The source's own generator is left unfinished, so it releases its
+     * files as soon as this one is.
+     */
+    private function limited(SourceBatch $batch): SourceBatch
+    {
+        if ($this->limit === null) {
+            return $batch;
+        }
+
+        return new SourceBatch(min($batch->total, $this->limit), $this->take($batch->records, $this->limit));
+    }
+
+    /**
+     * @param  iterable<RawRecord>  $records
+     * @return Generator<int, RawRecord>
+     */
+    private function take(iterable $records, int $limit): Generator
+    {
+        $taken = 0;
+
+        foreach ($records as $record) {
+            if ($taken++ >= $limit) {
+                return;
+            }
+
+            yield $record;
+        }
     }
 
     /**
@@ -261,7 +307,10 @@ final class CatalogueImporter
             return;
         }
 
-        $this->discontinueMissing($vendor, $present, $writer, $report);
+        // A test run did not look at the whole feed, so nothing it did not reach is missing from it.
+        if ($this->limit === null) {
+            $this->discontinueMissing($vendor, $present, $writer, $report);
+        }
 
         if ($writer !== null && $report->created + $report->updated > 0) {
             $writer->associate($vendor);
