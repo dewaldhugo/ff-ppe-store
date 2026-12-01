@@ -14,6 +14,6 @@ final class CategoryGrid extends Component
 
     public function render(): View
     {
-        return view('components.storefront.category-grid', ['categories' => $this->menu->tree()]);
+        return view('components.storefront.category-grid', ['categories' => $this->menu->tree(), 'counts' => $this->menu->counts()]);
     }
 }

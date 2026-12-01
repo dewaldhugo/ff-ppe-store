@@ -304,7 +304,7 @@
 
                 @foreach ($links as $link)
                     <li class="{{ $navDivider }}">
-                        <a href="{{ route($link['route']) }}" class="{{ $navLink($link['active']) }}" @if ($link['active']) aria-current="page" @endif>{{ $link['label'] }}@if (! empty($link['badge'])) <span class="rounded bg-brand-orange px-1.5 py-0.5 text-[0.61875rem] font-bold leading-none text-brand-navy" data-nav-badge>{{ $link['badge'] }}</span>@endif</a>
+                        <a href="{{ route($link['route']) }}" class="{{ $navLink($link['active']) }}" @if ($link['active']) aria-current="page" @endif>{{ $link['label'] }}@if (! empty($link['badge'])) <span class="rounded bg-brand-orange px-1.5 py-0.5 text-[0.58781rem] font-bold leading-none text-brand-navy" data-nav-badge>{{ $link['badge'] }}</span>@endif</a>
                     </li>
                 @endforeach
             </ul>
@@ -432,7 +432,7 @@
                     </li>
 
                     @foreach ([...$links, ['route' => 'account', 'label' => 'Account', 'active' => request()->routeIs('account')]] as $link)
-                        <li><a href="{{ route($link['route']) }}" class="{{ $drawerLink($link['active']) }}" @if ($link['active']) aria-current="page" @endif>{{ $link['label'] }}@if (! empty($link['badge'])) <span class="rounded bg-brand-orange px-1.5 py-0.5 text-[0.61875rem] font-bold leading-none text-brand-navy" data-nav-badge>{{ $link['badge'] }}</span>@endif</a></li>
+                        <li><a href="{{ route($link['route']) }}" class="{{ $drawerLink($link['active']) }}" @if ($link['active']) aria-current="page" @endif>{{ $link['label'] }}@if (! empty($link['badge'])) <span class="rounded bg-brand-orange px-1.5 py-0.5 text-[0.58781rem] font-bold leading-none text-brand-navy" data-nav-badge>{{ $link['badge'] }}</span>@endif</a></li>
                     @endforeach
                 </ul>
             </nav>

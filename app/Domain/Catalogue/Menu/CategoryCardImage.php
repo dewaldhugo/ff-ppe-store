@@ -34,6 +34,6 @@ final class CategoryCardImage
         }
 
         // The file's modified time is the version, so a replaced picture is never served from a browser's cache.
-        return ['src' => asset($path).'?v='.filemtime(public_path($path)),'width' => self::WIDTH, 'height' => self::HEIGHT];
+        return ['src' => asset($path).'?v='.filemtime(public_path($path)), 'width' => self::WIDTH, 'height' => self::HEIGHT];
     }
 }

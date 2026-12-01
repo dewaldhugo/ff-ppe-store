@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Storage;
 use Lunar\Models\Product;
 use Lunar\Models\Url;
 use Tests\Support\CatalogueFactory;
+use Tests\Support\SearchIndex;
 
 function heroSection(string $html): string
 {
@@ -52,10 +53,10 @@ it('makes the hero 20% taller on desktop and the heading 15% smaller on a phone'
     // Tablet height is unchanged (33rem); from lg it is 33rem x 1.2 = 39.6rem.
     expect($section[0] ?? '')->toContain('sm:min-h-[33rem]')->toContain('lg:min-h-[39.6rem]')
         // Phone heading: 2.0625rem x 0.85 = 1.753rem. Tablet and desktop sizes are unchanged.
-        ->and($heading[1] ?? '')->toContain('text-[1.73547rem]')
-        ->toContain('sm:text-[2.45025rem]')
-        ->toContain('lg:text-[2.7225rem]')
-        ->not->toContain('text-[2.26875rem]');
+        ->and($heading[1] ?? '')->toContain('text-[1.6487rem]')
+        ->toContain('sm:text-[2.32774rem]')
+        ->toContain('lg:text-[2.58637rem]')
+        ->not->toContain('text-[2.15531rem]');
 });
 
 it('has the new hero copy, with one h1 and no placeholder text', function (): void {
@@ -455,7 +456,7 @@ it('replaces the shop by type tiles with a Featured products section of linked p
 
     $html = $this->get(route('home'))->assertOk()->getContent();
     $section = productPicksOf($html);
-    $cards = substr_count($section, 'data-home-product>');
+    $cards = substr_count($section, 'data-home-product="data-home-product">');
 
     // (The "Shop by category" section has its own marker, data-home-categories: it is not the old tiles.)
     expect($html)->not->toContain('Shop by type')
@@ -463,7 +464,7 @@ it('replaces the shop by type tiles with a Featured products section of linked p
         ->and($cards)->toBeGreaterThan(0)
         ->and($cards)->toBeLessThanOrEqual(10);
 
-    preg_match_all('#<li[^>]*data-home-product>.*?</li>#s', $section, $items);
+    preg_match_all('#<li[^>]*data-home-product="data-home-product">.*?</li>#s', $section, $items);
 
     foreach ($items[0] as $item) {
         expect($item)->toContain('href="'.url('/products/')) // a product link, built from route('product')
@@ -477,7 +478,7 @@ it('replaces the shop by type tiles with a Featured products section of linked p
 it('shows ten products when the catalogue has at least ten that can be shown', function (): void {
     $eligible = (new HomeFeaturedProducts)->pick(100)->count();
 
-    $shown = substr_count(productPicksOf($this->get(route('home'))->getContent()), 'data-home-product>');
+    $shown = substr_count(productPicksOf($this->get(route('home'))->getContent()), 'data-home-product="data-home-product">');
 
     expect($shown)->toBe(min(10, $eligible));
 });
@@ -668,14 +669,14 @@ it('leaves out a product that is in neither category, and takes one from PPE & G
 it('styles the industries heading like the others, 20% larger, with a left aligned intro', function (): void {
     $html = $this->get(route('home'))->assertOk()->getContent();
 
-    $start = (int) strpos($html, '[&_h2]:text-[1.782rem]');
+    $start = (int) strpos($html, '[&_h2]:text-[1.6929rem]');
     // From the heading wrapper to the industries slider.
     $block = substr($html, $start, (int) strpos($html, 'data-industry-row', $start) - $start);
 
     expect($start)->toBeGreaterThan(0)
-        ->and($block)->toContain('sm:[&_h2]:text-[2.2275rem]')
+        ->and($block)->toContain('sm:[&_h2]:text-[2.11612rem]')
         ->and($block)->toContain('h-1 w-12') // the teal rule, like the other headings
-        ->and($block)->toContain('text-[1.188rem]')
+        ->and($block)->toContain('text-[1.1286rem]')
         ->and($block)->not->toContain('text-center')
         ->and($block)->not->toContain('mx-auto');
 });
@@ -836,7 +837,7 @@ it('shows the featured products five to a row at the largest breakpoint, and the
     $picks = productPicksOf($this->get(route('home'))->assertOk()->getContent());
 
     preg_match('#<ul class="([^"]*)">#', $picks, $grid);
-    preg_match_all('#<li class="([^"]*)" data-home-product>#', $picks, $cards);
+    preg_match_all('#<li class="([^"]*)" data-home-product="data-home-product">#', $picks, $cards);
 
     // All ten are in the page; two rows of five at 2xl, two rows of four below it (the last two are hidden there), two across on a phone.
     expect($grid[1])->toContain('grid-cols-2')->toContain('md:grid-cols-4')->toContain('2xl:grid-cols-5')
@@ -849,4 +850,83 @@ it('shows the featured products five to a row at the largest breakpoint, and the
             expect($class)->toContain('max-2xl:hidden');
         }
     }
+});
+
+it('alternates white and tinted bands down the home page, so the sections can be told apart', function (): void {
+    $html = $this->get(route('home'))->assertOk()->getContent();
+
+    $tinted = ['data-home-industries', 'data-home-brands', 'data-home-featured', 'data-home-guides'];
+    $white = ['data-home-categories', 'data-home-products', 'data-home-video', 'data-home-testimonials'];
+
+    foreach ($tinted as $marker) {
+        preg_match('#<[a-z]+[^>]*'.$marker.'[^>]*>#s', $html, $tag);
+        expect($tag[0] ?? '')->toContain('bg-surface-muted')->toContain('border-y')->toContain('border-border');
+    }
+
+    foreach ($white as $marker) {
+        preg_match('#<[a-z]+[^>]*'.$marker.'[^>]*>#s', $html, $tag);
+        expect($tag[0] ?? '')->not->toContain('bg-surface-muted');
+    }
+});
+
+it('puts the compare and favourite icons on the card picture, shown on hover, instead of a Compare row under it', function (): void {
+    $html = $this->get(route('category', 'safety-footwear'))->assertOk()->getContent();
+
+    preg_match('#<li[^>]*>.*?</li>#s', substr($html, (int) strpos($html, 'data-testid="product-grid"')), $card);
+
+    expect($card[0] ?? '')->toContain('data-card-actions')->toContain('card-actions')->toContain('data-compare-checkbox')
+        ->and($card[0] ?? '')->not->toContain('>Compare<');
+
+    $css = (string) file_get_contents(resource_path('css/app.css'));
+
+    expect($css)->toContain('.group:hover .card-actions')->toContain('.group:focus-within .card-actions')->toContain('@media (hover: none)');
+});
+
+it('shows swatches on the home page picks, from the same card as the listings', function (): void {
+    $html = $this->get(route('home'))->assertOk()->getContent();
+
+    preg_match('#<section[^>]*data-home-products.*?</section>#s', $html, $section);
+
+    expect(substr_count($section[0] ?? '', 'data-card-actions'))->toBe(substr_count($section[0] ?? '', 'data-home-product="data-home-product"'))
+        ->and($section[0] ?? '')->toContain('data-swatches');
+});
+
+it('greys the listing out with placeholder cards while it loads', function (): void {
+    $html = $this->get(route('category', 'safety-footwear'))->assertOk()->getContent();
+
+    preg_match('#<div[^>]*data-product-skeletons[^>]*>#', $html, $skeletons);
+
+    expect($skeletons[0] ?? '')->toContain('wire:loading.block.delay.short')->toContain('hidden')
+        ->and(substr_count($html, 'data-product-skeleton>'))->toBe(10)
+        ->and($html)->toContain('wire:loading.remove.delay.short')->toContain('data-listing-results');
+});
+
+it('fades the home sections up as they scroll into view, whatever the reduce motion setting says', function (): void {
+    $js = (string) file_get_contents(resource_path('js/app.js'));
+    $css = (string) file_get_contents(resource_path('css/app.css'));
+
+    preg_match('#\.reveal \{.*?\n}\n\n\.reveal\.is-revealed \{.*?\n}#s', $css, $reveal);
+
+    expect($js)->toContain('IntersectionObserver')->toContain("'is-revealed'")->toContain('data-home-')
+        ->and($js)->not->toContain('prefers-reduced-motion')
+        ->and($reveal[0] ?? '')->toContain('opacity: 0')->toContain('translateY')->not->toContain('prefers-reduced-motion');
+});
+
+it('shows the product count and an arrow on each category card', function (): void {
+    SearchIndex::use();
+
+    $html = $this->get(route('home'))->assertOk()->getContent();
+
+    preg_match('#<div[^>]*data-home-categories.*?</ul>#s', $html, $section);
+
+    expect(substr_count($section[0] ?? '', 'data-category-arrow'))->toBe(5)
+        ->and($section[0] ?? '')->toMatch('#data-category-count>[\d,]+ products?</p>#');
+});
+
+it('gives the card quick action icons a hover state and an on state that the template does not fight', function (): void {
+    $css = (string) file_get_contents(resource_path('css/app.css'));
+
+    expect($css)->toContain('.card-action:hover')->toContain("[data-on='true']")->toContain("[data-favourited='true']")
+        ->and(file_get_contents(resource_path('views/components/storefront/compare-toggle.blade.php')))->not->toContain("'bg-brand-teal text-white'")
+        ->and(file_get_contents(resource_path('views/components/storefront/favourite-button.blade.php')))->not->toContain("'bg-brand-teal text-white'");
 });

@@ -10,7 +10,7 @@
 --}}
 @if ($campaigns !== [])
     <section
-        class="py-12 sm:py-16"
+        class="bg-surface-muted border-y border-border py-12 sm:py-16"
         aria-labelledby="home-featured"
         data-home-featured
         x-data="{ page: {{ $start }}, count: {{ count($campaigns) }}, show(i) { this.page = (i + this.count) % this.count; } }"
@@ -56,8 +56,9 @@
                         @endphp
 
                         <div class="w-full shrink-0" @if ($slide !== $start) inert @endif x-bind:inert="page !== {{ $slide }}" data-spotlight-slide>
-                        <div class="grid items-center gap-8 rounded-lg border border-border p-5 sm:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-12" data-spotlight>
+                        <div class="grid items-center gap-8 rounded-lg border border-border bg-white p-5 sm:p-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,7fr)] lg:gap-12" data-spotlight>
                 <figure class="mx-auto w-full max-w-sm lg:max-w-none">
+                    <a href="{{ $url }}" class="block rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue" data-spotlight-banner-link>
                     <picture>
                         @if ($spotlight['webp'] ?? false)
                             <source type="image/webp" srcset="{{ asset('images/home/'.$spotlight['file'].'.webp') }}">
@@ -73,6 +74,7 @@
                             data-featured-image
                         >
                     </picture>
+                    </a>
                 </figure>
 
                 <div>

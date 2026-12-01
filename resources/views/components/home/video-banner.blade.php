@@ -28,7 +28,7 @@
 @if ($videos !== [])
     <section
         aria-labelledby="home-video"
-        class="pt-12 sm:pt-16"
+        class="py-12 sm:py-16"
         data-home-video
         x-data="{
             page: 0,

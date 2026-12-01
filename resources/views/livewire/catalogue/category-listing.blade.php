@@ -77,39 +77,45 @@
                 </div>
             </div>
 
-            @if ($products === [])
-                <p class="mt-8 rounded border border-border bg-surface-muted p-6 text-ink-muted">
-                    No products match these filters.
-                    @if ($hasFilters)
-                        <button type="button" wire:click="clearFilters" class="underline">Clear all filters</button>
-                    @endif
-                </p>
-            @else
-                <ul class="mt-4 grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5" data-testid="product-grid">
-                    @foreach ($products as $product)
-                        <x-storefront.product-card :product="$product" wire:key="product-{{ $product->id }}" />
-                    @endforeach
-                </ul>
+            {{-- While a filter, a sort or another page loads (after a short delay, so a quick answer does not flicker) the results give way to
+                 greyed placeholder cards. --}}
+            <x-storefront.product-skeletons class="mt-4 hidden" wire:loading.block.delay.short />
 
-                @if ($result->lastPage > 1)
-                    <nav aria-label="Pagination" class="mt-8 flex flex-wrap items-center gap-2 text-sm">
-                        @for ($number = 1; $number <= $result->lastPage; $number++)
-                            <a
-                                href="{{ request()->fullUrlWithQuery(['page' => $number]) }}"
-                                wire:click.prevent="goToPage({{ $number }})"
-                                @if ($number === $result->page) aria-current="page" @endif
-                                @class([
-                                    'rounded border px-3 py-1',
-                                    'border-brand-blue bg-brand-blue text-white' => $number === $result->page,
-                                    'border-border-strong hover:bg-surface-muted' => $number !== $result->page,
-                                ])
-                            >
-                                <span class="sr-only">Page</span> {{ $number }}
-                            </a>
-                        @endfor
-                    </nav>
+            <div wire:loading.remove.delay.short data-listing-results>
+                @if ($products === [])
+                    <p class="mt-8 rounded border border-border bg-surface-muted p-6 text-ink-muted">
+                        No products match these filters.
+                        @if ($hasFilters)
+                            <button type="button" wire:click="clearFilters" class="underline">Clear all filters</button>
+                        @endif
+                    </p>
+                @else
+                    <ul class="mt-4 grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5" data-testid="product-grid">
+                        @foreach ($products as $product)
+                            <x-storefront.product-card :product="$product" wire:key="product-{{ $product->id }}" />
+                        @endforeach
+                    </ul>
+
+                    @if ($result->lastPage > 1)
+                        <nav aria-label="Pagination" class="mt-8 flex flex-wrap items-center gap-2 text-sm">
+                            @for ($number = 1; $number <= $result->lastPage; $number++)
+                                <a
+                                    href="{{ request()->fullUrlWithQuery(['page' => $number]) }}"
+                                    wire:click.prevent="goToPage({{ $number }})"
+                                    @if ($number === $result->page) aria-current="page" @endif
+                                    @class([
+                                        'rounded border px-3 py-1',
+                                        'border-brand-blue bg-brand-blue text-white' => $number === $result->page,
+                                        'border-border-strong hover:bg-surface-muted' => $number !== $result->page,
+                                    ])
+                                >
+                                    <span class="sr-only">Page</span> {{ $number }}
+                                </a>
+                            @endfor
+                        </nav>
+                    @endif
                 @endif
-            @endif
+            </div>
         </section>
     </div>
 </div>

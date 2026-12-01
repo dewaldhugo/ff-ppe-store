@@ -1,7 +1,7 @@
-@props(['product'])
+@props(['product', 'variant' => 'full'])
 
 {{--
-    The "Add to favourites" button (a heart), for the product page only and for signed-in customers only: it renders
+    The "Add to favourites" button (a heart) for signed-in customers only (the product page, and the round `icon` variant on a product card's picture): it renders
     nothing for a guest. It is the same size as Add to cart and sits beside it, as the outlined secondary button. Alpine posts with fetch and flips the label at once; without JavaScript the form
     posts and goes back to the page.
 --}}
@@ -15,7 +15,7 @@
     <form
         method="POST"
         action="{{ route('favourites.toggle', $product->id) }}"
-        class="w-full sm:w-auto"
+        {{ $attributes->class($variant === 'icon' ? ['relative', 'z-10'] : ['w-full', 'sm:w-auto']) }}
         data-favourite-form
         x-data="{
             on: {{ $on ? 'true' : 'false' }},
@@ -46,7 +46,12 @@
         @csrf
         <button
             type="submit"
-            class="inline-flex w-full items-center justify-center gap-2 rounded-md border-2 border-brand-teal px-8 py-3 text-lg font-bold text-brand-blue transition-colors hover:bg-surface-muted sm:w-72"
+            @if ($variant === 'icon')
+                class="card-action"
+                title="Favourite"
+            @else
+                class="inline-flex w-full items-center justify-center gap-2 rounded-md border-2 border-brand-teal px-8 py-3 text-lg font-bold text-brand-blue transition-colors hover:bg-surface-muted sm:w-72"
+            @endif
             data-favourite-button
             data-favourited="{{ $on ? 'true' : 'false' }}"
             aria-pressed="{{ $on ? 'true' : 'false' }}"
@@ -55,8 +60,10 @@
             x-bind:data-favourited="on.toString()"
             x-bind:aria-label="on ? @js('Remove '.$name.' from favourites') : @js('Add '.$name.' to favourites')"
         >
-            <svg aria-hidden="true" class="h-6 w-6" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" fill="{{ $on ? 'currentColor' : 'none' }}" x-bind:fill="on ? 'currentColor' : 'none'" data-heart-icon><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2Z"/></svg>
-            <span x-text="on ? 'Saved to favourites' : 'Add to favourites'">{{ $on ? 'Saved to favourites' : 'Add to favourites' }}</span>
+            <svg aria-hidden="true" @class(['size-[1.15rem]' => $variant === 'icon', 'h-6 w-6' => $variant !== 'icon']) viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" fill="{{ $on ? 'currentColor' : 'none' }}" x-bind:fill="on ? 'currentColor' : 'none'" data-heart-icon><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2Z"/></svg>
+            @unless ($variant === 'icon')
+                <span x-text="on ? 'Saved to favourites' : 'Add to favourites'">{{ $on ? 'Saved to favourites' : 'Add to favourites' }}</span>
+            @endunless
         </button>
     </form>
 @endif
