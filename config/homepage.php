@@ -120,7 +120,7 @@ return [
 
     /*
      * The "Shop by brand" logo strip, straight under the trust strip. The brands are the storefront's own
-     * (BrandDirectory, the same as /brands): those with published products, most products first, up to `limit`.
+     * (BrandDirectory, the same as /brands): those with published products, most products first, up to `limit`, in a row that drifts slowly left.
      * Each logo links to that brand's products. With no brand to show the section is left out.
      */
     'brands' => [

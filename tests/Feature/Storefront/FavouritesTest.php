@@ -6,6 +6,7 @@ use App\Domain\Favourites\Favourites;
 use App\Models\Favourite;
 use App\Models\User;
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\Blade;
 use Lunar\Admin\Models\Staff;
 use Tests\Support\CatalogueFactory;
 
@@ -31,15 +32,18 @@ it('shows a guest no favourites button anywhere, and saves nothing', function ()
     expect(Favourite::count())->toBe(0);
 });
 
-it('shows the button on the product page only, never on cards', function (): void {
+it('shows a guest no heart on a card, and a signed-in customer a round heart icon on its picture', function (): void {
+    $product = favouriteProduct()->load(['brand', 'defaultUrl', 'thumbnail', 'variants.prices', 'variants.values.option']);
+    $card = fn (): string => Blade::render('<x-storefront.product-card :product="$product" />', ['product' => $product]);
+
+    expect($card())->toContain('data-card-actions')->not->toContain('data-favourite-button');
+
     $this->actingAs(User::factory()->create(), 'web');
-    $product = favouriteProduct();
 
-    foreach ([route('home'), route('shop'), route('search', ['q' => 'Heart']), route('favourites')] as $url) {
-        expect($this->get($url)->getContent())->not->toContain('data-favourite-button');
-    }
+    preg_match('#<div[^>]*data-card-actions[^>]*>.*?</div>#s', $card(), $actions);
 
-    expect($this->get(route('product', $product->defaultUrl->slug))->getContent())->toContain('data-favourite-button');
+    expect($actions[0] ?? '')->toContain('data-favourite-button')->toContain('card-action')->toContain('aria-label="Add Heart Boot to favourites"')
+        ->and($this->get(route('product', $product->defaultUrl->slug))->getContent())->toContain('data-favourite-button');
 });
 
 it('shows a signed-in customer the favourites button on the product page, off until it is saved', function (): void {

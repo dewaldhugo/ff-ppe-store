@@ -72,7 +72,7 @@ final class HomeFeaturedProducts
             ->whereHas('collections', fn ($query) => $query->whereKey($categoryIds))
             ->whereHas('media', fn ($query) => $query->where('collection_name', (string) config('lunar.media.collection')))
             ->whereHas('variants.prices')
-            ->with(['brand', 'defaultUrl', 'thumbnail', 'variants.prices'])
+            ->with(['brand', 'defaultUrl', 'thumbnail', 'variants.prices', 'variants.values.option'])
             ->inRandomOrder()
             ->limit($limit)
             ->get();

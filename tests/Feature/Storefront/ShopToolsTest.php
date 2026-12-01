@@ -85,7 +85,7 @@ it('has the Compare tick on each of the home page featured products', function (
 
     preg_match('#<section[^>]*data-home-products.*?</section>#s', $html, $section);
 
-    $cards = substr_count($section[0] ?? '', 'data-home-product>');
+    $cards = substr_count($section[0] ?? '', 'data-home-product="data-home-product">');
 
     expect($cards)->toBeGreaterThan(0)
         ->and(substr_count($section[0], 'data-compare-checkbox'))->toBe($cards);

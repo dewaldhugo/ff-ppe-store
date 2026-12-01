@@ -145,7 +145,7 @@ it('shows the payment badges in the footer, next to the copyright: Stripe, Visa,
         ->and(strpos($footer[0], 'data-copyright'))->toBeLessThan(strpos($footer[0], 'data-footer-payments'));
 
     foreach ($badges as [$tag, $name]) {
-        expect($tag)->toContain('src="'.asset('images/payments/badge-'.$name.'.svg').'"')->toContain('width="60"')->toContain('height="38"')->toMatch('#alt="[^"]+"#')
+        expect($tag)->toContain('src="'.asset('images/payments/badge-'.$name.'.svg').'"')->toContain('width="54"')->toContain('height="34"')->toMatch('#alt="[^"]+"#')
             ->and(is_file(public_path('images/payments/badge-'.$name.'.svg')))->toBeTrue();
     }
 });

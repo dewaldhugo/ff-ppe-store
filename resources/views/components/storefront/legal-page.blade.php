@@ -8,7 +8,7 @@
 --}}
 <x-layouts.storefront :title="$title" :description="$description">
     <style>
-        .legal-prose { color: var(--color-ink); font-size: 0.9rem; line-height: 1.7; }
+        .legal-prose { color: var(--color-ink); font-size: 0.9405rem; line-height: 1.7; }
         .legal-prose > * + * { margin-top: 1rem; }
         .legal-prose > :first-child { margin-top: 0; }
         .legal-prose h2 { margin-top: 2.25rem; font-size: 1.2375rem; line-height: 1.3; font-weight: 700; color: var(--color-brand-navy); }

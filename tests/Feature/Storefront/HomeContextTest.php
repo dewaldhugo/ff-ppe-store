@@ -289,15 +289,15 @@ it('shows the price to a signed-in customer only, like every other price', funct
     expect($member)->toContain('data-price')->toContain('£50.00')->toContain('ex VAT');
 });
 
-it('gives the spotlight image the left half of the block from lg, and the details the right half', function (): void {
+it('gives the spotlight image 30% of the block from lg, and the details 70%', function (): void {
     HomeSpotlights::seed();
 
     $html = $this->get(route('home'))->assertOk()->getContent();
 
     preg_match('#<div[^>]*data-spotlight>#', $html, $block);
 
-    // Two equal columns (the image column was a fixed 24rem), and the image fills its column on wide screens.
-    expect($block[0] ?? '')->toContain('lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]')->not->toContain('24rem')
+    // Three parts to seven (the image column was a fixed 24rem), and the image fills its column on wide screens.
+    expect($block[0] ?? '')->toContain('lg:grid-cols-[minmax(0,3fr)_minmax(0,7fr)]')->not->toContain('24rem')
         ->and(strpos($html, 'data-featured-image'))->toBeLessThan(strpos($html, 'data-spotlight-brand'))
         ->and(homeSection($html, 'data-home-featured'))->toContain('lg:max-w-none');
 });

@@ -119,7 +119,7 @@ it('shows no price on the featured products of the home page to a guest', functi
 
     preg_match('#<section[^>]*data-home-products.*?</section>#s', $html, $section);
 
-    expect($section[0] ?? '')->toContain('data-home-product>')
+    expect($section[0] ?? '')->toContain('data-home-product="data-home-product">')
         ->and($section[0])->not->toContain('data-price>')
         ->and(pageText($section[0]))->not->toMatch('/£\s?\d/');
 });

@@ -273,3 +273,15 @@ it('is for staff who manage products', function (): void {
 
     $this->get(SpotlightBannerResource::getUrl('index'))->assertOk();
 });
+
+it('links the banner picture to the product page, as the buttons do', function (): void {
+    [$one] = publishedProducts(1);
+
+    spotlightBanner($one);
+
+    $html = $this->get(route('home'))->assertOk()->getContent();
+
+    preg_match('#<a href="([^"]*)"[^>]*data-spotlight-banner-link[^>]*>\s*<picture>.*?data-featured-image.*?</a>#s', $html, $link);
+
+    expect($link[1] ?? null)->toBe(route('product', $one->defaultUrl->slug));
+});

@@ -46,18 +46,30 @@ it('links to every brand from the strip and to the brands page', function (): vo
         ->and($strip)->toContain('View all brands');
 });
 
-it('shows each tile on white and turns it light teal on hover', function (): void {
+it('drifts the logos in a loop: the list is there twice, and the copy is hidden from keyboards and screen readers', function (): void {
     SearchIndex::use();
 
     $strip = brandStripSection($this->get(route('home'))->assertOk()->getContent());
 
-    preg_match_all('#<a href="[^"]*/brands/[^"]*"[^>]*?\sclass="([^"]*)"#', $strip, $tiles);
+    preg_match_all('#<ul[^>]*data-home-brand-(?:list|copy)[^>]*>(.*?)</ul>#s', $strip, $lists, PREG_SET_ORDER);
+    preg_match('#<ul[^>]*data-home-brand-copy[^>]*>#', $strip, $copy);
 
-    expect($tiles[1])->not->toBeEmpty();
+    expect($strip)->toContain('brand-row')->toContain('brand-row-track')->toContain('data-home-brand-row')
+        ->and($lists)->toHaveCount(2)
+        ->and($lists[1][1])->toBe($lists[0][1] === '' ? '' : preg_replace('#\s*data-home-brand="[^"]*"#', '', $lists[0][1]))
+        ->and($copy[0] ?? '')->toContain(' inert')->toContain('aria-hidden="true"');
+});
 
-    foreach ($tiles[1] as $classes) {
-        expect($classes)->toContain(' bg-white ')->toContain('hover:bg-brand-teal-light')->not->toContain('bg-border/40')->not->toContain('hover:bg-surface-muted');
-    }
+it('pauses the drift on hover and keyboard focus, and keeps moving whatever the reduce motion setting says', function (): void {
+    $css = (string) file_get_contents(resource_path('css/app.css'));
+
+    preg_match('#@keyframes brand-drift.*?
+}#s', $css, $keyframes);
+    preg_match('#/\*\s*\* The "Shop by brand" logos.*?(?=/\*\s*\* The picture area)#s', $css, $block);
+
+    expect($keyframes[0] ?? '')->toContain('translateX(-50%)')
+        ->and($css)->toContain('.brand-row:hover .brand-row-track')->toContain('.brand-row:focus-within .brand-row-track')->toContain('animation-play-state: paused')
+        ->and($block[0] ?? '')->not->toContain('prefers-reduced-motion')->not->toContain('overflow-x: auto');
 });
 
 it('shows the same brands as /brands, most products first, cut to the limit', function (): void {
