@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\VendorSync;
 
+use App\Domain\VendorSync\Beeswift\BeeswiftMapper;
+use App\Domain\VendorSync\Beeswift\BeeswiftSource;
 use App\Domain\VendorSync\Console\CatalogueCommand;
 use App\Domain\VendorSync\Console\ImagesCommand;
 use App\Domain\VendorSync\Console\MergeSplitsCommand;
@@ -91,6 +93,14 @@ final class VendorSyncServiceProvider extends ServiceProvider
             config('vendorsync.footsure'),
             $app->make(Features::class),
             PricingRules::calculator('FS'),
+        ));
+
+        // Beeswift. The source reads the two files from a local folder; how they get there is not decided yet.
+        $this->app->bind('vendorsync.source.BS', fn (): BeeswiftSource => new BeeswiftSource(config('vendorsync.beeswift')));
+        $this->app->bind('vendorsync.mapper.BS', fn (Application $app): BeeswiftMapper => new BeeswiftMapper(
+            config('vendorsync.beeswift'),
+            $app->make(Features::class),
+            PricingRules::calculator('BS'),
         ));
     }
 

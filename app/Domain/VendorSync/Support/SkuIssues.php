@@ -36,6 +36,14 @@ final class SkuIssues
 
     public const string NON_GBP = 'non_gbp';
 
+    public const string NOT_SINGLE_UNIT = 'not_single_unit';
+
+    public const string ZERO_VAT_SHOE = 'zero_vat_shoe';
+
+    public const string ZERO_VAT_OTHER = 'zero_vat_other';
+
+    public const string DAMAGED_SIZE = 'damaged_size';
+
     /** SKUs listed per line before the list is cut short. */
     private const int LISTED = 40;
 
@@ -88,6 +96,10 @@ final class SkuIssues
                 self::GHOST => "{$count} placeholder ".($count === 1 ? 'row' : 'rows').' (no barcode, no EU size, placeholder measurements); not imported',
                 self::NO_EU_SIZE => "{$skus} at a zero VAT rate with no EU size, so the size scale is unknown; not imported",
                 self::NON_GBP => "{$skus} priced in {$details}, not GBP; left unpriced and not converted, product drafted",
+                self::NOT_SINGLE_UNIT => "{$skus} sold as a pack or box (unit of measure or pack size above 1); not imported until the vendor says what the price covers",
+                self::ZERO_VAT_SHOE => "{$skus} zero rated but not a boot, wellington or helmet; kept at the vendor's rate, to be confirmed with the accountant",
+                self::ZERO_VAT_OTHER => "{$skus} zero rated outside footwear and helmets; priced as standard rate",
+                self::DAMAGED_SIZE => "{$skus} with a size damaged in the Excel file ({$details}); the range in the description is used, or One Size when there is none",
                 default => "{$skus}: {$reason}",
             };
 

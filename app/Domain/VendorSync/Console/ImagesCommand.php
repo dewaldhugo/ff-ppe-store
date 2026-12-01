@@ -13,7 +13,7 @@ use Throwable;
 final class ImagesCommand extends Command
 {
     protected $signature = 'vendorsync:images
-        {vendor : Vendor code (SJ or FS)}
+        {vendor : Vendor code (SJ, FS or BS)}
         {--product= : Only this vendor product ID, as shown in reports (for example 215754)}
         {--refresh : Download every image again and replace changed ones}
         {--category= : Only products in these categories, comma separated contract handles (for example safety-shoes,safety-boots); other products are not considered}
