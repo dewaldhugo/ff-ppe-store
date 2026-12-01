@@ -1,5 +1,5 @@
 @php
-    $heading = 'text-sm font-semibold uppercase tracking-wider text-white';
+    $heading = 'text-sm font-semibold uppercase tracking-wider text-white/75';
     $link = 'text-white/90 hover:text-white hover:underline';
     $phoneHref = \App\Support\Store::phoneHref();
     $emailHref = \App\Support\Store::emailHref();
@@ -51,22 +51,28 @@
             </ul>
         </nav>
 
-        <nav aria-labelledby="footer-company">
-            <h2 id="footer-company" class="{{ $heading }}">Company</h2>
-            <ul class="mt-3 space-y-2 text-sm sm:mt-4">
-                <li><a href="{{ route('about') }}" class="{{ $link }}">About</a></li>
-            </ul>
-        </nav>
+        {{-- The fourth column is the newsletter sign-up alone (it keeps the address for now; nothing is sent). --}}
+        <livewire:newsletter.sign-up />
 
-        <nav aria-labelledby="footer-legal">
-            <h2 id="footer-legal" class="{{ $heading }}">Legal</h2>
-            <ul class="mt-3 space-y-2 text-sm sm:mt-4">
-                <li><a href="{{ route('terms') }}" class="{{ $link }}">Terms and Conditions</a></li>
-                <li><a href="{{ route('privacy') }}" class="{{ $link }}">Privacy Policy</a></li>
-                <li><a href="{{ route('cookies') }}" class="{{ $link }}">Cookie Policy</a></li>
-                <li><a href="{{ route('accessibility') }}" class="{{ $link }}">Accessibility Statement</a></li>
-            </ul>
-        </nav>
+        {{-- The fifth: Company (About) above Legal, so the two short lists share a column. --}}
+        <div class="space-y-6 sm:space-y-8">
+            <nav aria-labelledby="footer-company">
+                <h2 id="footer-company" class="{{ $heading }}">Company</h2>
+                <ul class="mt-3 space-y-2 text-sm sm:mt-4">
+                    <li><a href="{{ route('about') }}" class="{{ $link }}">About</a></li>
+                </ul>
+            </nav>
+
+            <nav aria-labelledby="footer-legal">
+                <h2 id="footer-legal" class="{{ $heading }}">Legal</h2>
+                <ul class="mt-3 space-y-2 text-sm sm:mt-4">
+                    <li><a href="{{ route('terms') }}" class="{{ $link }}">Terms and Conditions</a></li>
+                    <li><a href="{{ route('privacy') }}" class="{{ $link }}">Privacy Policy</a></li>
+                    <li><a href="{{ route('cookies') }}" class="{{ $link }}">Cookie Policy</a></li>
+                    <li><a href="{{ route('accessibility') }}" class="{{ $link }}">Accessibility Statement</a></li>
+                </ul>
+            </nav>
+        </div>
     </x-ui.container>
 
     <div class="border-t border-white/20">
