@@ -12,14 +12,13 @@
         <x-ui.container>
             {{-- The shared heading style, 20% larger (1.5rem to 1.8rem, 1.875rem to 2.25rem). --}}
             <div class="[&_h2]:text-[1.6929rem] sm:[&_h2]:text-[2.11612rem]">
-                <x-ui.section-heading title="Solutions for every workplace" />
+                <x-ui.section-heading title="Workplace Protection Simplified" />
             </div>
 
-            {{-- Three paragraphs, not a heading: the lead says who we are, the other two how we serve every industry in the slider below. The copy is a draft for the client to confirm. --}}
+            {{-- Two paragraphs of the client's copy, not a heading, above the industry slider. --}}
             <div class="mt-4 w-full space-y-4 text-[1.1286rem] leading-relaxed text-ink-muted" data-industries-intro>
-                <p>Streamline your site procurement with a single, dependable UK &amp; EU trade supplier. We stock certified head-to-toe PPE, workwear, and safety footwear ready for rapid nationwide dispatch and competitive bulk pricing.</p>
-                <p>Every workplace has different risks, so we cover the full range: S1P and S3 safety footwear to EN ISO 20345, ESD and metal-free options, waterproof boots and slip resistant soles.</p>
-                <p>From building sites to kitchens and hospitals, one trade account serves every team. Use our size guide and technical features guide to match the right protection to each role.</p>
+                <p>Frontline Safety Gear takes the complexity out of workplace safety procurement. Partnering with leading UK and European manufacturers, we deliver complete head-to-toe protection, from head, eye, hearing and respiratory protection to hand protection, performance workwear and specialist safety footwear.</p>
+                <p>With competitive trade pricing, rapid delivery, dedicated account management and smart digital procurement solutions, we help businesses reduce costs, improve efficiency and protect their people.</p>
             </div>
         </x-ui.container>
 

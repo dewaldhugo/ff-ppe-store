@@ -522,7 +522,7 @@ it('shows the industry slider after the hero and the trust strip, with its headi
     expect($industries)->toBeGreaterThan($hero)
         ->and($industries)->toBeGreaterThan((int) strpos($html, 'data-home-trust'))
         ->and($industries)->toBeLessThan((int) strpos($html, 'data-home-products'))
-        ->and($html)->toContain('Solutions for every workplace')
+        ->and($html)->toContain('Workplace Protection Simplified')
         ->and($html)->toContain('aria-label="Industries we supply"')
         ->and(substr_count($html, '<h1'))->toBe(1);
 });
@@ -681,23 +681,21 @@ it('styles the industries heading like the others, 20% larger, with a left align
         ->and($block)->not->toContain('mx-auto');
 });
 
-it('puts a three paragraph intro under the industries heading and a teal band above the footer', function (): void {
+it('puts the two paragraph intro under the industries heading and a teal band above the footer', function (): void {
     $html = $this->get(route('home'))->assertOk()->getContent();
 
     preg_match('#<section class="[^"]*"[^>]*data-home-service#', $html, $serviceClass);
-    preg_match('#Solutions for every workplace</h2>.*?(<div[^>]*data-industries-intro[^>]*>)(.*?)</div>#s', $html, $introMatch);
+    preg_match('#Workplace Protection Simplified</h2>.*?(<div[^>]*data-industries-intro[^>]*>)(.*?)</div>#s', $html, $introMatch);
     $intro = [1 => $introMatch[2] ?? ''];
     preg_match_all('#<p>(.*?)</p>#s', $intro[1], $paragraphs);
 
-    // Fills the width of the container (no max-width cap), and is at least 30% shorter than the first draft (129 words, now 88).
-    expect($introMatch[1] ?? '')->toContain('w-full')->not->toMatch('/max-w-/')
-        ->and(str_word_count(strip_tags($intro[1])))->toBeLessThanOrEqual(90);
+    // Fills the width of the container (no max-width cap).
+    expect($introMatch[1] ?? '')->toContain('w-full')->not->toMatch('/max-w-/');
 
-    // The intro is paragraphs, not a long heading, and the first is the original lead, word for word.
-    expect($paragraphs[1])->toHaveCount(3)
-        ->and($paragraphs[1][0])->toBe('Streamline your site procurement with a single, dependable UK &amp; EU trade supplier. We stock certified head-to-toe PPE, workwear, and safety footwear ready for rapid nationwide dispatch and competitive bulk pricing.')
-        ->and($paragraphs[1][1])->toContain('S1P and S3')->toContain('EN ISO 20345')->toContain('ESD and metal-free')
-        ->and($paragraphs[1][2])->toContain('size guide')->toContain('technical features guide')
+    // The intro is the client's two paragraphs, not a long heading.
+    expect($paragraphs[1])->toHaveCount(2)
+        ->and($paragraphs[1][0])->toStartWith('Frontline Safety Gear takes the complexity out of workplace safety procurement.')->toContain('head-to-toe protection')
+        ->and($paragraphs[1][1])->toStartWith('With competitive trade pricing, rapid delivery')->toEndWith('protect their people.')
         ->and($intro[1])->not->toContain('<h3')->not->toContain('—')->not->toContain('–')
         ->and($serviceClass[0] ?? '')->toContain('bg-brand-teal')->not->toContain('bg-surface-muted');
 });
