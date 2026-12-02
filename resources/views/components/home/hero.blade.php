@@ -1,5 +1,8 @@
 @php
     $image = app(\App\Domain\Catalogue\Home\HeroImage::class)->get();
+    // The video clips in storage/app/public/hero (App\Domain\Catalogue\Home\HeroClips). With none, the photo slideshow below stays.
+    $video = app(\App\Domain\Catalogue\Home\HeroClips::class)->get();
+    $hasVideo = $video['clips'] !== [];
 @endphp
 
 {{--
@@ -8,6 +11,12 @@
     Without it the text spans the full width, with no placeholder.
 --}}
 <section class="surface-dark relative isolate flex flex-col overflow-hidden bg-brand-navy text-white sm:min-h-[33rem] lg:min-h-[39.6rem]" aria-labelledby="home-hero-title" data-home-hero>
+    @if ($hasVideo)
+        {{-- The background video with the mosaic crossfade (resources/js/video-hero.js). Its own black gradient sits over the clips, so there is no scrim. The wrapper gives it a height to fill. --}}
+        <div class="absolute inset-0 -z-10" data-hero-video-bg>
+            <x-video-hero :clips="$video['clips']" :poster="$video['poster']" style="--video-hero-height: 100%" />
+        </div>
+    @else
     {{--
         Decorative background photos: the eight hero-bg images in use, starting at a random one on each page
         load and fading into the next every 6 seconds, centred, under a flat 30% black layer (.hero-scrim). Only the first photo is in
@@ -101,6 +110,7 @@
 
     {{-- A flat 30% black layer over the photos, under the text. Later in the same stacking context, so it paints above the slides. --}}
     <span class="hero-scrim absolute inset-0 -z-10" aria-hidden="true" data-hero-scrim></span>
+    @endif
 
     @php
         // One set of words (heading, sub-heading, first button) at random on each page load: from the admin's Hero content, or the standard headings of config/homepage.php (App\Domain\Catalogue\Home\HeroContents).
@@ -119,13 +129,16 @@
                     <p class="hero-text-shadow mt-4 hidden max-w-2xl text-[1.16387rem] text-white/90 sm:block" data-hero-subheading>{{ $heroSet['sub_heading'] }}</p>
                 @endif
 
-                <div class="mt-8 flex flex-wrap gap-4">
-                    {{-- The primary (dark grey) button, with a thin light border so it stands out against the dark photos. --}}
-                    <x-ui.button :href="$heroSet['cta_url']" class="border border-white/40" data-hero-cta>{{ $heroSet['cta_text'] }}</x-ui.button>
-                    @guest('web')
-                        <x-ui.button-outline :href="route('register')" :on-dark="true" shape="md">Open a trade account</x-ui.button-outline>
-                    @endguest
-                </div>
+                {{-- No buttons over the video: it is the heading, the sub-heading and the trust strip on the clips. --}}
+                @unless ($hasVideo)
+                    <div class="mt-8 flex flex-wrap gap-4">
+                        {{-- The primary (dark grey) button, with a thin light border so it stands out against the dark photos. --}}
+                        <x-ui.button :href="$heroSet['cta_url']" class="border border-white/40" data-hero-cta>{{ $heroSet['cta_text'] }}</x-ui.button>
+                        @guest('web')
+                            <x-ui.button-outline :href="route('register')" :on-dark="true" shape="md">Open a trade account</x-ui.button-outline>
+                        @endguest
+                    </div>
+                @endunless
             </div>
 
             @if ($image)
