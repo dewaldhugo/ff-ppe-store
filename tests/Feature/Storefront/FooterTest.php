@@ -92,6 +92,15 @@ it('has the footer columns with the right links', function (): void {
         ->and($products[1])->not->toContain('href="'.route('category', 'non-safety-footwear/wellingtons').'"');
 });
 
+it('links to the videos page under the product categories', function (): void {
+    $footer = footer($this->get(route('shop'))->getContent());
+
+    preg_match('#<h2[^>]*>Products</h2>(.*?)</nav>#s', $footer, $products);
+
+    expect($products[1])->toContain('data-footer-videos')->toContain('href="'.route('videos').'"')->toContain('>Videos</a>')
+        ->and(strpos($products[1], 'data-footer-categories'))->toBeLessThan(strpos($products[1], 'data-footer-videos'));
+});
+
 it('uses the white logo on the brand-charcoal footer', function (): void {
     $footer = footer($this->get(route('shop'))->getContent());
 

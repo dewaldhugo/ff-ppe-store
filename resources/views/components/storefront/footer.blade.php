@@ -36,6 +36,9 @@
                     <li><a href="{{ $category['url'] }}" class="{{ $link }}">{{ $category['name'] }}</a></li>
                 @endforeach
             </ul>
+            <ul class="mt-2 text-sm" data-footer-videos>
+                <li><a href="{{ route('videos') }}" class="{{ $link }}">Videos</a></li>
+            </ul>
         </nav>
 
         <nav aria-labelledby="footer-service">
