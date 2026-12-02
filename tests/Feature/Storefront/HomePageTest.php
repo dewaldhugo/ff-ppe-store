@@ -694,8 +694,8 @@ it('puts the two paragraph intro under the industries heading and a teal band ab
 
     // The intro is the client's two paragraphs, not a long heading.
     expect($paragraphs[1])->toHaveCount(2)
-        ->and($paragraphs[1][0])->toStartWith('Frontline Safety Gear takes the complexity out of workplace safety procurement.')->toContain('head-to-toe protection')
-        ->and($paragraphs[1][1])->toStartWith('With competitive trade pricing, rapid delivery')->toEndWith('protect their people.')
+        ->and($paragraphs[1][0])->toStartWith('Behind every successful business is a workforce')->toContain('head-to-toe protection')
+        ->and($paragraphs[1][1])->toStartWith('Through expert product guidance')->toEndWith('protecting their people.')
         ->and($intro[1])->not->toContain('<h3')->not->toContain('—')->not->toContain('–')
         ->and($serviceClass[0] ?? '')->toContain('bg-brand-teal')->not->toContain('bg-surface-muted');
 });
