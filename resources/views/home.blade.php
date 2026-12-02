@@ -17,8 +17,8 @@
 
             {{-- Two paragraphs of the client's copy, not a heading, above the industry slider. --}}
             <div class="mt-4 w-full space-y-4 text-[1.1286rem] leading-relaxed text-ink-muted" data-industries-intro>
-                <p>Frontline Safety Gear takes the complexity out of workplace safety procurement. Partnering with leading UK and European manufacturers, we deliver complete head-to-toe protection, from head, eye, hearing and respiratory protection to hand protection, performance workwear and specialist safety footwear.</p>
-                <p>With competitive trade pricing, rapid delivery, dedicated account management and smart digital procurement solutions, we help businesses reduce costs, improve efficiency and protect their people.</p>
+                <p>Behind every successful business is a workforce that deserves to feel safe, comfortable and protected. At Frontline Safety Gear, we partner with businesses to create safer working environments, delivering complete head-to-toe protection - from specialist head, eye, hearing, respiratory and hand protection to high-performance workwear and safety footwear.</p>
+                <p>Through expert product guidance, dependable delivery, dedicated account management and intelligent digital procurement solutions, we help businesses simplify procurement, improve operational efficiency and focus on what matters most - protecting their people.</p>
             </div>
         </x-ui.container>
 
