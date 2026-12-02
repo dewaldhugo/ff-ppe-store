@@ -2,8 +2,8 @@
 
 {{--
     One brand on /brands. A link to the brand's products, so it works without JavaScript; with JavaScript it toggles the
-    brand (the parent page's Alpine scope: toggle, isSelected, visible). White with a thin border; on hover it turns light teal,
-    lifts a little and takes a teal edge. A selected tile keeps a teal ring and a tick. A brand without a logo shows its initials
+    brand (the parent page's Alpine scope: toggle, isSelected, visible). White with a thin border; on hover it takes a faint teal tint,
+    and edge, with no movement. A selected tile keeps a teal ring and a tick. A brand without a logo shows its initials
     on the pastel circle (App\Domain\Catalogue\Brands\Monogram) with its name.
 --}}
 @php
@@ -20,26 +20,26 @@
         x-bind:aria-pressed="isSelected(@js($tile->slug)).toString()"
         x-bind:class="isSelected(@js($tile->slug)) && 'ring-2 ring-brand-teal bg-brand-teal-light'"
         @class([
-            'group relative flex h-full w-full flex-col items-center rounded-lg border border-border text-center transition duration-150',
-            'bg-white text-ink hover:-translate-y-0.5 hover:border-brand-teal hover:bg-brand-teal-light hover:shadow-md',
-            'p-3' => $large,
-            'p-2' => ! $large,
+            'group relative flex h-full w-full flex-col items-center rounded-lg border border-border text-center transition-colors duration-300',
+            'brand-card bg-white text-ink hover:border-brand-teal/60 hover:bg-brand-teal-light/40',
+            'p-2' => $large,
+            'p-1.5' => ! $large,
         ])
         title="{{ $tile->name }}"
     >
-        <span @class(['flex w-full flex-1 items-center justify-center', 'aspect-[3/2]'])>
+        <span @class(['flex w-full flex-1 items-center justify-center', 'aspect-[16/9]'])>
             @if ($tile->logoUrl !== null)
                 <img src="{{ $tile->logoUrl }}" alt="" loading="lazy" width="360" height="240" class="h-full w-full object-contain">
             @else
-                <span class="flex flex-col items-center gap-1.5 px-1" aria-hidden="true">
-                    <span class="flex h-11 w-11 items-center justify-center rounded-full text-base font-bold" style="background-color: #{{ ltrim($colours['background'], '#') }}; color: #{{ ltrim($colours['text'], '#') }}">{{ $tile->monogram() }}</span>
-                    <span class="line-clamp-2 break-words text-sm font-semibold leading-tight">{{ $tile->name }}</span>
+                <span class="flex flex-col items-center gap-1 px-1" aria-hidden="true">
+                    <span class="flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold" style="background-color: #{{ ltrim($colours['background'], '#') }}; color: #{{ ltrim($colours['text'], '#') }}">{{ $tile->monogram() }}</span>
+                    <span class="line-clamp-2 break-words text-xs font-semibold leading-tight">{{ $tile->name }}</span>
                 </span>
             @endif
         </span>
 
         {{-- The count is quiet until the tile is hovered or focused. It is a plain number inside the span the tests read. --}}
-        <span aria-hidden="true" @class(['mt-1 text-ink-muted transition-colors group-hover:text-ink', 'text-sm' => $large, 'text-xs' => ! $large])>
+        <span aria-hidden="true" @class(['text-ink-muted transition-colors group-hover:text-ink', 'text-xs'])>
             <span class="font-semibold tabular-nums" data-brand-count>{{ $tile->productCount }}</span> {{ Str::plural('product', $tile->productCount) }}
         </span>
 
