@@ -123,6 +123,9 @@ final class StorefrontBrandSeeder extends Seeder
         ['vivest', 'Vivest', ['Vivest'], 'images/brands/vivest.png', null],
         ['voom', 'Voom', ['Voom'], 'images/brands/voom.png', null],
         ['zoll', 'Zoll', ['Zoll'], 'images/brands/zoll.png', null],
+        ['b-seen', 'B-Seen', ['B-Seen'], 'images/brands/b-seen.png', null],
+        ['b-safe', 'B-Safe', ['B-Safe'], 'images/brands/b-safe.png', null],
+        ['click-medical', 'Click Medical', ['Click Medical'], 'images/brands/click-medical.png', null],
     ];
 
     /**
