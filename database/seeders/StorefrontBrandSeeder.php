@@ -126,6 +126,16 @@ final class StorefrontBrandSeeder extends Seeder
         ['b-seen', 'B-Seen', ['B-Seen'], 'images/brands/b-seen.png', null],
         ['b-safe', 'B-Safe', ['B-Safe'], 'images/brands/b-safe.png', null],
         ['click-medical', 'Click Medical', ['Click Medical'], 'images/brands/click-medical.png', null],
+        ['beeswift', 'Beeswift', ['Beeswift'], 'images/brands/beeswift.png', null],
+        ['hydrowear', 'Hydrowear', ['Hydrowear'], 'images/brands/hydrowear.png', null],
+        ['peltor', 'Peltor', ['Peltor'], 'images/brands/peltor.png', null],
+        ['burnfree', 'BurnFree', ['BurnFree'], 'images/brands/burnfree.png', null],
+        ['ledlenser', 'Ledlenser', ['Ledlenser'], 'images/brands/ledlenser.png', null],
+        ['mapa', 'Mapa', ['Mapa'], 'images/brands/mapa.png', null],
+        ['glovezilla', 'Glovezilla', ['Glovezilla'], 'images/brands/glovezilla.png', null],
+        ['gojo', 'Gojo', ['Gojo'], 'images/brands/gojo.png', null],
+        ['purell', 'Purell', ['Purell'], 'images/brands/purell.png', null],
+        ['sioen', 'Sioen', ['Sioen'], 'images/brands/sioen.png', null],
     ];
 
     /**
