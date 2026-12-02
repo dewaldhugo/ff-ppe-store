@@ -129,16 +129,13 @@
                     <p class="hero-text-shadow mt-4 hidden max-w-2xl text-[1.16387rem] text-white/90 sm:block" data-hero-subheading>{{ $heroSet['sub_heading'] }}</p>
                 @endif
 
-                {{-- No buttons over the video: it is the heading, the sub-heading and the trust strip on the clips. --}}
-                @unless ($hasVideo)
-                    <div class="mt-8 flex flex-wrap gap-4">
-                        {{-- The primary (dark grey) button, with a thin light border so it stands out against the dark photos. --}}
-                        <x-ui.button :href="$heroSet['cta_url']" class="border border-white/40" data-hero-cta>{{ $heroSet['cta_text'] }}</x-ui.button>
-                        @guest('web')
-                            <x-ui.button-outline :href="route('register')" :on-dark="true" shape="md">Open a trade account</x-ui.button-outline>
-                        @endguest
-                    </div>
-                @endunless
+                <div class="mt-8 flex flex-wrap gap-4">
+                    {{-- The primary (dark grey) button, with a thin light border so it stands out against the dark photos and the video. --}}
+                    <x-ui.button :href="$heroSet['cta_url']" class="border border-white/40" data-hero-cta>{{ $heroSet['cta_text'] }}</x-ui.button>
+                    @guest('web')
+                        <x-ui.button-outline :href="route('register')" :on-dark="true" shape="md">Open a trade account</x-ui.button-outline>
+                    @endguest
+                </div>
             </div>
 
             @if ($image)
