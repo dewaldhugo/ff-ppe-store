@@ -10,7 +10,7 @@ use Lunar\Models\Product;
  * Where a product can be delivered. The data contract fixes every variant SKU as `{VENDOR_CODE}-{vendor_sku}` and a
  * product has one vendor, so the vendor code at the start of its SKUs says which vendor it comes from, without reading
  * the vendor tables (which the storefront must not do). `config/store.php` (`markets`) maps a vendor code to its
- * markets: Safety Jogger (SJ) `uk` and `eu`, Footsure (FS) `uk` only.
+ * markets: Safety Jogger (SJ) and Beeswift (BS) `uk` and `eu`, Footsure (FS) `uk` only.
  *
  * The safe default is UK only: a vendor that is not in the map, a SKU with no vendor code, and a product with no
  * variants all give `uk`. Markets are lower-case words, in the order the config lists them.
