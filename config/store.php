@@ -79,12 +79,13 @@ return [
     ],
 
     // Where each product can be delivered, by the vendor code at the start of its variants' SKUs
-    // ({VENDOR_CODE}-{vendor_sku}, docs/data-contract.md). Safety Jogger delivers in the UK and the EU,
+    // ({VENDOR_CODE}-{vendor_sku}, docs/data-contract.md). Safety Jogger and Beeswift deliver in the UK and the EU,
     // Footsure in the UK only. A vendor not listed, or a SKU with no vendor code, is UK only: the safe default.
     // Read by App\Domain\Catalogue\Markets\ShipsTo (docs/cart.md, Where products ship).
     'markets' => [
         'vendors' => [
             'SJ' => ['uk', 'eu'],
+            'BS' => ['uk', 'eu'],
             'FS' => ['uk'],
         ],
         'default' => ['uk'],

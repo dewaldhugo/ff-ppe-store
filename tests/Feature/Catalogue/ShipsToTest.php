@@ -16,10 +16,11 @@ use Tests\Support\SearchIndex;
 
 // --- The rule ---------------------------------------------------------------------------------
 
-it('puts Safety Jogger in the UK and the EU, and Footsure in the UK only', function (): void {
+it('puts Safety Jogger and Beeswift in the UK and the EU, and Footsure in the UK only', function (): void {
     $markets = new ShipsTo;
 
     expect($markets->forSku('SJ-1492552'))->toBe(['uk', 'eu'])
+        ->and($markets->forSku('BS-SFTGRABL46T'))->toBe(['uk', 'eu'])
         ->and($markets->forSku('FS-00052-00095-09'))->toBe(['uk']);
 });
 
