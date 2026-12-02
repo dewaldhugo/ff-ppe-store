@@ -136,6 +136,10 @@ final class StorefrontBrandSeeder extends Seeder
         ['gojo', 'Gojo', ['Gojo'], 'images/brands/gojo.png', null],
         ['purell', 'Purell', ['Purell'], 'images/brands/purell.png', null],
         ['sioen', 'Sioen', ['Sioen'], 'images/brands/sioen.png', null],
+        ['gentex', 'Gentex', ['Gentex'], 'images/brands/gentex.png', null],
+        ['hexarmor', 'HexArmor', ['HexArmor'], 'images/brands/hexarmor.png', null],
+        ['click', 'Click', ['Click'], 'images/brands/click.png', null],
+        ['envirowear', 'Envirowear', ['Envirowear'], 'images/brands/envirowear.png', null],
     ];
 
     /**
