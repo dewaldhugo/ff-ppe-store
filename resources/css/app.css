@@ -167,6 +167,20 @@
     background-color: rgb(0 0 0 / 0.3);
 }
 
+/* The brand tile card (/brands): white in the centre fading to a light grey at the edges, with a soft shadow, behind a
+   logo on a transparent background. The tile keeps bg-white as its base colour; hover and a selected tile drop the
+   gradient so the light teal shows. */
+.brand-card {
+    background-image: radial-gradient(ellipse at center, #ffffff 35%, #eceef1 100%);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 6px 14px -8px rgb(0 0 0 / 0.18);
+}
+
+.brand-card:hover,
+.brand-card:focus-visible,
+.brand-card[aria-pressed="true"] {
+    background-image: none;
+}
+
 /* A 60% black layer behind the claims strip at the bottom of the home hero. */
 .trust-scrim {
     background-color: rgb(0 0 0 / 0.6);

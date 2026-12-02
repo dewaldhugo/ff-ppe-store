@@ -31,7 +31,7 @@ it('shows every brand with published products as a link to its products', functi
         ->toContain('href="'.route('brands.show', 'safety-jogger').'"');
 });
 
-it('shows each tile on white and turns it light teal on hover, like the home page strip', function (): void {
+it('shows each tile on white and takes a faint teal tint on hover, like the home page strip', function (): void {
     $html = $this->get(route('brands'))->assertOk()->getContent();
 
     // The link has its attributes on separate lines, and an Alpine :class before the plain class, so match the plain one.
@@ -181,4 +181,28 @@ it('points the canonical at the unfiltered brand page', function (): void {
     $this->get(route('brands.show', 'amblers').'?sort=price-asc')
         ->assertOk()
         ->assertSee('<link rel="canonical" href="'.route('brands.show', 'amblers').'">', false);
+});
+
+it('puts the gradient card on every brand tile', function (): void {
+    $html = $this->get(route('brands'))->assertOk()->getContent();
+    $css = (string) file_get_contents(resource_path('css/app.css'));
+
+    expect($html)->toContain('brand-card')
+        ->and($css)->toContain('.brand-card')->toContain('radial-gradient');
+});
+
+it('has brand logos on a transparent background, so the card shows behind them', function (): void {
+    $opaque = [];
+
+    foreach (glob(public_path('images/brands/*.png')) as $file) {
+        $image = imagecreatefrompng($file);
+        $corner = imagecolorat($image, 0, 0);
+
+        // GD alpha runs from 0 (opaque) to 127 (transparent). The originals keep a margin, so a corner that is not transparent is a painted background (the trimmed copies run edge to edge and are not checked).
+        if ((($corner >> 24) & 127) !== 127) {
+            $opaque[] = basename($file);
+        }
+    }
+
+    expect($opaque)->toBe([]);
 });
