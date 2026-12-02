@@ -58,10 +58,11 @@ export class VideoHero {
   }
 
   async init() {
-    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // The visitor's "reduce motion" setting is deliberately not honoured here, by the owner's decision (the same as the brand
+    // marquee, the section reveal and the industries row): the hero always plays. Save-Data (a data saving mode) still gets the poster only.
     const saveData = navigator.connection?.saveData === true;
 
-    if (reduceMotion || saveData) {
+    if (saveData) {
       this.root.classList.add('is-static');
       if (this.root.dataset.poster) {
         this.root.style.setProperty('--video-hero-poster', `url(${JSON.stringify(this.root.dataset.poster)})`);
