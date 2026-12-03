@@ -116,11 +116,11 @@
         </section>
 
         {{-- The jump bar: a link to each letter that has a brand. Plain anchors, so it works without JavaScript. --}}
-        <nav class="mt-5 border-y border-border py-1.5" x-show="! filtering" aria-label="Jump to a letter" data-brand-jump>
+        <nav class="mt-8 rounded-md bg-border px-3 py-2" x-show="! filtering" aria-label="Jump to a letter" data-brand-jump>
             <ul class="flex flex-wrap gap-x-1 gap-y-1">
                 @foreach (array_keys($groups) as $letter)
                     <li>
-                        <a href="#brands-{{ $letter === '#' ? 'other' : Str::lower($letter) }}" class="flex h-7 min-w-7 items-center justify-center rounded px-2 text-sm font-bold text-brand-blue hover:bg-brand-teal-light">{{ $letter }}</a>
+                        <a href="#brands-{{ $letter === '#' ? 'other' : Str::lower($letter) }}" class="flex h-7 min-w-7 items-center justify-center rounded px-2 text-sm font-bold text-brand-blue hover:bg-white">{{ $letter }}</a>
                     </li>
                 @endforeach
             </ul>
