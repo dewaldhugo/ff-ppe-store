@@ -57,7 +57,7 @@ final class CompareTable
                     return null;
                 }
 
-                $range = $p->variants->flatMap->prices->pluck('price.value')->unique()->count() > 1;
+                $range = $this->prices->varies($p->variants);
 
                 return trim(($range ? 'From ' : '').$price->formatted().' '.$price->suffix());
             })->all());

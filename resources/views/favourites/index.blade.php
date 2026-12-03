@@ -23,7 +23,7 @@
             @foreach ($products as $product)
                 @php
                     $price = $priceDisplay->fromPrice($product);
-                    $hasRange = $product->variants->flatMap->prices->pluck('price.value')->unique()->count() > 1;
+                    $hasRange = $priceDisplay->varies($product->variants);
                 @endphp
                 <li class="group relative flex flex-col rounded border border-border p-3 transition-colors hover:border-brand-teal" data-favourite-product>
                     <div class="aspect-square overflow-hidden rounded bg-surface-muted">

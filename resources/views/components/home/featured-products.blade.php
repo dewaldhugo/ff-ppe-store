@@ -48,7 +48,7 @@
                             $title = (string) $product->translateAttribute('title');
                             $short = \App\Support\PlainText::from($product->translateAttribute('short_description'));
                             $price = $priceDisplay->fromPrice($product);
-                            $hasRange = $product->variants->flatMap->prices->pluck('price.value')->unique()->count() > 1;
+                            $hasRange = $priceDisplay->varies($product->variants);
                             $url = route('product', $product->defaultUrl?->slug ?? $spotlight['slug']);
                             $selectedColour = collect($options)->firstWhere('handle', 'colour')['selected'] ?? null;
                             $orderUrl = $url.($selectedColour !== null ? '?colour='.$selectedColour : '');

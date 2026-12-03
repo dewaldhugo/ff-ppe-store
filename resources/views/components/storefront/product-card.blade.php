@@ -9,7 +9,7 @@
 @php
     $price = app(\App\Domain\Pricing\PriceDisplay::class)->fromPrice($product);
     $inStock = $product->variants->sum('stock') > 0;
-    $prices = $product->variants->flatMap->prices->pluck('price.value')->unique();
+    $varies = app(AppDomainPricingPriceDisplay::class)->varies($product->variants);
     $swatches = \App\Domain\Catalogue\Options\ProductSwatches::for($product);
     $safetyClass = trim((string) $product->attr('safety_class'));
 @endphp
@@ -66,7 +66,7 @@
     <div class="mt-auto flex flex-col">
         @if ($price)
             <p class="pt-2" data-price>
-                @if ($prices->count() > 1)
+                @if ($varies)
                     <span class="text-sm text-ink-muted">From</span>
                 @endif
                 <span class="font-bold">{{ $price->formatted() }}</span>

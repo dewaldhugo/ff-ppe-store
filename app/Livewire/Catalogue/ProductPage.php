@@ -202,7 +202,7 @@ final class ProductPage extends Component
             'images' => $this->images($product, $selection),
             'price' => $this->price($priceDisplay, $selection, $variant),
             'showPrices' => $priceDisplay->visible(),
-            'pricesVary' => $variant === null && $this->pricesVary($selection),
+            'pricesVary' => $variant === null && $this->pricesVary($priceDisplay, $selection),
             'stockMessage' => $this->stockMessage($selection, $variant),
             // Enabled only once every option is chosen, that variant is in
             // stock, and a quantity it can cover has been entered.
@@ -365,17 +365,10 @@ final class ProductPage extends Component
         return $lowest;
     }
 
-    private function pricesVary(VariantSelection $selection): bool
+    /** Whether the matching variants show different prices to this visitor (a price agreed for the customer is one price for all). */
+    private function pricesVary(PriceDisplay $priceDisplay, VariantSelection $selection): bool
     {
-        $values = [];
-
-        foreach ($selection->matchingVariants() as $candidate) {
-            foreach ($candidate->prices as $price) {
-                $values[$price->price->value] = true;
-            }
-        }
-
-        return count($values) > 1;
+        return $priceDisplay->varies($selection->matchingVariants());
     }
 
     /**
