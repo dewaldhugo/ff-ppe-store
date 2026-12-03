@@ -9,10 +9,11 @@ use InvalidArgumentException;
 /**
  * The pricing settings of one vendor, resolved from config.
  *
- * The markup is the global default (`vendorsync.markup`) unless the vendor
- * overrides it (`vendorsync.vendors.{CODE}.markup`). Both are validated every
- * time a mapper is resolved, so a typo in `.env` stops the run before any
- * price is calculated.
+ * The markup is the one set for the vendor in the admin (Vendor markups, the
+ * `vendor_markups` table), else the vendor's config entry
+ * (`vendorsync.vendors.{CODE}.markup`), else the default
+ * (`vendorsync.markup`, 1.5). It is validated every time a mapper is resolved,
+ * so a bad value stops the run before any price is calculated.
  */
 final class PricingRules
 {
@@ -36,14 +37,21 @@ final class PricingRules
      */
     public static function markup(string $vendorCode): string
     {
-        $default = self::validated(config('vendorsync.markup'), 'vendorsync.markup (VENDORSYNC_MARKUP)');
+        // The markup set in the admin (Sales, Vendor markups) wins, then a vendor's config entry, then the default.
+        $set = app(VendorMarkups::class)->stored($vendorCode);
+
+        if ($set !== null) {
+            return self::validated($set, "the markup set in the admin for {$vendorCode}");
+        }
+
+        $default = self::validated(config('vendorsync.markup'), 'vendorsync.markup');
         $override = config("vendorsync.vendors.{$vendorCode}.markup");
 
         if ($override === null || $override === '') {
             return $default;
         }
 
-        return self::validated($override, "vendorsync.vendors.{$vendorCode}.markup (VENDORSYNC_{$vendorCode}_MARKUP)");
+        return self::validated($override, "vendorsync.vendors.{$vendorCode}.markup");
     }
 
     /**

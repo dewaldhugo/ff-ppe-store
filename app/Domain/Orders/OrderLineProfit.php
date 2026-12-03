@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Orders;
 
+use App\Domain\VendorSync\Normalisers\VendorMarkups;
 use Lunar\Models\Order;
 use Lunar\Models\OrderLine;
 
@@ -46,7 +47,8 @@ final class OrderLineProfit
     /** A price ex VAT with the markup taken off, in whole pence, rounded half up (the markup in thousandths, so no float touches the money). */
     private function costFromMarkup(int $pence, string $vendorCode): int
     {
-        $markup = config('vendorsync.vendors.'.strtoupper($vendorCode).'.markup') ?? config('vendorsync.markup');
+        $code = strtoupper($vendorCode);
+        $markup = app(VendorMarkups::class)->stored($code) ?? config('vendorsync.vendors.'.$code.'.markup') ?? config('vendorsync.markup');
         $thousandths = is_numeric($markup) && (float) $markup >= 1.0 ? (int) round((float) $markup * 1000) : 1500;
 
         return intdiv($pence * 2000 + $thousandths, $thousandths * 2);
