@@ -56,8 +56,9 @@
                         @endphp
 
                         <div class="w-full shrink-0" @if ($slide !== $start) inert @endif x-bind:inert="page !== {{ $slide }}" data-spotlight-slide>
-                        <div class="grid items-center gap-8 rounded-lg border border-border bg-white p-5 sm:p-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,7fr)] lg:gap-12" data-spotlight>
-                <figure class="mx-auto w-full max-w-sm lg:max-w-none">
+                        <div class="grid items-center gap-8 rounded-lg border border-border bg-white p-5 sm:p-8 lg:grid-cols-[min(var(--banner-width),55%)_minmax(0,1fr)] lg:gap-12" style="--banner-width: {{ (int) round(((int) $spotlight['width']) * 700 / max(1, (int) $spotlight['height'])) }}px" data-spotlight>
+                {{-- From lg the image column is as wide as the banner is at its 700px height (every banner is 700px high; the width varies), and never more than 55% of the block, so the details keep room. --}}
+                <figure class="mx-auto w-full max-w-sm lg:max-w-none" data-spotlight-figure>
                     <a href="{{ $url }}" class="block rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue" data-spotlight-banner-link>
                     <picture>
                         @if ($spotlight['webp'] ?? false)
@@ -78,14 +79,21 @@
                 </figure>
 
                 <div>
-                    @if ($product->brand?->name)
-                        <p class="text-sm uppercase tracking-wide text-ink-muted" data-spotlight-brand>{{ $product->brand->name }}</p>
+                    {{-- As on the product page: the brand's logo, or its name when there is no logo, linking to its products. --}}
+                    @if ($pick['brand'] !== null)
+                        <a href="{{ route('brands.show', $pick['brand']['slug']) }}" class="mb-3 inline-block">
+                            @if ($pick['brand']['logoUrl'] !== null)
+                                <img src="{{ $pick['brand']['logoUrl'] }}" alt="{{ $pick['brand']['name'] }}" width="100" class="h-auto w-[100px]" data-spotlight-brand>
+                            @else
+                                <span class="text-sm uppercase tracking-wide text-ink-muted hover:underline" data-spotlight-brand>{{ $pick['brand']['name'] }}</span>
+                            @endif
+                        </a>
                     @endif
 
-                    <h3 class="text-3xl font-bold tracking-tight text-ink" data-spotlight-name>{{ $name }}</h3>
+                    <h3 class="flex flex-wrap items-center gap-x-3 gap-y-1 text-3xl font-bold leading-tight tracking-tight text-ink" data-spotlight-name>{{ $name }}@if (filled($pick['safetyClass']))<span class="rounded bg-brand-teal-light px-3 text-[1.41075rem] text-brand-navy" data-name-class>{{ $pick['safetyClass'] }}</span>@endif</h3>
 
                     @if (filled($title))
-                        <p class="text-lg text-ink-muted" data-spotlight-title>{{ $title }}</p>
+                        <p class="mt-2 text-lg text-ink-muted" data-spotlight-title>{{ $title }}</p>
                     @endif
 
                     @if (filled($short))
@@ -97,12 +105,14 @@
                             @if ($hasRange)
                                 <span class="text-ink-muted">From</span>
                             @endif
-                            <span class="text-2xl font-bold">{{ $price->formatted() }}</span>
+                            <span class="text-[2.03148rem] font-semibold text-brand-navy">{{ $price->formatted() }}</span>
                             <span class="text-sm text-ink-muted">{{ $price->suffix() }}</span>
                         </p>
                     @endif
 
                     <p class="mt-2 text-sm font-semibold" data-spotlight-stock>{{ $inStock ? 'In stock' : 'Out of stock' }}</p>
+
+                    <x-storefront.ships-to :product="$product" class="mt-2" />
 
                     <div class="mt-5 space-y-5" data-spotlight-options>
                         @foreach ($options as $option)
@@ -111,6 +121,9 @@
                                 <p data-option="{{ $option['handle'] }}" data-fixed>
                                     <span class="font-semibold">{{ $option['name'] }}:</span>
                                     {{ $option['values'][0]['name'] }}
+                                    @if ($option['handle'] === 'shoe_size' && isset($pick['euSizes'][$option['values'][0]['key']]))
+                                        <span class="text-sm text-ink-muted">(EU {{ $pick['euSizes'][$option['values'][0]['key']] }})</span>
+                                    @endif
                                     @if (str_ends_with($option['handle'], '_size'))
                                         <a href="{{ route('size-guide') }}" class="ml-3 inline-flex items-center rounded border border-border bg-surface-muted px-2.5 py-1 align-middle text-xs font-semibold text-ink-muted hover:bg-border">Size guide</a>
                                     @endif
@@ -129,7 +142,7 @@
                                             @php
                                                 $isColour = $option['handle'] === 'colour';
                                                 $available = $value['available'];
-                                                $chip = 'flex min-w-12 items-center gap-2 rounded border px-3 py-2 text-sm';
+                                                $chip = 'flex min-h-11 min-w-12 items-center justify-center gap-2 rounded border px-3.5 py-2 text-base';
                                             @endphp
                                             <li data-value="{{ $value['key'] }}">
                                                 @if ($isColour && $available)
@@ -159,6 +172,9 @@
                                                             <x-ui.swatch :hexes="\App\Domain\Catalogue\Options\ColourSwatch::hexes($value['name'], $value['meta']['hex'] ?? null)" aria-hidden="true" class="h-4 w-4" />
                                                         @endif
                                                         <span>{{ $value['name'] }}</span>
+                                                        @if ($option['handle'] === 'shoe_size' && isset($pick['euSizes'][$value['key']]))
+                                                            <span class="text-sm opacity-75">EU {{ $pick['euSizes'][$value['key']] }}</span>
+                                                        @endif
                                                         @if (! $available)
                                                             <span class="sr-only">(out of stock)</span>
                                                         @endif
