@@ -11,6 +11,7 @@ use App\Domain\VendorSync\Console\ImagesCommand;
 use App\Domain\VendorSync\Console\MergeSplitsCommand;
 use App\Domain\VendorSync\Console\PictogramsCommand;
 use App\Domain\VendorSync\Console\ProductSheetsCommand;
+use App\Domain\VendorSync\Console\RepriceCommand;
 use App\Domain\VendorSync\Console\StatusCommand;
 use App\Domain\VendorSync\Console\StockCommand;
 use App\Domain\VendorSync\Footsure\FootsureMapper;
@@ -18,6 +19,7 @@ use App\Domain\VendorSync\Footsure\FootsureSource;
 use App\Domain\VendorSync\Images\ImageDownloader;
 use App\Domain\VendorSync\Normalisers\Features;
 use App\Domain\VendorSync\Normalisers\PricingRules;
+use App\Domain\VendorSync\Normalisers\VendorMarkups;
 use App\Domain\VendorSync\SafetyJogger\ApiClient;
 use App\Domain\VendorSync\SafetyJogger\ProductFetcher;
 use App\Domain\VendorSync\SafetyJogger\SafetyJoggerMapper;
@@ -44,6 +46,9 @@ final class VendorSyncServiceProvider extends ServiceProvider
     {
         // One timer per process: the client records, the run reads.
         $this->app->singleton(RequestTimer::class);
+
+        // The markups set in the admin, read once per run or request.
+        $this->app->singleton(VendorMarkups::class);
 
         $this->app->bind(Features::class, fn (): Features => new Features(config('vendorsync.features')));
 
@@ -114,6 +119,7 @@ final class VendorSyncServiceProvider extends ServiceProvider
                 MergeSplitsCommand::class,
                 PictogramsCommand::class,
                 ProductSheetsCommand::class,
+                RepriceCommand::class,
                 StatusCommand::class,
             ]);
         }

@@ -55,10 +55,11 @@ return [
     'seed_from_fixtures' => (bool) env('VENDORSYNC_SEED_FROM_FIXTURES', false),
 
     // Listing price ex VAT = vendor cost x markup, rounded to the penny.
-    // This is the default; a vendor overrides it with `vendors.{CODE}.markup`.
-    // A decimal string from 1.0 to 5, never a float. Anything else stops the
-    // run when the mapper is resolved.
-    'markup' => env('VENDORSYNC_MARKUP', '1.5'),
+    // This is the default markup, used for a vendor that has none set in the
+    // admin (Sales, Vendor markups, the `vendor_markups` table). Not an
+    // environment setting: change it there. A decimal string from 1.0 to 5,
+    // never a float. Anything else stops the run when the mapper is resolved.
+    'markup' => '1.5',
 
     // Price-change guard. When a variant's new vendor COST differs from its
     // stored cost by more than this percentage in one run, cost, price and
@@ -95,21 +96,21 @@ return [
     'vendors' => [
         'SJ' => [
             'name' => 'Safety Jogger',
-            // Null uses the default `markup` above.
-            'markup' => env('VENDORSYNC_SJ_MARKUP'),
+            // Null uses the markup set in the admin, else the default `markup` above.
+            'markup' => null,
             'stock_buffer' => 0,
             // The 15 minute stock feed is fresher than the catalogue.
             'stock_authority' => 'feed',
         ],
         'FS' => [
             'name' => 'Footsure',
-            'markup' => env('VENDORSYNC_FS_MARKUP'),
+            'markup' => null,
             'stock_buffer' => 1,
             'stock_authority' => 'catalogue',
         ],
         'BS' => [
             'name' => 'Beeswift',
-            'markup' => env('VENDORSYNC_BS_MARKUP'),
+            'markup' => null,
             'stock_buffer' => 1,
             // Stock comes with the price list that the catalogue run reads.
             'stock_authority' => 'catalogue',
