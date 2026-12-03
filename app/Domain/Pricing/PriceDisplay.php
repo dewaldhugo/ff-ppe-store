@@ -18,7 +18,10 @@ use Lunar\Models\ProductVariant;
  */
 final class PriceDisplay
 {
-    public function __construct(private readonly PriceVisibility $visibility) {}
+    public function __construct(
+        private readonly PriceVisibility $visibility,
+        private readonly CustomerPrices $customerPrices,
+    ) {}
 
     /**
      * Whether the current visitor may see prices (signed-in customers only).
@@ -33,6 +36,13 @@ final class PriceDisplay
     {
         $matched = Pricing::for($variant)->get()->matched;
         $matched->setRelation('priceable', $variant);
+
+        // A price agreed for this customer on the product replaces the listing price (admin: Client prices). The manufacturer's RRP stays.
+        $agreed = $this->customerPrices->forVariant($this->customerPrices->customerIdsOf(auth('web')->user()), $variant);
+
+        if ($agreed !== null) {
+            $matched = $this->customerPrices->priceFor($variant, $agreed, (int) $matched->currency_id, $matched->getRawOriginal('compare_price') === null ? null : (int) $matched->getRawOriginal('compare_price'));
+        }
 
         $hasCompare = $matched->compare_price !== null && $matched->compare_price->value > $matched->price->value;
 
@@ -68,5 +78,26 @@ final class PriceDisplay
         }
 
         return $lowest;
+    }
+
+    /**
+     * Whether the variants show more than one price to this visitor, which is when a card or a page says "From". It compares the prices
+     * as shown, so a price agreed for the customer (one for every variant) is not a range, whatever the listing prices are.
+     *
+     * @param  iterable<ProductVariant>  $variants
+     */
+    public function varies(iterable $variants): bool
+    {
+        $values = [];
+
+        foreach ($variants as $variant) {
+            if ($variant->prices->isEmpty()) {
+                continue;
+            }
+
+            $values[$this->forVariant($variant)->price->value] = true;
+        }
+
+        return count($values) > 1;
     }
 }

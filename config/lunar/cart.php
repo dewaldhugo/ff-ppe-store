@@ -77,6 +77,8 @@ return [
         */
         'cart_lines' => [
             GetUnitPrice::class,
+            // A price agreed for the customer on the product replaces the listing price (admin: Client prices).
+            ApplyCustomerPrice::class,
         ],
     ],
 
