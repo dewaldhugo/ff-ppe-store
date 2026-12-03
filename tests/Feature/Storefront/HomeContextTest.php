@@ -289,17 +289,17 @@ it('shows the price to a signed-in customer only, like every other price', funct
     expect($member)->toContain('data-price')->toContain('£50.00')->toContain('ex VAT');
 });
 
-it('gives the spotlight image 30% of the block from lg, and the details 70%', function (): void {
+it('sizes the spotlight image column to the banner width at its 700px height from lg, and the details take the rest', function (): void {
     HomeSpotlights::seed();
 
     $html = $this->get(route('home'))->assertOk()->getContent();
 
     preg_match('#<div[^>]*data-spotlight>#', $html, $block);
 
-    // Three parts to seven (the image column was a fixed 24rem), and the image fills its column on wide screens.
-    expect($block[0] ?? '')->toContain('lg:grid-cols-[minmax(0,3fr)_minmax(0,7fr)]')->not->toContain('24rem')
+    // The image column is as wide as the banner, the banner at its 700px height (not a fixed share of the block), and the image fills it.
+    expect($block[0] ?? '')->toContain('lg:grid-cols-[min(var(--banner-width),55%)_minmax(0,1fr)]')->not->toContain('24rem')->not->toContain('3fr')
         ->and(strpos($html, 'data-featured-image'))->toBeLessThan(strpos($html, 'data-spotlight-brand'))
-        ->and(homeSection($html, 'data-home-featured'))->toContain('lg:max-w-none');
+        ->and(homeSection($html, 'data-home-featured'))->toContain('lg:max-w-none')->toMatch('#--banner-width: \d+px#');
 });
 
 it('keeps the order of the page: hero (with the trust strip), industries, health check, brands, featured products, spotlight, video, guides, testimonials, service strip', function (): void {

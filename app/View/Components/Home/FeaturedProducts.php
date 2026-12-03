@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\View\Components\Home;
 
+use App\Domain\Catalogue\Brands\ProductBrandLink;
+use App\Domain\Catalogue\Display\SafetyStandardPanel;
 use App\Domain\Catalogue\Home\HomeSpotlight;
 use App\Domain\Catalogue\Variants\VariantSelection;
 use App\Domain\Pricing\PriceDisplay;
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
+use Lunar\Models\Product;
 
 /**
  * The Product Spotlight on the home page (`<x-home.featured-products />`): see HomeSpotlight. Every campaign is on the page, one at random showing first, and arrows (the ones of the video section) slide the others in. The block beside the
@@ -30,12 +33,36 @@ final class FeaturedProducts extends Component
             ...$campaign,
             'options' => VariantSelection::forProduct($campaign['product'])->options(),
             'inStock' => $campaign['product']->variants->contains(fn ($variant): bool => $variant->stock > 0),
-        ], $this->spotlight->available());
+            // The same extras as the product page: the brand's logo, the safety class beside the name, and the EU size of each UK size.
+            'brand' => app(ProductBrandLink::class)->for($campaign['product']),
+            'safetyClass' => app(SafetyStandardPanel::class)->for($campaign['product'])['class'] ?? null,
+            'euSizes' => $this->euSizes($campaign['product']),        ], $this->spotlight->available());
 
         return view('components.home.featured-products', [
             'campaigns' => $campaigns,
             'start' => $campaigns === [] ? 0 : random_int(0, count($campaigns) - 1),
             'priceDisplay' => $this->priceDisplay,
         ]);
+    }
+
+    /**
+     * EU size by UK size, as the product page shows it (the first variant that has one wins, which is the same for every colour).
+     *
+     * @return array<string, string>
+     */
+    private function euSizes(Product $product): array
+    {
+        $sizes = [];
+
+        foreach ($product->variants as $variant) {
+            $size = $variant->values->firstWhere('option.handle', 'shoe_size')?->translate('name');
+            $eu = $variant->attr('eu_size');
+
+            if ($size !== null && filled($eu) && ! isset($sizes[(string) $size])) {
+                $sizes[(string) $size] = (string) $eu;
+            }
+        }
+
+        return $sizes;
     }
 }
