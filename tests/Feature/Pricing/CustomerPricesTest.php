@@ -13,6 +13,7 @@ use App\Mail\OrderPlaced;
 use App\Models\CustomerProductPrice;
 use App\Models\User;
 use Filament\Facades\Filament;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Mail;
 use Livewire\Livewire;
 use Lunar\Admin\Models\Staff;
