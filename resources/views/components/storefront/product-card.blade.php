@@ -9,7 +9,7 @@
 @php
     $price = app(\App\Domain\Pricing\PriceDisplay::class)->fromPrice($product);
     $inStock = $product->variants->sum('stock') > 0;
-    $varies = app(AppDomainPricingPriceDisplay::class)->varies($product->variants);
+    $varies = app(\App\Domain\Pricing\PriceDisplay::class)->varies($product->variants);
     $swatches = \App\Domain\Catalogue\Options\ProductSwatches::for($product);
     $safetyClass = trim((string) $product->attr('safety_class'));
 @endphp
