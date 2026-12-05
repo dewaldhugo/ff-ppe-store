@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\Pricing\Pipelines\ApplyCustomerPrice;
 use Lunar\Actions\Carts\AddAddress;
 use Lunar\Actions\Carts\AddOrUpdatePurchasable;
 use Lunar\Actions\Carts\CreateOrder;
