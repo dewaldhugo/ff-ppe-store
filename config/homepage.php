@@ -32,16 +32,15 @@ return [
     ],
 
     /*
-     * The trust strip under the industries slider. Each slot is one short claim. An empty
-     * slot is not rendered. The fourth slot is for a delivery claim that the
-     * client has not confirmed yet: leave it empty until they do (see the
-     * Launch checklist in CLAUDE.md).
+     * The trust strip under the industries slider. Each slot is one short claim, shown with its
+     * own icon (resources/views/components/home/trust-strip.blade.php). An empty slot is not
+     * rendered.
      */
     'trust' => [
-        'Exclusive trade pricing',
-        'Free wear trials for businesses',
-        'Safety footwear to EN ISO 20345',
-        '',
+        'Certified Protection',
+        'Fast, Reliable Delivery',
+        'Free Wear Trials',
+        'Exclusive, Trade Pricing',
     ],
 
     /*

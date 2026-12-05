@@ -149,17 +149,13 @@ final class CustomerPriceResource extends Resource
                 ->label('Customer')
                 ->required()
                 ->searchable()
-                ->getSearchResultsUsing(fn (string $search): array => Customer::query()
-                    ->where(fn (Builder $query) => $query
-                        ->where('company_name', 'like', '%'.$search.'%')
-                        ->orWhere('first_name', 'like', '%'.$search.'%')
-                        ->orWhere('last_name', 'like', '%'.$search.'%'))
+                ->options(fn (): array => Customer::query()
                     ->orderBy('company_name')
-                    ->limit(30)
+                    ->orderBy('first_name')
+                    ->orderBy('last_name')
                     ->get()
                     ->mapWithKeys(fn (Customer $customer): array => [$customer->id => self::customerName($customer)])
                     ->all())
-                ->getOptionLabelUsing(fn (mixed $value): ?string => ($customer = Customer::query()->find($value)) === null ? null : self::customerName($customer))
                 ->unique(
                     table: 'customer_product_prices',
                     column: 'customer_id',
@@ -167,7 +163,7 @@ final class CustomerPriceResource extends Resource
                     modifyRuleUsing: fn (Unique $rule, Get $get): Unique => $rule->where('product_id', $get('product_id')),
                 )
                 ->validationMessages(['unique' => 'This customer already has a price for that product. Edit the existing one.'])
-                ->helperText('Type part of a company or contact name.'),
+                ->helperText('Pick the customer this price is for.'),
             // The left column: the current listing price for reference on a blue background, with the new price input under it.
             Grid::make(['default' => 1, 'md' => 2])->schema([
                 Group::make([

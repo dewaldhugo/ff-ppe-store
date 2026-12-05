@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Orders;
 
+use App\Domain\Checkout\PaymentMethods;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Lunar\DataTypes\Price;
@@ -162,6 +163,23 @@ final class DashboardFigures
     public function grossProfitThisMonth(): string
     {
         return $this->money($this->grossProfitThisMonthPence());
+    }
+
+    /**
+     * What customers still owe, VAT included: placed 30 day account orders staff have not yet moved to Payment
+     * Received. Card orders are paid when placed, so they never count (same orders as OpenInvoices, summed).
+     */
+    public function invoicesOutstandingPence(): int
+    {
+        return (int) $this->orders()
+            ->where('meta->payment_method', PaymentMethods::ACCOUNT)
+            ->where('status', '!=', 'payment-received')
+            ->sum('total');
+    }
+
+    public function invoicesOutstanding(): string
+    {
+        return $this->money($this->invoicesOutstandingPence());
     }
 
     public function money(int $pence): string
