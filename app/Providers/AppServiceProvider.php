@@ -11,6 +11,7 @@ use App\Admin\Extensions\CustomerLogoEditExtension;
 use App\Admin\Extensions\CustomerLogoResourceExtension;
 use App\Admin\Extensions\CustomerSupplierNumberEditExtension;
 use App\Admin\Extensions\CustomerSupplierNumberResourceExtension;
+use App\Admin\Extensions\CustomerUserPasswordRevealExtension;
 use App\Admin\Extensions\DashboardTopWidgetsExtension;
 use App\Admin\Extensions\OrderDeleteResourceExtension;
 use App\Admin\Extensions\OrderDeleteViewExtension;
@@ -53,6 +54,7 @@ use Lunar\Admin\Filament\Pages\Dashboard;
 use Lunar\Admin\Filament\Resources\CustomerResource;
 use Lunar\Admin\Filament\Resources\CustomerResource\Pages\EditCustomer;
 use Lunar\Admin\Filament\Resources\CustomerResource\Pages\ViewCustomer;
+use Lunar\Admin\Filament\Resources\CustomerResource\RelationManagers\UserRelationManager;
 use Lunar\Admin\Filament\Resources\OrderResource;
 use Lunar\Admin\Filament\Resources\OrderResource\Pages\ManageOrder;
 use Lunar\Admin\Filament\Resources\ProductResource;
@@ -76,6 +78,8 @@ final class AppServiceProvider extends ServiceProvider
             CustomerResource::class => [CustomerAccessResourceExtension::class, CustomerLogoResourceExtension::class, CustomerSupplierNumberResourceExtension::class],
             EditCustomer::class => [CustomerAccessEditExtension::class, CustomerLogoEditExtension::class, CustomerSupplierNumberEditExtension::class],
             ViewCustomer::class => CustomerAccessViewExtension::class,
+            // A show/hide toggle on the Edit user modal's New Password and Confirm New Password fields.
+            UserRelationManager::class => CustomerUserPasswordRevealExtension::class,
             // Delete order, which Lunar does not have: on the orders list (row and bulk) and on the order page.
             OrderResource::class => OrderDeleteResourceExtension::class,
             // The order page's header: Delete order, and the Invoice PDF.

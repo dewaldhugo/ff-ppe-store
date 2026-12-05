@@ -11,18 +11,17 @@ function trustStrip(string $html): string
     return $section[0] ?? '';
 }
 
-it('shows the three claims, in order, and no delivery claim', function (): void {
+it('shows the four claims, in order', function (): void {
     $html = $this->get(route('home'))->assertOk()->getContent();
     $strip = trustStrip($html);
 
     preg_match_all('#<li[^>]*>\s*<svg.*?</svg>\s*(.*?)\s*</li>#s', $strip, $claims);
 
-    expect($claims[1])->toBe(['Exclusive trade pricing', 'Free wear trials for businesses', 'Safety footwear to EN ISO 20345'])
-        ->and(strtolower($strip))->not->toContain('deliver')
+    expect($claims[1])->toBe(['Certified Protection', 'Fast, Reliable Delivery', 'Free Wear Trials', 'Exclusive, Trade Pricing'])
         ->and($strip)->toMatch('#<h2 id="home-trust" class="sr-only">#');
 });
 
-it('sits inside the hero at the bottom, as a full width band of bordered thirds with an icon per claim', function (): void {
+it('sits inside the hero at the bottom, as a full width band of bordered quarters with an icon per claim', function (): void {
     $html = $this->get(route('home'))->getContent();
     $strip = trustStrip($html);
 
@@ -31,11 +30,11 @@ it('sits inside the hero at the bottom, as a full width band of bordered thirds 
         ->and($strip)->toContain('trust-scrim')->toContain('w-full')
         ->and($strip)->toContain('divide-x')->toContain('divide-white/30')
         ->and($strip)->toContain('flex-1')->toContain('basis-0')
-        ->and($strip)->toContain('text-[1.06653rem]')->not->toContain('text-[1.09725rem]')->toContain('font-normal')->not->toContain('font-semibold')
+        ->and($strip)->toContain('text-[0.95988rem]')->not->toContain('text-[1.06653rem]')->toContain('font-normal')->not->toContain('font-semibold')
         ->and($strip)->not->toContain('container')
         ->and($strip)->not->toContain('bg-surface-muted')
-        ->and(substr_count($strip, 'data-trust-block'))->toBe(3)
-        ->and(substr_count($strip, '<svg'))->toBe(3);
+        ->and(substr_count($strip, 'data-trust-block'))->toBe(4)
+        ->and(substr_count($strip, '<svg'))->toBe(4);
 });
 
 it('is the last thing inside the hero section, below its content', function (): void {
@@ -70,7 +69,7 @@ it('sits after the hero', function (): void {
 it('gives each claim its own icon', function (): void {
     preg_match_all('#<svg[^>]*>\s*<path d="([^"]+)"#', trustStrip($this->get(route('home'))->getContent()), $paths);
 
-    expect($paths[1])->toHaveCount(3)->and(array_unique($paths[1]))->toHaveCount(3);
+    expect($paths[1])->toHaveCount(4)->and(array_unique($paths[1]))->toHaveCount(4);
 });
 
 it('reads its claims from config and skips empty slots', function (): void {
@@ -81,22 +80,16 @@ it('reads its claims from config and skips empty slots', function (): void {
     expect($claims[1])->toBe(['One claim', 'Another claim']);
 });
 
-it('renders a delivery claim once the client confirms it', function (): void {
-    config()->set('homepage.trust', ['A', 'B', 'C', 'Delivery claim']);
-
-    expect(trustStrip($this->get(route('home'))->getContent()))->toContain('Delivery claim');
-});
-
 it('renders nothing when every slot is empty', function (): void {
     config()->set('homepage.trust', ['', '']);
 
     expect(trustStrip($this->get(route('home'))->getContent()))->toBe('');
 });
 
-it('ships the fourth slot empty', function (): void {
+it('ships all four claims filled in', function (): void {
     $config = require config_path('homepage.php');
 
-    expect($config['trust'])->toHaveCount(4)->and($config['trust'][3])->toBe('');
+    expect($config['trust'])->toBe(['Certified Protection', 'Fast, Reliable Delivery', 'Free Wear Trials', 'Exclusive, Trade Pricing']);
 });
 
 it('is semantic: one h1, a heading for every section, and lazy images below the fold', function (): void {

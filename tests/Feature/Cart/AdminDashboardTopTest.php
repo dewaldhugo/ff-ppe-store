@@ -142,6 +142,22 @@ it('averages this year\'s turnover before VAT over the months so far, to the pen
     expect((new DashboardFigures)->averageMonthlyTurnover())->toBe('£100.01');
 });
 
+it('totals what is still owed on unpaid 30 day account orders, VAT included', function (): void {
+    dashboardOrder(['total' => 24000, 'status' => 'awaiting-payment', 'meta' => ['payment_method' => 'account-30-day']]);     // unpaid: counts
+    dashboardOrder(['total' => 36000, 'status' => 'payment-received', 'meta' => ['payment_method' => 'account-30-day']]);    // paid: does not
+    dashboardOrder(['total' => 12000, 'status' => 'payment-received']);                                                     // card order: does not
+    dashboardOrder(['total' => 99900, 'status' => 'cancelled', 'meta' => ['payment_method' => 'account-30-day']]);           // cancelled: does not
+
+    $figures = new DashboardFigures;
+
+    expect($figures->invoicesOutstandingPence())->toBe(24000)
+        ->and($figures->invoicesOutstanding())->toBe('£240.00');
+});
+
+it('shows no invoices outstanding before any unpaid account order', function (): void {
+    expect((new DashboardFigures)->invoicesOutstanding())->toBe('£0.00');
+});
+
 // --- The dashboard ----------------------------------------------------------------------------
 
 it('puts the tiles and the latest orders above Lunar\'s own widgets, which stay', function (): void {
@@ -235,6 +251,15 @@ it('shows the gross profit tile on the dashboard', function (): void {
         ->assertSee('£15.00');
 });
 
+it('shows the invoices outstanding tile next to gross profit on the dashboard', function (): void {
+    dashboardStaff();
+    dashboardOrder(['total' => 24000, 'status' => 'awaiting-payment', 'meta' => ['payment_method' => 'account-30-day']]);
+
+    Livewire::test(SalesTilesWidget::class)
+        ->assertSee('Invoices outstanding')
+        ->assertSee('£240.00');
+});
+
 it('shows the nine tiles with their figures', function (): void {
     dashboardStaff();
     dashboardOrder(['total' => 12000], [['CADOR S1P LOW', 7, 'physical']]);
@@ -256,14 +281,14 @@ it('colours the tiles green, red, blue and orange down the columns, the same eve
 
     $html = Livewire::test(SalesTilesWidget::class)->html();
 
-    // The gross profit tile leads, light blue, on a row of its own; then eight tiles: each colour twice in column order, first row then second.
+    // The gross profit and invoices outstanding tiles lead, side by side in light blue; then eight tiles: each colour twice in column order, first row then second.
     preg_match_all('/sales-tile--(success|danger|info|warning)/', $html, $colours);
 
     expect($colours[1])->toBe(['success', 'danger', 'info', 'warning', 'success', 'danger', 'info', 'warning'])
-        ->and(substr_count($html, 'sales-tile--sky'))->toBe(1)
-        ->and(substr_count($html, 'sales-tile--wide'))->toBe(1)
+        ->and(substr_count($html, 'sales-tile--sky'))->toBe(2)
         ->and(strpos($html, 'sales-tile--sky'))->toBeLessThan(strpos($html, 'sales-tile--success'))
-        ->and(strpos($html, 'Gross profit this month'))->toBeLessThan(strpos($html, 'Total income (inc VAT)'));
+        ->and(strpos($html, 'Gross profit this month'))->toBeLessThan(strpos($html, 'Invoices outstanding'))
+        ->and(strpos($html, 'Invoices outstanding'))->toBeLessThan(strpos($html, 'Total income (inc VAT)'));
 
     // The colours are defined in the admin styles, from Filament's own variables (no colour of our own).
     $styles = (string) file_get_contents(resource_path('views/admin/dashboard-tiles.blade.php'));
@@ -402,7 +427,7 @@ it('works out whole rand from pence at the rate, rounded half up', function (): 
     expect($figures->zar(50))->toBe('R 12');
 });
 
-it('shows a small muted rand value beside the pounds on the three money tiles only', function (): void {
+it('shows a small muted rand value beside the pounds on the four money tiles only', function (): void {
     zarApiReturns(20.0);
     dashboardStaff();
     profitLine(dashboardOrder(['total' => 12000, 'sub_total' => 10000]), 4500, 3, ['cost_price' => 1000]);
@@ -410,8 +435,8 @@ it('shows a small muted rand value beside the pounds on the three money tiles on
     $html = Livewire::test(SalesTilesWidget::class)->html();
 
     // Total income £120.00 = R2,400; average turnover £100.00 over three months of the year so far, all in March: £33.33 = R667;
-    // gross profit this month £15.00 = R300. Three tiles, no more.
-    expect(substr_count($html, 'sales-tile-zar'))->toBe(3)
+    // gross profit this month £15.00 = R300; no invoices outstanding, £0.00 = R0. Four tiles, no more.
+    expect(substr_count($html, 'sales-tile-zar'))->toBe(4)
         ->and($html)->toContain('R 2,400')
         ->and($html)->toContain('R 667')
         ->and($html)->toContain('R 300')
