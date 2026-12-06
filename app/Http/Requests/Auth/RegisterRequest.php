@@ -52,16 +52,16 @@ final class RegisterRequest extends FormRequest
             'first_name' => ['required', 'string', 'max:100'],
             'last_name' => ['required', 'string', 'max:100'],
             'company_name' => ['required', 'string', 'max:150'],
-            'address_line_one' => ['required', 'string', 'max:255'],
+            'address_line_one' => ['nullable', 'string', 'max:255'],
             'address_line_two' => ['nullable', 'string', 'max:255'],
-            'address_city' => ['required', 'string', 'max:100'],
+            'address_city' => ['nullable', 'string', 'max:100'],
             'address_county' => ['nullable', 'string', 'max:100'],
-            'address_postcode' => ['required', 'string', 'max:12'],
+            'address_postcode' => ['nullable', 'string', 'max:12'],
             'industry' => ['required', 'string', Rule::in(Industries::slugs())],
             'vat_number' => ['nullable', 'string', 'max:20', new VatNumber],
             'phone' => ['nullable', 'string', 'regex:/^[0-9+() \-]{7,20}$/'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique(User::class, 'email')],
-            'password' => ['required', 'string', 'confirmed', Password::defaults()],
+            'password' => ['required', 'string', Password::defaults()],
         ];
     }
 

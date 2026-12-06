@@ -23,7 +23,7 @@ use Throwable;
 final class RegisterCustomer
 {
     /**
-     * @param  array{first_name: string, last_name: string, company_name: string, address_line_one: string, address_line_two?: ?string, address_city: string, address_county?: ?string, address_postcode: string, industry: string, vat_number?: ?string, phone?: ?string, email: string, password: string}  $data
+     * @param  array{first_name: string, last_name: string, company_name: string, address_line_one?: ?string, address_line_two?: ?string, address_city?: ?string, address_county?: ?string, address_postcode?: ?string, industry: string, vat_number?: ?string, phone?: ?string, email: string, password: string}  $data
      */
     public function __invoke(array $data): User
     {
@@ -49,22 +49,25 @@ final class RegisterCustomer
 
             $user->customers()->attach($customer);
 
-            // The company address is the customer's billing address. Country is always the UK:
+            // The company address is optional at registration (the form no longer asks for it; staff or the customer add it later).
+            // When one is given it is the customer's billing address. Country is always the UK:
             // the store sells to UK customers only. No Lunar country row leaves the id null.
-            $customer->addresses()->create([
-                'country_id' => Country::query()->where('iso2', 'GB')->value('id'),
-                'first_name' => $data['first_name'],
-                'last_name' => $data['last_name'],
-                'company_name' => $data['company_name'],
-                'line_one' => $data['address_line_one'],
-                'line_two' => $data['address_line_two'] ?? null,
-                'city' => $data['address_city'],
-                'state' => $data['address_county'] ?? null,
-                'postcode' => $data['address_postcode'],
-                'contact_email' => $data['email'],
-                'contact_phone' => $data['phone'] ?? null,
-                'billing_default' => true,
-            ]);
+            if ($this->hasAddress($data)) {
+                $customer->addresses()->create([
+                    'country_id' => Country::query()->where('iso2', 'GB')->value('id'),
+                    'first_name' => $data['first_name'],
+                    'last_name' => $data['last_name'],
+                    'company_name' => $data['company_name'],
+                    'line_one' => $data['address_line_one'],
+                    'line_two' => $data['address_line_two'] ?? null,
+                    'city' => $data['address_city'],
+                    'state' => $data['address_county'] ?? null,
+                    'postcode' => $data['address_postcode'],
+                    'contact_email' => $data['email'],
+                    'contact_phone' => $data['phone'] ?? null,
+                    'billing_default' => true,
+                ]);
+            }
 
             $this->attachDefaultGroup($customer);
 
@@ -83,6 +86,14 @@ final class RegisterCustomer
         }
 
         return $user;
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    private function hasAddress(array $data): bool
+    {
+        return filled($data['address_line_one'] ?? null) && filled($data['address_city'] ?? null) && filled($data['address_postcode'] ?? null);
     }
 
     /**
