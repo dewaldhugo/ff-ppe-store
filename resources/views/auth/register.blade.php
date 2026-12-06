@@ -20,7 +20,7 @@
         <x-ui.field name="address_county" label="County" :optional="true" autocomplete="address-level1" maxlength="100" />
         <x-ui.field name="address_postcode" label="Postcode" autocomplete="postal-code" maxlength="10" />
 
-        <x-ui.field name="vat_number" label="VAT number" :optional="true" maxlength="20" hint="For example GB123456789. We do not check it with HMRC." />
+        <x-ui.field name="vat_number" label="VAT number" :optional="true" maxlength="20" hint="For example GB123456789." />
         <x-ui.field name="phone" label="Phone number" type="tel" :optional="true" autocomplete="tel" maxlength="20" />
         <x-ui.field name="email" label="Email address" type="email" autocomplete="email" maxlength="255" class="sm:col-span-2" />
         <x-ui.field name="password" label="Password" type="password" autocomplete="new-password" maxlength="255" hint="At least 10 characters, with letters and numbers." />
