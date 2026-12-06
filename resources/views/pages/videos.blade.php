@@ -22,8 +22,10 @@
                     $link = $video['link'] ?? null;
                 @endphp
 
-                <li data-video-item>
+                <li class="border-b border-border pb-8" data-video-item>
                     <figure>
+                        <p class="mb-3 text-lg font-semibold text-ink" data-video-title>{{ $video['label'] }}</p>
+
                         <video
                             class="block aspect-video w-full bg-brand-navy object-contain"
                             playsinline
@@ -38,12 +40,9 @@
                         </video>
 
                         <figcaption class="mt-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-2" data-video-caption>
-                            <span class="block">
-                                <span class="block text-lg font-semibold text-ink" data-video-title>{{ $video['label'] }}</span>
-                                @if ($caption !== null)
-                                    <span class="block text-ink-muted" data-video-text>{{ $caption }}</span>
-                                @endif
-                            </span>
+                            @if ($caption !== null)
+                                <span class="text-ink-muted" data-video-text>{{ $caption }}</span>
+                            @endif
 
                             @if (is_array($link) && (filled($link['route'] ?? null) || filled($link['url'] ?? null)))
                                 <a href="{{ filled($link['route'] ?? null) ? route($link['route']) : $link['url'] }}" class="font-semibold text-brand-blue hover:underline" data-video-link>{{ $link['label'] ?? 'Find out more' }} &rarr;</a>
