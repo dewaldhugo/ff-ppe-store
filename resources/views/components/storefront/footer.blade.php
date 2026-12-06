@@ -37,6 +37,7 @@
                 @endforeach
             </ul>
             <ul class="mt-2 text-sm" data-footer-videos>
+                <li><a href="{{ route('tiger-grip') }}" class="{{ $link }}">Tiger Grip</a></li>
                 <li><a href="{{ route('videos') }}" class="{{ $link }}">Videos</a></li>
             </ul>
         </nav>

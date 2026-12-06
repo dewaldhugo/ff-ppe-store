@@ -1,5 +1,6 @@
 @php
     $links = [
+        ['route' => 'tiger-grip', 'label' => 'Tiger Grip', 'active' => request()->routeIs('tiger-grip')],
         ['route' => 'brands', 'label' => 'Brands', 'active' => request()->routeIs('brands', 'brands.show')],
         ['route' => 'wear-trials', 'label' => 'Wear Trials', 'badge' => 'B2B', 'active' => request()->routeIs('wear-trials')],
         ['route' => 'videos', 'label' => 'Videos', 'active' => request()->routeIs('videos')],
