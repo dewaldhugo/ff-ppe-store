@@ -40,8 +40,8 @@
                         <figcaption class="mt-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-2" data-video-caption>
                             <span class="text-ink-muted">{{ $caption }}</span>
 
-                            @if (is_array($link) && filled($link['route'] ?? null))
-                                <a href="{{ route($link['route']) }}" class="font-semibold text-brand-blue hover:underline" data-video-link>{{ $link['label'] ?? 'Find out more' }} &rarr;</a>
+                            @if (is_array($link) && (filled($link['route'] ?? null) || filled($link['url'] ?? null)))
+                                <a href="{{ filled($link['route'] ?? null) ? route($link['route']) : $link['url'] }}" class="font-semibold text-brand-blue hover:underline" data-video-link>{{ $link['label'] ?? 'Find out more' }} &rarr;</a>
                             @endif
                         </figcaption>
                     </figure>

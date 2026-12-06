@@ -17,7 +17,6 @@ use Filament\Actions\EditAction;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Radio;
-use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -129,11 +128,16 @@ final class HomeVideoResource extends Resource
                 ->visible(fn (Get $get): bool => $get('source') === HomeVideo::UPLOAD)
                 ->required(fn (Get $get): bool => $get('source') === HomeVideo::UPLOAD)
                 ->helperText('MP4 or WebM. '.$limit->helperText()),
-            Select::make('link_route')
+            TextInput::make('link_route')
                 ->label('Link under the video')
-                ->options(HomeVideos::LINKS)
-                ->placeholder('No link')
-                ->helperText('A page of the shop to send people to next.'),
+                ->maxLength(500)
+                ->placeholder('/shop/safety-footwear')
+                ->rule(fn (): Closure => function (string $attribute, mixed $value, Closure $fail): void {
+                    if (filled($value) && ! HomeVideos::isLink((string) $value)) {
+                        $fail('Use a path on this site such as /shop/safety-footwear, a full web address starting https://, or leave it empty.');
+                    }
+                })
+                ->helperText('Where to send people next: a path on this site (/shop/safety-footwear, /products/some-product) or a full web address (https://...). Leave empty for no link.'),
             TextInput::make('link_label')
                 ->label('Link wording')
                 ->maxLength(100)
