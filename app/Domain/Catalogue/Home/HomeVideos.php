@@ -26,7 +26,49 @@ final class HomeVideos
         'contact' => 'Contact us',
     ];
 
-    /** @return list<array{label: string, src: string, caption: ?string, link: ?array{route: string, label: string}, loop?: bool, preload?: string}> */
+    /**
+     * Whether text typed in the admin can be a video's link: the name of a page of the site, a path on this site (/shop/safety-footwear),
+     * or a full web address (https://...). Nothing else, so a link can never be a javascript: or data: address.
+     */
+    public static function isLink(string $value): bool
+    {
+        $value = trim($value);
+
+        if ($value === '') {
+            return false;
+        }
+
+        if (Route::has($value)) {
+            return true;
+        }
+
+        if (str_starts_with($value, '/') && ! str_starts_with($value, '//')) {
+            return preg_match('#^/[A-Za-z0-9\-._~%/?\#=&+,:;@!$\'()*\[\]]*$#', $value) === 1;
+        }
+
+        return preg_match('#^https?://#i', $value) === 1 && filter_var($value, FILTER_VALIDATE_URL) !== false;
+    }
+
+    /**
+     * The link under a video, from what the admin typed, or null when there is none or it is not a valid link. A page name gives
+     * `route`, a path or web address gives `url`. The label is the one typed, else the page's usual wording, else "Find out more".
+     *
+     * @return ?array{route?: string, url?: string, label: string}
+     */
+    public static function link(?string $value, ?string $label): ?array
+    {
+        $value = trim((string) $value);
+
+        if (! self::isLink($value)) {
+            return null;
+        }
+
+        $text = filled($label) ? (string) $label : (self::LINKS[$value] ?? 'Find out more');
+
+        return Route::has($value) ? ['route' => $value, 'label' => $text] : ['url' => $value, 'label' => $text];
+    }
+
+    /** @return list<array{label: string, src: string, caption: ?string, link: ?array{route?: string, url?: string, label: string}, loop?: bool, preload?: string}> */
     public function active(): array
     {
         if (! Schema::hasTable('home_videos') || ! HomeVideo::query()->exists()) {
@@ -41,11 +83,7 @@ final class HomeVideos
                     return null;
                 }
 
-                $link = null;
-
-                if (filled($video->link_route) && Route::has($video->link_route)) {
-                    $link = ['route' => $video->link_route, 'label' => filled($video->link_label) ? (string) $video->link_label : (self::LINKS[$video->link_route] ?? 'Find out more')];
-                }
+                $link = self::link($video->link_route, $video->link_label);
 
                 return [
                     'label' => $video->label,

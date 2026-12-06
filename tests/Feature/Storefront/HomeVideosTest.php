@@ -85,6 +85,35 @@ it('gives a video its link only while the page it names exists', function (): vo
         ->and($videos[1]['link'])->toBeNull();
 });
 
+it('takes the link under a video as free text: a page name, a path on the site or a web address', function (): void {
+    homeVideo(['label' => 'Path', 'url' => 'https://cdn.example.test/path.mp4', 'position' => 1, 'link_route' => '/shop/safety-footwear', 'link_label' => 'See the boots']);
+    homeVideo(['label' => 'Address', 'url' => 'https://cdn.example.test/address.mp4', 'position' => 2, 'link_route' => 'https://example.test/guide?a=1', 'link_label' => '']);
+    homeVideo(['label' => 'Script', 'url' => 'https://cdn.example.test/script.mp4', 'position' => 3, 'link_route' => 'javascript:alert(1)']);
+    homeVideo(['label' => 'Protocol relative', 'url' => 'https://cdn.example.test/proto.mp4', 'position' => 4, 'link_route' => '//evil.example.test/x']);
+
+    $videos = app(HomeVideos::class)->active();
+
+    expect($videos[0]['link'])->toBe(['url' => '/shop/safety-footwear', 'label' => 'See the boots'])
+        ->and($videos[1]['link'])->toBe(['url' => 'https://example.test/guide?a=1', 'label' => 'Find out more'])
+        ->and($videos[2]['link'])->toBeNull()
+        ->and($videos[3]['link'])->toBeNull();
+
+    $html = $this->get(route('videos'))->assertOk()->getContent();
+
+    expect($html)->toContain('href="/shop/safety-footwear"')->toContain('href="https://example.test/guide?a=1"')
+        ->not->toContain('javascript:alert')->not->toContain('evil.example.test');
+});
+
+it('accepts only a page name, a path or a web address as a link', function (): void {
+    foreach (['shop', '/shop', '/products/some-boot?colour=black', 'https://example.test/a', 'http://example.test'] as $good) {
+        expect(HomeVideos::isLink($good))->toBeTrue($good);
+    }
+
+    foreach (['', 'nowhere', 'javascript:alert(1)', 'data:text/html,x', '//evil.test', 'ftp://example.test', '/has space'] as $bad) {
+        expect(HomeVideos::isLink($bad))->toBeFalse($bad);
+    }
+});
+
 it('shows the added videos on the home page', function (): void {
     homeVideo(['label' => 'Only one']);
 
