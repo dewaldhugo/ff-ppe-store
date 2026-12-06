@@ -124,8 +124,17 @@ it('shows each video\'s title above its caption on the home section and the Vide
         expect($html)->toMatch('#data-video-title[^>]*>Titled boot<#')
             ->and($html)->toMatch('#data-video-text[^>]*>What the boot does\.<#')
             ->and($html)->toMatch('#data-video-title[^>]*>No caption<#')
-            ->and(substr_count($html, 'data-video-text'))->toBe(1);
+            ->and(substr_count($html, 'data-video-text'))->toBe(1)
+            // The title is above the video, not below it.
+            ->and(strpos($html, 'data-video-title'))->toBeLessThan(strpos($html, '<video'));
     }
+});
+
+it('puts a subtle rule under the row of videos on the home page, and under each video on the Videos page', function (): void {
+    homeVideo();
+
+    expect($this->get(route('home'))->assertOk()->getContent())->toContain('data-video-rule')
+        ->and($this->get(route('videos'))->assertOk()->getContent())->toMatch('#<li class="border-b border-border pb-8" data-video-item>#');
 });
 
 it('shows the added videos on the home page', function (): void {
