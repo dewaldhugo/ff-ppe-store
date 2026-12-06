@@ -59,7 +59,7 @@ return [
      */
     'video_section' => [
         'title' => 'See how it works',
-        'intro' => 'Short films on the features that matter on site, from toe caps and midsoles to slip resistance.',
+        'intro' => 'Short product clips covering key site features, from footwear to full head-to-toe protection',
         'count' => 2,
     ],
 

@@ -1,8 +1,6 @@
 <x-layouts.account title="Register" heading="Register for a Frontline Trade Account">
     <div class="space-y-4 text-ink-muted" data-register-intro>
-        <p>Create your trade account to unlock exclusive trade pricing, access real-time stock availability and benefit from the support of a dedicated PPE consultant.</p>
-        <p>You can browse our full product catalogue without registering.</p>
-        <p class="text-sm" data-register-vat-note>*All prices are quoted excluding VAT.</p>
+        <p>Register for free and simplify your workplace safety procurement. Access business pricing, real-time stock availability, free wear trials and dedicated account management.</p>
     </div>
 
     <form method="POST" action="{{ route('register') }}" novalidate class="mt-8 grid gap-4 sm:grid-cols-2" data-register-form>

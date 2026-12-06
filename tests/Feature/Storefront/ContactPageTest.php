@@ -324,3 +324,16 @@ it('shows the address on the contact page', function (): void {
 
     expect($this->get(route('contact'))->assertOk()->getContent())->toMatch('#data-contact-address[^>]*>TBC</address>#');
 });
+
+it('shows the phone number as a tel link under the email, each with an icon', function (): void {
+    config()->set('store.phone', '+44 7557 687679');
+
+    $html = $this->get(route('contact'))->assertOk()->getContent();
+
+    preg_match('#<p[^>]*data-contact-email.*?</p>#s', $html, $email);
+    preg_match('#<p[^>]*data-contact-phone.*?</p>#s', $html, $phone);
+
+    expect($phone[0])->toContain('href="tel:+447557687679"')->toContain('+44 7557 687679')->toContain('<svg')
+        ->and($email[0])->toContain('<svg')
+        ->and(strpos($html, 'data-contact-email'))->toBeLessThan(strpos($html, 'data-contact-phone'));
+});

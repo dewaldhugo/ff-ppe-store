@@ -43,24 +43,27 @@
         </x-ui.container>
     </section>
 
-    {{-- What it measures. --}}
+    {{-- What it measures: the mosaic on the left, the text and the five areas on the right. --}}
     <section class="py-12 sm:py-16" aria-labelledby="health-check-measures" data-health-check-measures>
-        <x-ui.container class="grid gap-10 lg:grid-cols-2 lg:gap-16">
+        <x-ui.container class="grid items-start gap-10 lg:grid-cols-2 lg:gap-16">
+            {{-- The photo collage (one supplied image, shown as it is). --}}
+            <img src="{{ asset('images/health-check/ppe-mosaic.webp') }}" alt="Workers in PPE: boots, hard hat and glasses, hi-vis jackets, a face mask, gloves and a safety boot" width="1081" height="1459" loading="lazy" class="h-auto w-full" data-health-check-mosaic>
+
             <div>
                 <x-ui.eyebrow>What it measures</x-ui.eyebrow>
                 <h2 id="health-check-measures" class="mt-1 text-3xl text-ink sm:text-4xl">Five areas that decide how well your PPE protects you.</h2>
                 <p class="mt-4 leading-relaxed text-ink">This healthcheck looks at how PPE is selected, supplied and managed across your sites, then shows where your controls are strongest and where the biggest gaps sit.</p>
                 <p class="mt-4 leading-relaxed text-ink">When you have your results, you can book a call with a Frontline advisor to talk through the gaps. There is no obligation.</p>
-            </div>
 
-            <ul class="divide-y divide-border border-y border-border" data-health-check-areas>
-                @foreach ($areas as $area)
-                    <li class="py-5">
-                        <h3 class="text-lg font-semibold text-ink">{{ $area['title'] }}</h3>
-                        <p class="mt-1 text-ink-muted">{{ $area['text'] }}</p>
-                    </li>
-                @endforeach
-            </ul>
+                <ul class="mt-8 divide-y divide-border border-y border-border" data-health-check-areas>
+                    @foreach ($areas as $area)
+                        <li class="py-5">
+                            <h3 class="text-lg font-semibold text-ink">{{ $area['title'] }}</h3>
+                            <p class="mt-1 text-ink-muted">{{ $area['text'] }}</p>
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
         </x-ui.container>
     </section>
 </x-layouts.storefront>
