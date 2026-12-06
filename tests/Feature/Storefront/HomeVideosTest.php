@@ -114,6 +114,20 @@ it('accepts only a page name, a path or a web address as a link', function (): v
     }
 });
 
+it('shows each video\'s title above its caption on the home section and the Videos page, and no caption line when there is none', function (): void {
+    homeVideo(['label' => 'Titled boot', 'caption' => 'What the boot does.', 'url' => 'https://cdn.example.test/titled.mp4']);
+    homeVideo(['label' => 'No caption', 'caption' => null, 'url' => 'https://cdn.example.test/bare.mp4', 'position' => 2]);
+
+    foreach ([route('home'), route('videos')] as $url) {
+        $html = $this->get($url)->assertOk()->getContent();
+
+        expect($html)->toMatch('#data-video-title[^>]*>Titled boot<#')
+            ->and($html)->toMatch('#data-video-text[^>]*>What the boot does\.<#')
+            ->and($html)->toMatch('#data-video-title[^>]*>No caption<#')
+            ->and(substr_count($html, 'data-video-text'))->toBe(1);
+    }
+});
+
 it('shows the added videos on the home page', function (): void {
     homeVideo(['label' => 'Only one']);
 

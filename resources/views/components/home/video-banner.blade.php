@@ -77,7 +77,7 @@
                 >
                     @foreach ($pageVideos as $video)
                         @php
-                            $caption = filled($video['caption'] ?? null) ? $video['caption'] : ($video['label'] ?? '');
+                            $caption = filled($video['caption'] ?? null) ? $video['caption'] : null;
                             $link = $video['link'] ?? null;
                             // The frame one second in is the picture shown before play (there is no poster image).
                             $src = str_contains($video['src'], '#') ? $video['src'] : $video['src'].'#t=1';
@@ -99,7 +99,12 @@
                             </video>
 
                             <figcaption class="mt-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-2" data-video-caption>
-                                <span class="text-ink-muted">{{ $caption }}</span>
+                                <span class="block">
+                                    <span class="block text-lg font-semibold text-ink" data-video-title>{{ $video['label'] }}</span>
+                                    @if ($caption !== null)
+                                        <span class="block text-ink-muted" data-video-text>{{ $caption }}</span>
+                                    @endif
+                                </span>
 
                                 @if (is_array($link) && (filled($link['route'] ?? null) || filled($link['url'] ?? null)))
                                     <a href="{{ filled($link['route'] ?? null) ? route($link['route']) : $link['url'] }}" class="font-semibold text-brand-blue hover:underline" data-video-link>{{ $link['label'] ?? 'Find out more' }} &rarr;</a>
