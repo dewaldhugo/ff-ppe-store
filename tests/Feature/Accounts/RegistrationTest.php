@@ -47,29 +47,31 @@ function registration(array $overrides = []): array
     ], $overrides);
 }
 
-it('shows the register form with every field, the honeypot and the terms line', function (): void {
+it('shows the register form with only the trade account fields, the honeypot, the terms line and the benefit ticks', function (): void {
     $html = $this->get(route('register'))->assertOk()->getContent();
 
     expect($html)
         ->toContain('name="first_name"')
         ->toContain('name="last_name"')
         ->toContain('name="company_name"')
-        ->toContain('name="address_line_one"')
-        ->toContain('name="address_line_two"')
-        ->toContain('name="address_city"')
-        ->toContain('name="address_county"')
-        ->toContain('name="address_postcode"')
+        ->not->toContain('name="address_line_one"')
+        ->not->toContain('name="address_postcode"')
+        ->not->toContain('name="vat_number"')
+        ->not->toContain('name="password_confirmation"')
         ->toContain('<select')
         ->toContain('name="industry"')
         ->toContain('<option value="construction"')
-        ->toContain('name="vat_number"')
         ->toContain('name="phone"')
         ->toContain('name="email"')
         ->toContain('name="password"')
-        ->toContain('name="password_confirmation"')
         ->toContain('name="website"')
+        ->toContain('Create Free Trade Account')
+        ->toContain('Free wear trials for businesses')
+        ->toContain('Dedicated account management')
+        ->toContain('Access to real-time stock availability')
+        ->toContain('30-day credit terms, subject to approval')
         ->toContain('<meta name="robots" content="noindex">')
-        ->toContain('By registering you agree to our')
+        ->toContain('By registering, you agree to our')
         ->toContain('href="'.route('terms').'"')
         ->toContain('href="'.route('privacy').'"')
         ->not->toContain('type="checkbox"');
@@ -199,9 +201,6 @@ it('rejects invalid registrations and creates nothing', function (array $overrid
     'no first name' => [['first_name' => ''], 'first_name'],
     'no last name' => [['last_name' => ''], 'last_name'],
     'no company' => [['company_name' => ''], 'company_name'],
-    'no address line 1' => [['address_line_one' => ''], 'address_line_one'],
-    'no town or city' => [['address_city' => ''], 'address_city'],
-    'no postcode' => [['address_postcode' => ''], 'address_postcode'],
     'no industry' => [['industry' => ''], 'industry'],
     'unknown industry' => [['industry' => 'pirate-radio'], 'industry'],
     'no email' => [['email' => ''], 'email'],
@@ -209,7 +208,6 @@ it('rejects invalid registrations and creates nothing', function (array $overrid
     'no password' => [['password' => '', 'password_confirmation' => ''], 'password'],
     'short password' => [['password' => 'abc123', 'password_confirmation' => 'abc123'], 'password'],
     'letters only password' => [['password' => 'onlyletterspassword', 'password_confirmation' => 'onlyletterspassword'], 'password'],
-    'password not confirmed' => [['password_confirmation' => 'something-else-123'], 'password'],
     'bad VAT number' => [['vat_number' => '12345'], 'vat_number'],
     'bad phone' => [['phone' => 'call me maybe'], 'phone'],
     'name too long' => [['first_name' => str_repeat('a', 101)], 'first_name'],
@@ -366,4 +364,17 @@ it('keeps the header register link pointing at the real page', function (): void
     $html = $this->get(route('home'))->getContent();
 
     expect($html)->toMatch('#<a href="'.preg_quote(route('register'), '#').'"[^>]*data-register-link>Register</a>#');
+});
+
+it('registers with just the trade account fields: no address, no VAT number, no password confirmation', function (): void {
+    $this->post(route('register'), [
+        'first_name' => 'Jo', 'last_name' => 'Builder', 'company_name' => 'Builder & Sons Ltd', 'email' => 'jo@builder.example',
+        'industry' => 'construction', 'password' => 'a-good-password-1',
+    ])->assertSessionHasNoErrors()->assertRedirect(route('home'));
+
+    $customer = User::query()->where('email', 'jo@builder.example')->firstOrFail()->customers()->firstOrFail();
+
+    expect($customer->company_name)->toBe('Builder & Sons Ltd')
+        ->and($customer->tax_identifier)->toBeNull()
+        ->and($customer->addresses()->count())->toBe(0);
 });

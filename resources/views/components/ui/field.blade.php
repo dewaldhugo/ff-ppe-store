@@ -7,6 +7,7 @@
     'autocomplete' => null,
     'maxlength' => 255,
     'hint' => null,
+    'placeholder' => null,
 ])
 
 {{--
@@ -34,6 +35,7 @@
         @if ($type !== 'password') value="{{ old($name, $value) }}" @endif
         @if ($autocomplete) autocomplete="{{ $autocomplete }}" @endif
         maxlength="{{ $maxlength }}"
+        @if ($placeholder) placeholder="{{ $placeholder }}" @endif
         @if (! $optional) required @endif
         @if ($errors->has($name)) aria-invalid="true" @endif
         @if ($describedBy !== '') aria-describedby="{{ $describedBy }}" @endif
