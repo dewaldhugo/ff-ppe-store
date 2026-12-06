@@ -69,7 +69,7 @@
             <x-ui.field name="first_name" label="First name" :value="$customer?->first_name" autocomplete="given-name" maxlength="100" />
             <x-ui.field name="last_name" label="Last name" :value="$customer?->last_name" autocomplete="family-name" maxlength="100" />
             <x-ui.field name="company_name" label="Company name" :value="$customer?->company_name" autocomplete="organization" maxlength="150" class="sm:col-span-2" />
-            <x-ui.field name="vat_number" label="VAT number" :value="$customer?->tax_identifier" :optional="true" maxlength="20" hint="We do not check it with HMRC." />
+            <x-ui.field name="vat_number" label="VAT number" :value="$customer?->tax_identifier" :optional="true" maxlength="20" />
             <x-ui.field name="phone" label="Phone number" type="tel" :value="$user->phone" :optional="true" autocomplete="tel" maxlength="20" />
             <x-ui.field name="email" label="Email address" type="email" :value="$user->email" autocomplete="email" maxlength="255" class="sm:col-span-2" />
             <x-ui.field name="confirm_password" label="Current password" type="password" :optional="true" autocomplete="current-password" maxlength="255" hint="Only needed if you change your email address." class="sm:col-span-2" />
