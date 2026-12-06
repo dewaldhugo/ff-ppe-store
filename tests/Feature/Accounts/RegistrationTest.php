@@ -112,7 +112,7 @@ it('saves the company address as the billing address, and the industry on the cu
         ->and($address->contact_email)->toBe('jo@builder.example');
 });
 
-it('shows the trade account heading and the client intro, with the VAT note', function (): void {
+it('shows the trade account heading and the client intro, with no browse or VAT lines', function (): void {
     $html = $this->get(route('register'))->assertOk()->getContent();
 
     preg_match('#<h1[^>]*>(.*?)</h1>#s', $html, $h1);
@@ -120,9 +120,9 @@ it('shows the trade account heading and the client intro, with the VAT note', fu
 
     expect(trim($h1[1] ?? ''))->toBe('Register for a Frontline Trade Account')
         ->and(substr_count($html, '<h1'))->toBe(1)
-        ->and($intro[0] ?? '')->toContain('Create your trade account to unlock exclusive trade pricing, access real-time stock availability and benefit from the support of a dedicated PPE consultant.')
-        ->toContain('You can browse our full product catalogue without registering.')
-        ->toContain('*All prices are quoted excluding VAT.');
+        ->and($intro[0] ?? '')->toContain('Register for free and simplify your workplace safety procurement. Access business pricing, real-time stock availability, free wear trials and dedicated account management.')
+        ->not->toContain('You can browse our full product catalogue')
+        ->not->toContain('All prices are quoted excluding VAT');
 });
 
 it('does not require a UK postcode: other formats are accepted and kept as typed', function (string $typed): void {

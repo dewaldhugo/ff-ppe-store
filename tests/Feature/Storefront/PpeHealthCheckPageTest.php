@@ -132,3 +132,14 @@ it('uses UK English and no em dashes in its copy', function (): void {
     expect($text)->not->toContain('—')
         ->and($text)->not->toMatch('/\b(organization|program|center|color|behavior)\b/i');
 });
+
+it('shows the supplied photo collage as it is in the left column of the bottom section, and the text then the areas on the right', function (): void {
+    $html = $this->get(route('ppe-health-check'))->assertOk()->getContent();
+
+    preg_match('#<img[^>]*data-health-check-mosaic[^>]*>#', $html, $image);
+
+    expect($image[0])->toContain('images/health-check/ppe-mosaic.webp')
+        ->and(public_path('images/health-check/ppe-mosaic.webp'))->toBeFile()
+        ->and(strpos($html, 'data-health-check-mosaic'))->toBeLessThan(strpos($html, 'What it measures'))
+        ->and(strpos($html, 'What it measures'))->toBeLessThan(strpos($html, 'data-health-check-areas'));
+});
