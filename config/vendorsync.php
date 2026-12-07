@@ -115,6 +115,14 @@ return [
             // Stock comes with the price list that the catalogue run reads.
             'stock_authority' => 'catalogue',
         ],
+        'ST' => [
+            'name' => 'Stanley',
+            'markup' => null,
+            'stock_buffer' => 0,
+            // The wholesale price list carries no stock figure at all (docs/vendorsync.md, Stanley): every variant gets the
+            // flat placeholder quantity below, not a real feed, so the buffer is 0.
+            'stock_authority' => 'placeholder',
+        ],
     ],
 
     // The feature codes of the data contract. Anything else is dropped and
@@ -618,6 +626,265 @@ return [
         ],
     ],
 
+    // Stanley (ST), supplied by Work In Progress Ltd (the UK Stanley Black & Decker licensee), imported once from a wholesale
+    // price list and a sales deck, not a live feed (docs/vendorsync.md, Stanley). One `PriceList` row is one product (its own
+    // colour baked into its product code); `BarCodes` gives the authoritative sizes and EANs. Everything the files do not state
+    // structurally (description, key points, construction detail) is hand-authored below from the deck's own wording, per style.
+    'stanley' => [
+        // Where the one workbook is read from: the newest .xlsx in the folder. Stays there after a run.
+        'incoming_path' => env('VENDORSYNC_ST_INCOMING_PATH', storage_path('app/vendorsync/stanley/incoming')),
+
+        'max_age_hours' => (int) env('VENDORSYNC_ST_MAX_AGE_HOURS', 0),
+
+        'max_future_minutes' => 60,
+
+        // The extracted deck photos, committed to the repo (public/images/vendor-sources/stanley), served from this app.
+        'images_base' => rtrim((string) env('APP_URL', 'http://ff-ppe-store.test'), '/').'/images/vendor-sources/stanley/',
+
+        // No stock quantity exists anywhere in the source files: every variant gets this flat assumed quantity (a stated
+        // assumption, not vendor data; AskUserQuestion, 2026-12-07) until stock is set for real in the admin.
+        'placeholder_stock' => 10,
+
+        // PriceList `Product Code` is always `{style}-{colour code}` (and `BarCodes` adds `-{size}` for a sized style): the
+        // colour code is shared across footwear and workwear with no collision, so one map covers both.
+        'colour_codes' => [
+            '179' => 'Stone',
+            '101' => 'Black',
+            '104' => 'Brown',
+            '103' => 'Honey Nubuck',
+            '001' => 'Black',
+            '004' => 'Grey',
+            '014' => 'Grey/Black',
+            '123' => 'Multi',
+        ],
+
+        // One entry per style (the PriceList product code with its trailing colour code removed). `collection` is the
+        // contract leaf. `images` maps a colour name to a file in `images_base`; a colour the deck never photographed, or a
+        // style the deck does not cover at all (Brampton), is left out and the variant has no image (draft reason
+        // `no_image`). The deck's one Tough N Flex photo shows the unlisted Black colourway, not the Grey this vendor
+        // actually stocks, so it is not used for the Grey product.
+        'styles' => [
+            'STA20087' => [
+                'name' => 'Michigan',
+                'collection' => 'safety-boots',
+                'description' => "Built for premium performance in the toughest conditions, the Stanley Michigan boot features a dial lacing system for fast, precise adjustment and a secure fit that won't loosen on the job.\n\nDesigned for serious protection, it combines a fully waterproof construction with a steel toe and midsole, plus a heavy-duty heel counter for maximum stability.",
+                'key_points' => ['Dial lacing system', 'Dual-density outsole', 'Steel toe and midsole', 'SR slip resistance', 'Premium leather upper', 'Waterproof design'],
+                'toecap' => 'Steel',
+                'midsole' => 'Steel',
+                'outsole' => 'Dual-density',
+                'upper' => 'Premium leather',
+                'cut' => 'High-cut boot',
+                'fastening' => 'Dial lacing system',
+                'images' => ['Black' => 'sta20087-black.jpg'],
+            ],
+            'STA20080' => [
+                'name' => 'Alberta',
+                'collection' => 'safety-boots',
+                'description' => "Built for comfort, convenience, and everyday worksite performance, the Stanley Alberta boot combines practical protection and modern styling.\n\nThe premium leather, padded collar, and tongue deliver a more comfortable fit throughout the day. A side stability system offers a secure fit and a stylish look, while a steel toe and midsole provide essential protection, supported by a rubber and EVA dual density outsole for cushioning, grip and SRC-rated slip resistance.",
+                'key_points' => ['Side stability system', 'Dual-density outsole', 'Steel toe and midsole', 'SRC slip resistance', 'Premium nubuck upper'],
+                'toecap' => 'Steel',
+                'midsole' => 'Steel',
+                'outsole' => 'Rubber/EVA dual-density',
+                'upper' => 'Premium nubuck',
+                'cut' => 'Boot',
+                'fastening' => 'Lace',
+                'images' => ['Stone' => 'sta20080-stone.jpg'],
+            ],
+            'STA10025' => [
+                'name' => 'Tradesman',
+                'collection' => 'safety-boots',
+                'description' => "Built for comfort, convenience, and everyday worksite performance, the Stanley Tradesman boot combines practical protection and modern styling.\n\nThe premium leather, padded collar, and tongue deliver a more comfortable fit throughout the day. A steel toe and midsole provide essential protection, supported by a rubber and EVA dual density outsole for cushioning, grip and SRC-rated slip resistance.",
+                'key_points' => ['Dual-density outsole', 'Steel toe and midsole', 'SRC slip resistance', 'Premium leather upper'],
+                'toecap' => 'Steel',
+                'midsole' => 'Steel',
+                'outsole' => 'Rubber/EVA dual-density',
+                'upper' => 'Premium leather',
+                'cut' => 'Boot',
+                'fastening' => 'Lace',
+                'images' => ['Honey Nubuck' => 'sta10025-honey-nubuck.jpg'],
+            ],
+            'STA20059' => [
+                'name' => 'Brampton',
+                'collection' => 'safety-boots',
+                // The deck does not cover this style at all: nothing beyond the price list's own name, safety rating and cost.
+                'description' => null,
+                'key_points' => [],
+                'toecap' => null,
+                'midsole' => null,
+                'outsole' => null,
+                'upper' => null,
+                'cut' => null,
+                'fastening' => null,
+                'images' => [],
+            ],
+            'STA20090' => [
+                'name' => 'Belgrade Mid',
+                'collection' => 'safety-trainers',
+                'description' => "The Stanley Belgrade Mid is a lightweight safety shoe designed for workers who want the comfort and look of a modern trainer with the protection needed on site.\n\nThe mid-cut design gives added ankle support, while the steel toe provides dependable protection against impact and underfoot hazards. An action leather and mesh upper improves breathability and flexibility, supported by a gilley lace system that helps lock the foot in place for a secure fit.",
+                'key_points' => ['Rubber/EVA outsole', '200 joule steel toe', 'Slip resistant and antistatic', 'Action leather and mesh upper', 'Mid-cut design'],
+                'toecap' => 'Steel (200 joule)',
+                'midsole' => null,
+                'outsole' => 'Rubber/EVA',
+                'upper' => 'Action leather and mesh',
+                'cut' => 'Mid-cut trainer',
+                'fastening' => 'Gilley lace system',
+                'images' => ['Black' => 'sta20090-black.png'],
+            ],
+            'STA20089' => [
+                'name' => 'Belgrade Low',
+                'collection' => 'safety-trainers',
+                'description' => "The Stanley Belgrade Low is a modern safety shoe designed for workers who want protection with a more athletic, lightweight feel.\n\nBuilt with a steel toe for dependable safety, it also features a rubber and EVA outsole that delivers comfort, grip and flexibility throughout the day. The action leather and mesh upper improves breathability and movement, while the gilley lace support system helps create a secure, stable fit.",
+                'key_points' => ['Rubber/EVA outsole', '200 joule steel toe', 'Slip resistant and antistatic', 'Action leather and mesh upper', 'Low-cut shoe design'],
+                'toecap' => 'Steel (200 joule)',
+                'midsole' => null,
+                'outsole' => 'Rubber/EVA',
+                'upper' => 'Action leather and mesh',
+                'cut' => 'Low-cut trainer',
+                'fastening' => 'Gilley lace system',
+                'images' => ['Black' => 'sta20089-black.png'],
+            ],
+            'STA20097' => [
+                'name' => 'Titan',
+                'collection' => 'safety-boots',
+                'description' => "Built for tough conditions where protection and durability matter most, the Stanley Titan boot steps up with full waterproof performance and reinforced protection in high-wear zones.\n\nThe steel toe and midsole deliver trusted safety, while the dual-density outsole absorbs impact and provides grip across demanding surfaces. A scuff cap and ladder grid are useful additions.",
+                'key_points' => ['Waterproof lining', 'Dual-density outsole', 'Steel toe and midsole', 'Heel stability support', 'Additional scuff cap', 'Action leather upper'],
+                'toecap' => 'Steel',
+                'midsole' => 'Steel',
+                'outsole' => 'Dual-density',
+                'upper' => 'Action leather',
+                'cut' => 'Boot',
+                'fastening' => 'Lace',
+                'images' => ['Black' => 'sta20097-black.jpg'],
+            ],
+            'STA20093' => [
+                'name' => 'Rockstead',
+                'collection' => 'safety-boots',
+                'description' => "Built for convenience without sacrificing protection, the Stanley Rockstead pull-on boot delivers reliable worksite performance in a simple, easy-on design.\n\nThe premium leather upper is reinforced with a pro-nose and additional heel support for durability in high-wear areas, while the steel toe and midsole provide essential protection underfoot. The PU/rubber outsole offers comfort and hard wear.",
+                'key_points' => ['Water resistant', 'Dual-density outsole', 'Steel toe and midsole', 'SRC slip resistance', 'Leather and mesh upper'],
+                'toecap' => 'Steel',
+                'midsole' => 'Steel',
+                'outsole' => 'PU/rubber',
+                'upper' => 'Leather and mesh',
+                'cut' => 'Pull-on boot',
+                'fastening' => 'Pull-on (no laces)',
+                'images' => ['Brown' => 'sta20093-brown.png'],
+            ],
+            'STA20053A' => [
+                'name' => 'Aramac',
+                'collection' => 'safety-boots',
+                'description' => "The Stanley Aramac is a premium heavy-duty safety boot built for workers who need maximum protection, durability and all-weather performance on site.\n\nDesigned with a full grain leather upper, reinforced toe guard and heel counter, it offers exceptional toughness in high-wear areas, while the steel toe and midsole provide reliable impact and underfoot protection. The rubber and EVA outsole gives all-day comfort.",
+                'key_points' => ['Waterproof design', 'Dual-density outsole', 'Steel toe and midsole', 'Heel stability support', 'Reinforced toe guard', 'Full grain leather upper'],
+                'toecap' => 'Steel',
+                'midsole' => 'Steel',
+                'outsole' => 'Rubber/EVA dual-density',
+                'upper' => 'Full grain leather',
+                'cut' => 'Boot',
+                'fastening' => 'Lace',
+                'images' => ['Stone' => 'sta20053a-stone.jpg'],
+            ],
+            'STW40092' => [
+                'name' => 'Pinnacle Stretch Trousers',
+                'collection' => 'trousers-shorts',
+                'description' => "The Stanley Pinnacle Work Pant is built for tradesmen who need excellent flexibility and great storage throughout the day. Made from premium 240gsm stretch fabric, it offers hard-wearing performance with superb movement and a slimmer, more modern fit, with monotone branding.\n\nHolster pockets, two inset cargo pockets and Oxford nylon kneepad pockets provide the functionality needed for demanding work environments; an elasticated waistband, rubberised button and YKK zip complete the style.",
+                'key_points' => ['Available in short and regular leg', 'Elasticated waistband', 'Inset front cargo pockets', 'Kneepad pockets', '240gsm premium stretch fabric'],
+                'images' => ['Grey' => 'stw40092-grey.jpg', 'Black' => 'stw40092-black.jpg'],
+            ],
+            'STW40020' => [
+                'name' => 'Austin Trousers',
+                'collection' => 'trousers-shorts',
+                'description' => "The Stanley Austin Work Trouser is built for tradesmen who need durability, flexibility and practical storage throughout the day. Made from premium poly cotton, it offers hard-wearing performance with added movement and a more modern fit.\n\nHolster pockets, a side cargo pocket and Oxford nylon kneepad pockets provide the functionality needed for demanding work environments, while the rubberised inner waistband improves comfort during long days on site.",
+                'key_points' => ['Holster pockets', 'Premium poly-cotton fabric', 'Top-loading kneepad pockets', 'Stretch gusset'],
+                'images' => ['Grey/Black' => 'stw40020-grey-black.jpg'],
+            ],
+            'STW40089' => [
+                'name' => 'Tough N Flex Trousers',
+                'collection' => 'trousers-shorts',
+                'description' => "The Stanley Tough N Flex Work Pant is built for tradesmen who need durability, flexibility and practical storage throughout the day. Made from premium 245gsm stretch ripstop fabric, it offers hard-wearing performance with added movement and a slimmer, more modern fit.\n\nHolster pockets, two side cargo pockets and Oxford nylon kneepad pockets provide the functionality needed for demanding work environments, while the branded soft-touch inner waistband improves comfort during long days on site.",
+                'key_points' => ['Holster pockets', 'Premium stretch ripstop fabric', 'Kneepad pockets', '245gsm stretch ripstop fabric'],
+                // The deck's only photo of this style shows the Black colourway, which this price list does not stock
+                // (it lists Grey only): using it would show the wrong colour, so this style has no image.
+                'images' => [],
+            ],
+            'STW40008' => [
+                'name' => 'Huntsville Trousers',
+                'collection' => 'trousers-shorts',
+                'description' => "The Stanley Huntsville Work Pant is a reliable, no-nonsense option built for durability, comfort and everyday functionality on site. Made from premium 245gsm poly cotton 65/35 fabric, it offers a strong balance of toughness and comfort with a classic fit that suits a wide range of workers.\n\nHolster pockets and a side cargo pocket provide practical storage for tools and essentials, while the branded inner waistband and rubberised button add extra comfort and durability.",
+                'key_points' => ['Holster pockets', 'Side cargo pockets', 'Classic fit', '245gsm poly cotton 65/35 fabric'],
+                'images' => ['Black' => 'stw40008-black.jpg', 'Grey' => 'stw40008-grey.jpg'],
+            ],
+            'STW40018' => [
+                'name' => 'Lincoln Shorts',
+                'collection' => 'trousers-shorts',
+                'description' => "The Stanley Lincoln Work Short is built for practical comfort and functionality in warmer working conditions. Made from a premium 245gsm 65/35 poly cotton blend, it offers durable everyday performance with a standard fit that suits a wide range of jobs.\n\nHolster pockets and a side cargo pocket provide easy-access storage for tools and essentials, while the branded elastine inner waistband and rubberised button add extra comfort and durability.",
+                'key_points' => ['Removable holster pockets', 'Side cargo pocket', '245gsm poly cotton 65/35 fabric'],
+                'images' => ['Grey/Black' => 'stw40018-grey-black.png'],
+            ],
+            'STW40090' => [
+                'name' => 'Core Motion Shorts',
+                'collection' => 'trousers-shorts',
+                'description' => "The Stanley Core Motion Short is built for comfort, flexibility and everyday performance in warmer conditions. Made from a lightweight 245gsm fabric with full 4-way stretch, it allows unrestricted movement, making it ideal for active work or casual wear.\n\nThe elasticated waistband with drawcord ensures a secure, comfortable fit, while multiple storage options, including a side cargo pocket, two side pockets and two rear pockets, provide practical functionality.",
+                'key_points' => ['Elasticated waistband with drawcord', 'Two rear pockets', 'Side cargo pocket', '4-way stretch fabric'],
+                'images' => ['Grey' => 'stw40090-grey.png'],
+            ],
+            'STW40053' => [
+                'name' => 'Assent Jacket',
+                'collection' => 'jackets-fleeces',
+                'description' => "The Stanley Assent Jacket is a warm, water-resistant layer designed for comfort in wetter conditions. Made from ripstop material, it delivers reliable insulation with a casual, work-ready look, while the contrast shoulder detailing adds a modern outdoor-inspired finish.\n\nPractical storage comes from two side pockets and a zipped chest pocket. Finished with subtle reflective piping on the pockets, a high funnel neck, fold-away hood and adjustable cuffs and hem.",
+                'key_points' => ['Fleece-lined collar with pack-away hood', 'Ripstop base fabric, fully mesh lined', 'Zip chest pocket', 'Two side pockets', 'Water resistant'],
+                'images' => ['Black' => 'stw40053-black.jpg'],
+            ],
+            'STW40085' => [
+                'name' => 'Borden Fleece Jacket',
+                'collection' => 'jackets-fleeces',
+                'description' => "The Stanley Borden Fleece Jacket is a warm, easy-wearing layer designed for comfort in cooler conditions. Made from soft borg fleece, it delivers reliable insulation with a casual, work-ready look, while the contrast shoulder and chest pocket detailing adds a modern outdoor-inspired finish.\n\nPractical storage comes from two side pockets and a zipped chest pocket. Finished with subtle reflective piping on the collar.",
+                'key_points' => ['Contrast shoulder and pocket detail', 'Borg fleece', 'Zip chest pocket', 'Two side pockets'],
+                'images' => ['Grey' => 'stw40085-grey.png'],
+            ],
+            'STW40081' => [
+                'name' => 'Banff Gilet',
+                'collection' => 'jackets-fleeces',
+                'description' => "The Stanley Banff Gilet is a lightweight insulated layer designed to deliver warmth, comfort and everyday versatility on and off the job.\n\nBuilt with durable nylon ripstop front and back panels, it offers reliable wear resistance while the narrow insulated baffle construction helps retain warmth without adding unnecessary bulk. Stretch side panels improve flexibility and movement.",
+                'key_points' => ['Nylon ripstop fabric front and back', 'Power stretch side panels', 'Pockets on each side'],
+                'images' => ['Black' => 'stw40081-black.png'],
+            ],
+            'STW40006' => [
+                'name' => 'Gadsden 1/4 Zip Fleece',
+                'collection' => 'jackets-fleeces',
+                'description' => "The Stanley Gadsden 1/4 Zip Fleece is a clean, lightweight layering piece designed for everyday comfort on and off the job. Made from soft 100% polyester micro fleece, it provides warmth without bulk, making it ideal for cooler mornings, warehouse work or casual site wear.\n\nThe reversed quarter zip adds a modern finish and easy temperature control, while the contrast panel design and embroidered Stanley branding give it a sharp, workwear-inspired look.",
+                'key_points' => ['Embroidered logos', '100% polyester micro fleece', '1/4 zip design'],
+                'images' => ['Black' => 'stw40006-black.jpg'],
+            ],
+            'STW40068' => [
+                'name' => 'Hudson Hoodie',
+                'collection' => 'sweatshirts-hoodies',
+                'description' => "The Stanley Hudson Performance Hoodie is a lightweight, everyday essential built for comfort, movement and casual workwear style. Made from 280gsm 100% polyester brush-back fleece, it delivers soft warmth and a smooth feel, making it ideal for cooler mornings, layering or day-to-day wear.\n\nThe lined hood with drawcord provides extra coverage, while the kangaroo pocket adds practical storage and hand warmth. Finished with a bold applique Stanley chest logo and self-fabric cuffs.",
+                'key_points' => ['Hood with drawcord', 'Kangaroo pocket', 'Folded cuffs', 'Embroidered logo', '280gsm polyester brush-back fleece'],
+                'images' => ['Black' => 'stw40068-black.png'],
+            ],
+            'STW40080' => [
+                'name' => 'Hampton 3-Pack T-Shirts',
+                'collection' => 'tshirts-polos-shirts',
+                'description' => "The Stanley Hampton Graphic T-Shirt is a versatile everyday staple designed for comfort, durability and casual workwear style. Made from a soft and breathable 65% polyester, 35% cotton blend, it delivers lightweight comfort with the durability needed for regular wear.\n\nThe graphic Stanley chest logo adds a bold branded look, while the ribbed crew neck and twin-needle hem and cuff construction provide a clean finish. Packaged with three different colours.",
+                'key_points' => ['Ribbed crew neck', 'Modern chest print', 'Pack of 3', '65% polyester 35% cotton blend'],
+                'images' => ['Multi' => 'stw40080-multi.png'],
+            ],
+            'STW40009' => [
+                'name' => 'Internal Knee Pads',
+                'collection' => 'other-ppe',
+                'description' => 'The Stanley kneepad insert is one size fits most for all trouser models. These slip perfectly into any Stanley trouser knee pad pocket, making light work of tough kneeling tasks.',
+                'key_points' => ['EVA cushioned material', 'One size', 'Fits any Stanley trouser kneepad pocket'],
+                'images' => ['Black' => 'stw40009-black.jpg'],
+            ],
+            'STW40010' => [
+                'name' => 'Branded Belt',
+                'collection' => 'other-accessories',
+                'description' => 'This versatile workwear elasticated belt stretches to fit any waistline, thanks to its 35% elastine construction. The one-size-fits-all design means no more fussing with belt holes, complete with a Stanley branded metal buckle.',
+                'key_points' => ['35% elastine construction', 'One size fits all', 'Stanley branded metal buckle'],
+                'images' => ['Black' => 'stw40010-black.jpg'],
+            ],
+        ],
+    ],
+
     'images' => [
         // Total attempts per URL. Only connection errors, HTTP 5xx and 429
         // are retried; a 404 or 403 fails at once.
@@ -671,7 +938,7 @@ return [
         // object-bottom): the margins are CSS, not part of the stored file, and a change to them needs no new import. The subject
         // is found by SubjectAligner (the non-transparent area, or what differs from the corner colour on an opaque photo).
         'align' => [
-            'vendors' => ['SJ', 'FS', 'BS'],
+            'vendors' => ['SJ', 'FS', 'BS', 'ST'],
             // Only products in these categories (contract handles); an empty list is every category, which is what is wanted: the
             // main image of every product of every listed vendor is cropped and has its plain background cut out. A top level category
             // means all the categories under it (products are in the leaves), so ['safety-footwear'] limits it to safety footwear.

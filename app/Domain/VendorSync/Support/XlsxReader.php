@@ -16,10 +16,16 @@ use ZipArchive;
  * number as it is, a date as its serial number (the reader does not know which cells are dates). Formulas give their cached
  * value. Empty cells are left out, so a row is a map from a 1-based column number to the text of the cell, and a row with no
  * cell at all is not returned.
+ *
+ * Reads the first worksheet by default; pass `$sheetName` to read a named worksheet of a workbook with several instead
+ * (Stanley's `PriceList` and `BarCodes`, in a workbook that also has `DX Import`, `OrderFormFootwear` and `OrderFormClothing`).
  */
 final class XlsxReader
 {
-    public function __construct(private readonly string $path) {}
+    public function __construct(
+        private readonly string $path,
+        private readonly ?string $sheetName = null,
+    ) {}
 
     /**
      * @return Generator<int, array<int, string>> The row number, and the cells of the row by column.
@@ -156,27 +162,48 @@ final class XlsxReader
     }
 
     /**
-     * The worksheet part of the first sheet: the workbook names it by a relationship id, and the relationships name the part.
+     * The worksheet part of the first sheet, or of the named sheet when `$sheetName` was given: the workbook names it by a
+     * relationship id, and the relationships name the part.
      */
     private function sheetPart(ZipArchive $zip): string
     {
-        $fallback = $zip->locateName('xl/worksheets/sheet1.xml') !== false ? 'xl/worksheets/sheet1.xml' : null;
+        $fallback = $this->sheetName === null && $zip->locateName('xl/worksheets/sheet1.xml') !== false ? 'xl/worksheets/sheet1.xml' : null;
         $workbook = $zip->getFromName('xl/workbook.xml');
         $relationships = $zip->getFromName('xl/_rels/workbook.xml.rels');
 
-        if (is_string($workbook) && is_string($relationships) && preg_match('#<sheet\b[^>]*\s(?:\w+:)?id="([^"]+)"#', $workbook, $sheet) === 1) {
-            preg_match_all('#<Relationship\b[^>]*>#', $relationships, $tags);
+        if (is_string($workbook) && is_string($relationships)) {
+            preg_match_all('#<sheet\b[^>]*>#', $workbook, $sheets);
 
-            foreach ($tags[0] as $tag) {
-                if (preg_match('#\bId="'.preg_quote($sheet[1], '#').'"#', $tag) === 1 && preg_match('#\bTarget="([^"]+)"#', $tag, $target) === 1) {
-                    $part = ltrim($target[1], '/');
-
-                    return str_starts_with($part, 'xl/') ? $part : 'xl/'.$part;
+            foreach ($sheets[0] as $tag) {
+                if ($this->sheetName !== null && (preg_match('#\bname="([^"]*)"#', $tag, $name) !== 1 || html_entity_decode($name[1], ENT_QUOTES | ENT_XML1, 'UTF-8') !== $this->sheetName)) {
+                    continue;
                 }
+
+                if (preg_match('#\s(?:\w+:)?id="([^"]+)"#', $tag, $sheet) !== 1) {
+                    continue;
+                }
+
+                preg_match_all('#<Relationship\b[^>]*>#', $relationships, $tags);
+
+                foreach ($tags[0] as $relationship) {
+                    if (preg_match('#\bId="'.preg_quote($sheet[1], '#').'"#', $relationship) === 1 && preg_match('#\bTarget="([^"]+)"#', $relationship, $target) === 1) {
+                        $part = ltrim($target[1], '/');
+
+                        return str_starts_with($part, 'xl/') ? $part : 'xl/'.$part;
+                    }
+                }
+
+                break;
             }
         }
 
-        return $fallback ?? throw SourceAborted::because('The Excel file '.basename($this->path).' has no worksheet.');
+        if ($fallback !== null) {
+            return $fallback;
+        }
+
+        throw SourceAborted::because($this->sheetName === null
+            ? 'The Excel file '.basename($this->path).' has no worksheet.'
+            : 'The Excel file '.basename($this->path)." has no worksheet named '{$this->sheetName}'.");
     }
 
     /**
