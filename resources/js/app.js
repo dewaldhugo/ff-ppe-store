@@ -40,3 +40,60 @@ import.meta.glob(["../images/**"]);
         observer.observe(section);
     });
 })();
+
+// The home hero heading types itself out, one letter at a time, with a caret that goes when it is done. The full heading stays in
+// the page for search engines and screen readers (a visually hidden copy), and an invisible copy holds the heading's space so
+// nothing moves while it types. Without JavaScript the heading is simply there. Like the slideshow and the reveals, it runs
+// whatever the visitor's "reduce motion" setting says, by the owner's decision.
+(function typeHeroHeading() {
+    const heading = document.querySelector('[data-hero-heading]');
+
+    if (!heading) {
+        return;
+    }
+
+    const text = (heading.textContent || '').trim();
+
+    if (text === '') {
+        return;
+    }
+
+    const readable = document.createElement('span');
+    readable.className = 'sr-only';
+    readable.textContent = text;
+
+    const visual = document.createElement('span');
+    visual.setAttribute('aria-hidden', 'true');
+    visual.className = 'relative block';
+
+    const ghost = document.createElement('span');
+    ghost.className = 'invisible';
+    ghost.textContent = text;
+
+    const typed = document.createElement('span');
+    typed.className = 'absolute inset-0';
+    typed.dataset.heroTyped = '';
+
+    const caret = document.createElement('span');
+    caret.className = 'hero-caret';
+
+    visual.append(ghost, typed);
+    heading.replaceChildren(readable, visual);
+
+    const characters = Array.from(text);
+    let shown = 0;
+
+    const step = () => {
+        shown += 1;
+        typed.textContent = characters.slice(0, shown).join('');
+        typed.append(caret);
+
+        if (shown < characters.length) {
+            window.setTimeout(step, 45);
+        } else {
+            window.setTimeout(() => caret.remove(), 1500);
+        }
+    };
+
+    window.setTimeout(step, 400);
+})();
