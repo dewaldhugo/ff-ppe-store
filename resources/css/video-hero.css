@@ -23,7 +23,7 @@
 .video-hero__overlay {
   z-index: 4;
   pointer-events: none;
-  background: linear-gradient(to top right, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.15));
+  background: linear-gradient(to top right, rgba(0, 0, 0, 0.69), rgba(0, 0, 0, 0.1725));
 }
 
 /* Reduced motion / Save-Data: poster only */

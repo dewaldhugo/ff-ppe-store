@@ -21,7 +21,7 @@ it('shows every industry as a card in a labelled region', function (): void {
         ->and(substr_count($row, 'data-industry-card'))->toBe(14);
 
     foreach (['Industry', 'Logistics', 'Construction', 'Medical', 'Uniform', 'Food &amp; beverages', 'Catering', 'Tactical', 'Assembly', 'Automotive', 'Chemical', 'Cleaning', 'Mining', 'Oil &amp; Gas'] as $label) {
-        expect($row)->toContain('>'.$label.'</p>');
+        expect($row)->toContain('>'.$label.'</a>');
     }
 });
 
@@ -85,7 +85,7 @@ it('fills the page container, not the full width of the page', function (): void
         ->and(strpos($source, '<x-ui.container>'))->toBeLessThan(strpos($source, 'class="industry-row"'));
 });
 
-it('keeps each photo lazy, sized and decorative, with the label as the card text', function (): void {
+it('keeps each photo lazy, sized and decorative', function (): void {
     $row = industryRow($this->get(route('home'))->assertOk()->getContent());
 
     preg_match_all('#<img[^>]*>#', $row, $images);
@@ -100,30 +100,37 @@ it('keeps each photo lazy, sized and decorative, with the label as the card text
     }
 });
 
-it('puts the label on a dark gradient from the design tokens, with white text', function (): void {
+it('puts no text over the photos', function (): void {
+    $row = industryRow($this->get(route('home'))->assertOk()->getContent());
     $source = (string) file_get_contents(resource_path('views/components/industry-slider.blade.php'));
 
-    expect($source)->toContain('from-brand-charcoal/90')
-        ->and($source)->toContain('text-white');
+    preg_match_all('#<a\s[^>]*data-industry-link[^>]*>(.*?)</a>#s', $row, $links);
+
+    expect($links[1])->toHaveCount(28)
+        ->and($source)->not->toContain('from-brand-charcoal')
+        ->and($source)->not->toContain('bg-linear-to-t');
+
+    foreach ($links[1] as $inside) {
+        expect($inside)->toContain('<picture>')->not->toContain('<p')->not->toContain('<svg');
+    }
 });
 
-it('makes each card a link to the search filtered by that industry', function (): void {
+it('puts a button under each photo that links to the search filtered by that industry', function (): void {
     $row = industryRow($this->get(route('home'))->assertOk()->getContent());
 
     $industries = ['Industry', 'Logistics', 'Construction', 'Medical', 'Uniform', 'Food & beverages', 'Catering', 'Tactical', 'Assembly', 'Automotive', 'Chemical', 'Cleaning', 'Mining', 'Oil & Gas'];
 
-    preg_match_all('#<li[^>]*data-industry-card[^>]*>\s*<a\s([^>]*)>#', $row, $links);
+    preg_match_all('#<li[^>]*data-industry-card[^>]*>.*?</a>\s*<a\s([^>]*data-industry-button[^>]*)>(.*?)</a>#s', $row, $buttons, PREG_SET_ORDER);
 
-    expect($links[1])->toHaveCount(14);
+    expect($buttons)->toHaveCount(14);
 
     foreach ($industries as $index => $label) {
         // The same address the product page's industry links use: /search?industry[]=Label.
-        expect($links[1][$index])->toContain('href="'.route('search', ['industry' => [$label]]).'"')
-            ->toContain('data-industry-link')
-            ->toContain('aria-label="Shop products for '.htmlspecialchars($label, ENT_QUOTES).'"');
+        expect($buttons[$index][1])->toContain('href="'.route('search', ['industry' => [$label]]).'"')
+            ->toContain('bg-brand-teal')->toContain('w-full')->toContain('mt-3')
+            ->and($buttons[$index][2])->toBe(htmlspecialchars($label, ENT_QUOTES));
     }
 });
-
 it('keeps the repeated cards out of the tab order and out of assistive technology', function (): void {
     $row = industryRow($this->get(route('home'))->assertOk()->getContent());
 
@@ -135,9 +142,21 @@ it('keeps the repeated cards out of the tab order and out of assistive technolog
         // The copy is aria-hidden, so its links must not take focus either.
         expect($link)->toContain('tabindex="-1"')->toContain('data-industry-link')->not->toContain('aria-label=');
     }
+
+    preg_match_all('#<a\s[^>]*data-industry-button[^>]*>#', $row, $buttons);
+
+    expect($buttons[0])->toHaveCount(28);
+
+    foreach (array_slice($buttons[0], 14) as $button) {
+        expect($button)->toContain('tabindex="-1"');
+    }
+
+    foreach (array_slice($buttons[0], 0, 14) as $button) {
+        expect($button)->not->toContain('tabindex');
+    }
 });
 
-it('does not zoom the photo on hover or focus, and sets the link up as the group the frame and arrow follow', function (): void {
+it('does not zoom the photo on hover, and sets the link up as the group the frame follows', function (): void {
     $row = industryRow($this->get(route('home'))->assertOk()->getContent());
 
     preg_match_all('#<a\s[^>]*data-industry-link[^>]*>#', $row, $links);
@@ -146,9 +165,9 @@ it('does not zoom the photo on hover or focus, and sets the link up as the group
     expect($links[0])->toHaveCount(28);
 
     foreach ($links[0] as $link) {
-        // The link is the group the frame and the arrow follow, clips what sticks out to the rounded card, and keeps the focus ring inside it.
+        // The link is the group the frame follows, clips what sticks out to the rounded card, and is decoration (the button below is the real link).
         expect($link)->toContain('group')->toContain('relative')->toContain('overflow-hidden')->toContain('rounded-lg')
-            ->toContain('focus-visible:outline-offset-[-4px]')->toContain('focus-visible:shadow-none');
+            ->toContain('aria-hidden="true"')->toContain('tabindex="-1"');
     }
 
     foreach ($images[0] as $image) {
@@ -157,19 +176,7 @@ it('does not zoom the photo on hover or focus, and sets the link up as the group
     }
 });
 
-it('keeps the label inside the link, on the card, so the link has words', function (): void {
-    $row = industryRow($this->get(route('home'))->assertOk()->getContent());
-
-    preg_match_all('#<a\s[^>]*data-industry-link[^>]*>(.*?)</a>#s', $row, $links);
-
-    expect($links[1])->toHaveCount(28);
-
-    foreach ($links[1] as $inside) {
-        expect($inside)->toContain('<picture>')->toMatch('#<p class="[^"]*text-white[^"]*">[^<]+</p>#');
-    }
-});
-
-it('frames the card in teal on hover and on focus, drawn inside the card on top of the photo', function (): void {
+it('frames the photo in teal on hover, drawn inside the card on top of the photo', function (): void {
     $row = industryRow($this->get(route('home'))->assertOk()->getContent());
 
     preg_match_all('#<span[^>]*data-industry-ring[^>]*>#', $row, $rings);
@@ -179,35 +186,7 @@ it('frames the card in teal on hover and on focus, drawn inside the card on top 
     foreach ($rings[0] as $ring) {
         // Inside the card (ring-inset, so the clipping row cannot cut it), on top of it, no clicks of its own, and decoration.
         expect($ring)->toContain('absolute inset-0')->toContain('ring-2')->toContain('ring-inset')->toContain('ring-transparent')
-            ->toContain('group-hover:ring-brand-teal')->toContain('group-focus-visible:ring-brand-teal')
+            ->toContain('group-hover:ring-brand-teal')
             ->toContain('pointer-events-none')->toContain('rounded-lg')->toContain('aria-hidden="true"');
-    }
-});
-
-it('slides an arrow in beside the label on hover and on focus, as decoration', function (): void {
-    $row = industryRow($this->get(route('home'))->assertOk()->getContent());
-
-    preg_match_all('#<svg[^>]*data-industry-arrow[^>]*>#', $row, $arrows);
-
-    expect($arrows[0])->toHaveCount(28);
-
-    foreach ($arrows[0] as $arrow) {
-        // Hidden until hover or focus; moves in only for people who have not asked for less motion; teal on the charcoal gradient.
-        expect($arrow)->toContain('opacity-0')->toContain('group-hover:opacity-100')->toContain('group-focus-visible:opacity-100')
-            ->toContain('-translate-x-2')->toContain('group-hover:translate-x-0')->toContain('group-focus-visible:translate-x-0')->not->toContain('motion-safe:')
-            ->toContain('text-brand-teal')->toContain('aria-hidden="true"');
-    }
-});
-
-it('keeps the label and the arrow on one row at the foot of the card, with the label as the only text', function (): void {
-    $row = industryRow($this->get(route('home'))->assertOk()->getContent());
-
-    preg_match_all('#<div class="([^"]*items-end[^"]*)">\s*<p class="([^"]*)">([^<]+)</p>\s*<svg#', $row, $foot, PREG_SET_ORDER);
-
-    expect($foot)->toHaveCount(28);
-
-    foreach ($foot as $match) {
-        expect($match[1])->toContain('absolute inset-x-0 bottom-0')->toContain('justify-between')->toContain('from-brand-charcoal/90')
-            ->and($match[2])->toContain('text-white')->toContain('uppercase');
     }
 });

@@ -117,7 +117,7 @@ it('puts the video code in the stylesheet and the script, with the fixed setting
     $js = (string) file_get_contents(resource_path('js/video-hero.js'));
     $entry = (string) file_get_contents(resource_path('js/app.js'));
 
-    expect($css)->toContain('linear-gradient(to top right, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.15))')
+    expect($css)->toContain('linear-gradient(to top right, rgba(0, 0, 0, 0.69), rgba(0, 0, 0, 0.1725))')
         ->and($css)->toContain('.video-hero__overlay')->toContain('z-index: 4')
         ->and((string) file_get_contents(resource_path('css/app.css')))->toContain("@import './video-hero.css';")
         ->and($js)->toContain('cols: 24')->toContain('rows: 14')->toContain('stagger: 2000')->toContain('tileFade: 450')->toContain('jitter: 0.2')->toContain("pattern: 'diagBL'")
