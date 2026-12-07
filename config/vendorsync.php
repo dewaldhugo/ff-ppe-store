@@ -755,7 +755,7 @@ return [
                 'upper' => 'Action leather',
                 'cut' => 'Boot',
                 'fastening' => 'Lace',
-                'images' => ['Black' => ['sta20097-black.jpg']],
+                'images' => ['Black' => ['sta20097-black-01.jpg', 'sta20097-black-02.jpg', 'sta20097-black-03.jpg']],
             ],
             'STA20093' => [
                 'name' => 'Rockstead',
