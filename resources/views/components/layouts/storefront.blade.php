@@ -65,6 +65,8 @@
 
     <x-storefront.compare-bar />
 
+    <x-storefront.back-to-top />
+
     @livewireScripts
 </body>
 </html>

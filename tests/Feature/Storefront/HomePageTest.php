@@ -462,7 +462,7 @@ it('replaces the shop by type tiles with a Featured products section of linked p
     expect($html)->not->toContain('Shop by type')
         ->and($section)->toMatch('#<h2[^>]*id="home-products"[^>]*>Featured products</h2>#')
         ->and($cards)->toBeGreaterThan(0)
-        ->and($cards)->toBeLessThanOrEqual(10);
+        ->and($cards)->toBeLessThanOrEqual(12);
 
     preg_match_all('#<li[^>]*data-home-product="data-home-product">.*?</li>#s', $section, $items);
 
@@ -475,19 +475,19 @@ it('replaces the shop by type tiles with a Featured products section of linked p
     }
 });
 
-it('shows ten products when the catalogue has at least ten that can be shown', function (): void {
+it('shows twelve products when the catalogue has at least twelve that can be shown', function (): void {
     $eligible = (new HomeFeaturedProducts)->pick(100)->count();
 
     $shown = substr_count(productPicksOf($this->get(route('home'))->getContent()), 'data-home-product="data-home-product">');
 
-    expect($shown)->toBe(min(10, $eligible));
+    expect($shown)->toBe(min(12, $eligible));
 });
 
 it('picks a different set of products from page load to page load', function (): void {
     $eligible = (new HomeFeaturedProducts)->pick(100)->count();
 
-    if ($eligible <= 10) {
-        $this->markTestSkipped('The fixture catalogue has ten or fewer products to pick from.');
+    if ($eligible <= 12) {
+        $this->markTestSkipped('The fixture catalogue has twelve or fewer products to pick from.');
     }
 
     $sets = [];
@@ -573,22 +573,22 @@ function homePickCatalogue(int $footwear, int $gear): array
     return $made;
 }
 
-it('shows five products from Safety Footwear and five from PPE & Gear, ten in all, with none repeated', function (): void {
-    $made = homePickCatalogue(footwear: 6, gear: 6);
+it('shows six products from Safety Footwear and six from PPE & Gear, twelve in all, with none repeated', function (): void {
+    $made = homePickCatalogue(footwear: 8, gear: 8);
 
     foreach (range(1, 25) as $ignored) {
         $pick = (new HomeFeaturedProducts)->pick();
         $keys = $pick->modelKeys();
 
-        expect($pick)->toHaveCount(10)
+        expect($pick)->toHaveCount(12)
             ->and($keys)->toBe(array_values(array_unique($keys)))
-            ->and(count(array_intersect($keys, $made['footwear'])))->toBe(5)
-            ->and(count(array_intersect($keys, $made['gear'])))->toBe(5);
+            ->and(count(array_intersect($keys, $made['footwear'])))->toBe(6)
+            ->and(count(array_intersect($keys, $made['gear'])))->toBe(6);
     }
 });
 
-it('takes five from each category from different products over time', function (): void {
-    $made = homePickCatalogue(footwear: 8, gear: 8);
+it('takes six from each category from different products over time', function (): void {
+    $made = homePickCatalogue(footwear: 10, gear: 10);
     $footwearSeen = [];
     $gearSeen = [];
 
@@ -598,9 +598,9 @@ it('takes five from each category from different products over time', function (
         $gearSeen = [...$gearSeen, ...array_intersect($keys, $made['gear'])];
     }
 
-    // Eight to choose from, five taken each time: over 40 loads more than five different ones appear.
-    expect(count(array_unique($footwearSeen)))->toBeGreaterThan(5)
-        ->and(count(array_unique($gearSeen)))->toBeGreaterThan(5);
+    // Ten to choose from, six taken each time: over 40 loads more than six different ones appear.
+    expect(count(array_unique($footwearSeen)))->toBeGreaterThan(6)
+        ->and(count(array_unique($gearSeen)))->toBeGreaterThan(6);
 });
 
 it('shows the products in random order, so footwear does not always come first', function (): void {
@@ -620,18 +620,18 @@ it('shows the products in random order, so footwear does not always come first',
 });
 
 it('fills the gap from the other category when PPE & Gear has too few products', function (): void {
-    $made = homePickCatalogue(footwear: 10, gear: 1);
+    $made = homePickCatalogue(footwear: 14, gear: 1);
 
     $keys = (new HomeFeaturedProducts)->pick()->modelKeys();
 
-    // Five from footwear, the one gear product, and four more from footwear to fill the gap.
-    expect($keys)->toHaveCount(10)
+    // Six from footwear, the one gear product, and five more from footwear to fill the gap.
+    expect($keys)->toHaveCount(12)
         ->and($keys)->toBe(array_values(array_unique($keys)))
         ->and(count(array_intersect($keys, $made['gear'])))->toBe(1)
-        ->and(count(array_intersect($keys, $made['footwear'])))->toBe(9);
+        ->and(count(array_intersect($keys, $made['footwear'])))->toBe(11);
 });
 
-it('shows fewer than ten, never padding, when the catalogue has fewer to show', function (): void {
+it('shows fewer than twelve, never padding, when the catalogue has fewer to show', function (): void {
     homePickCatalogue(footwear: 2, gear: 1);
 
     expect((new HomeFeaturedProducts)->pick())->toHaveCount(3);
@@ -829,24 +829,20 @@ it('shows the safety class as a badge in the top right of a homepage product pic
     expect($section[0] ?? '')->toMatch('#<span class="[^"]*absolute right-2 top-2[^"]*bg-white[^"]*" data-card-class>[^<]+</span>#');
 });
 
-it('shows the featured products five to a row at the largest breakpoint, and the first eight below it', function (): void {
-    homePickCatalogue(footwear: 6, gear: 6);
+it('shows the featured products six to a row from lg, three on a tablet and two on a phone', function (): void {
+    homePickCatalogue(footwear: 8, gear: 8);
 
     $picks = productPicksOf($this->get(route('home'))->assertOk()->getContent());
 
     preg_match('#<ul class="([^"]*)">#', $picks, $grid);
     preg_match_all('#<li class="([^"]*)" data-home-product="data-home-product">#', $picks, $cards);
 
-    // All ten are in the page; two rows of five at 2xl, two rows of four below it (the last two are hidden there), two across on a phone.
-    expect($grid[1])->toContain('grid-cols-2')->toContain('md:grid-cols-4')->toContain('2xl:grid-cols-5')
-        ->and($cards[1])->toHaveCount(10);
+    // All twelve are in the page and none is hidden: two rows of six from lg, four of three on a tablet, six of two on a phone.
+    expect($grid[1])->toContain('grid-cols-2')->toContain('md:grid-cols-3')->toContain('lg:grid-cols-6')
+        ->and($cards[1])->toHaveCount(12);
 
-    foreach ($cards[1] as $index => $class) {
-        if ($index < 8) {
-            expect($class)->not->toContain('max-2xl:hidden');
-        } else {
-            expect($class)->toContain('max-2xl:hidden');
-        }
+    foreach ($cards[1] as $class) {
+        expect($class)->not->toContain('hidden');
     }
 });
 

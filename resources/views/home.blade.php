@@ -1,5 +1,5 @@
 {{-- The home page. Search engines are kept out site-wide by STORE_NOINDEX. --}}
-{{-- Order: hero, trust strip (its own band under the hero), industries, shop by category, PPE Health Check, shop by brand, featured products, spotlight, video, buying guides, testimonials, recently viewed (only once something has been viewed), service strip. --}}
+{{-- Order: hero, trust strip (its own band under the hero), industries, shop by category, PPE Health Check, shop by brand, best sellers, featured products, spotlight, video, buying guides, testimonials, recently viewed (only once something has been viewed), service strip. --}}
 <x-layouts.storefront
     full-title="Frontline Safety Gear"
     description="Streamline your site procurement with a single, dependable UK & EU trade supplier. We stock certified head-to-toe PPE, workwear, and safety footwear ready for rapid nationwide dispatch and competitive bulk pricing."
@@ -53,6 +53,8 @@
     <x-home.health-check />
 
     <x-home.brand-strip />
+
+    <x-home.best-sellers />
 
     <x-home.product-picks />
 

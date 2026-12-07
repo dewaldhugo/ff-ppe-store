@@ -18,7 +18,7 @@ import.meta.glob(["../images/**"]);
 
     const sections = document.querySelectorAll(
         [
-            'industries', 'categories', 'health-check', 'brands', 'products', 'featured', 'video', 'guides', 'testimonials', 'recent',
+            'industries', 'categories', 'health-check', 'brands', 'bestsellers', 'products', 'featured', 'video', 'guides', 'testimonials', 'recent',
         ].map((name) => `[data-home-${name}]`).join(','),
     );
 
