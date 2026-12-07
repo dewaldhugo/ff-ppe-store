@@ -659,10 +659,11 @@ return [
         ],
 
         // One entry per style (the PriceList product code with its trailing colour code removed). `collection` is the
-        // contract leaf. `images` maps a colour name to a file in `images_base`; a colour the deck never photographed, or a
-        // style the deck does not cover at all (Brampton), is left out and the variant has no image (draft reason
-        // `no_image`). The deck's one Tough N Flex photo shows the unlisted Black colourway, not the Grey this vendor
-        // actually stocks, so it is not used for the Grey product.
+        // contract leaf. `images` maps a colour name to an ordered list of files in `images_base` (most self-hosted from
+        // the Stanley Workwear UK licensee's own retail site, stanleyworkwear.co.uk, the same way as the sales deck: see
+        // docs/vendorsync.md, Stanley); the first file is the main product-page image, the rest are detail shots. A
+        // colour with no photo anywhere, or a style with no match on either source, is left out and the variant has no
+        // image (draft reason `no_image`).
         'styles' => [
             'STA20087' => [
                 'name' => 'Michigan',
@@ -675,7 +676,7 @@ return [
                 'upper' => 'Premium leather',
                 'cut' => 'High-cut boot',
                 'fastening' => 'Dial lacing system',
-                'images' => ['Black' => 'sta20087-black.jpg'],
+                'images' => ['Stone' => ['sta20087-stone-01.jpg', 'sta20087-stone-02.jpg', 'sta20087-stone-03.jpg', 'sta20087-stone-04.jpg', 'sta20087-stone-05.jpg', 'sta20087-stone-06.jpg', 'sta20087-stone-07.jpg'], 'Black' => ['sta20087-black-01.jpg', 'sta20087-black-02.jpg', 'sta20087-black-03.jpg', 'sta20087-black-04.jpg', 'sta20087-black-05.jpg', 'sta20087-black-06.jpg', 'sta20087-black-07.jpg']],
             ],
             'STA20080' => [
                 'name' => 'Alberta',
@@ -688,7 +689,7 @@ return [
                 'upper' => 'Premium nubuck',
                 'cut' => 'Boot',
                 'fastening' => 'Lace',
-                'images' => ['Stone' => 'sta20080-stone.jpg'],
+                'images' => ['Stone' => ['sta20080-stone-01.jpg', 'sta20080-stone-02.jpg', 'sta20080-stone-03.jpg', 'sta20080-stone-04.jpg', 'sta20080-stone-05.jpg', 'sta20080-stone-06.jpg', 'sta20080-stone-07.jpg', 'sta20080-stone-08.jpg']],
             ],
             'STA10025' => [
                 'name' => 'Tradesman',
@@ -701,7 +702,7 @@ return [
                 'upper' => 'Premium leather',
                 'cut' => 'Boot',
                 'fastening' => 'Lace',
-                'images' => ['Honey Nubuck' => 'sta10025-honey-nubuck.jpg'],
+                'images' => ['Honey Nubuck' => ['sta10025-honey-nubuck.jpg']],
             ],
             'STA20059' => [
                 'name' => 'Brampton',
@@ -715,7 +716,7 @@ return [
                 'upper' => null,
                 'cut' => null,
                 'fastening' => null,
-                'images' => [],
+                'images' => ['Black' => ['sta20059-black-01.jpg', 'sta20059-black-02.jpg', 'sta20059-black-03.jpg', 'sta20059-black-04.jpg', 'sta20059-black-05.jpg', 'sta20059-black-06.jpg', 'sta20059-black-07.jpg', 'sta20059-black-08.jpg']],
             ],
             'STA20090' => [
                 'name' => 'Belgrade Mid',
@@ -728,7 +729,7 @@ return [
                 'upper' => 'Action leather and mesh',
                 'cut' => 'Mid-cut trainer',
                 'fastening' => 'Gilley lace system',
-                'images' => ['Black' => 'sta20090-black.png'],
+                'images' => ['Black' => ['sta20090-black-01.jpg', 'sta20090-black-02.jpg', 'sta20090-black-03.jpg', 'sta20090-black-04.jpg', 'sta20090-black-05.jpg', 'sta20090-black-06.jpg']],
             ],
             'STA20089' => [
                 'name' => 'Belgrade Low',
@@ -741,7 +742,7 @@ return [
                 'upper' => 'Action leather and mesh',
                 'cut' => 'Low-cut trainer',
                 'fastening' => 'Gilley lace system',
-                'images' => ['Black' => 'sta20089-black.png'],
+                'images' => ['Black' => ['sta20089-black-01.jpg', 'sta20089-black-02.jpg', 'sta20089-black-03.jpg', 'sta20089-black-04.jpg', 'sta20089-black-05.jpg', 'sta20089-black-06.jpg', 'sta20089-black-07.jpg']],
             ],
             'STA20097' => [
                 'name' => 'Titan',
@@ -754,7 +755,7 @@ return [
                 'upper' => 'Action leather',
                 'cut' => 'Boot',
                 'fastening' => 'Lace',
-                'images' => ['Black' => 'sta20097-black.jpg'],
+                'images' => ['Black' => ['sta20097-black.jpg']],
             ],
             'STA20093' => [
                 'name' => 'Rockstead',
@@ -767,7 +768,7 @@ return [
                 'upper' => 'Leather and mesh',
                 'cut' => 'Pull-on boot',
                 'fastening' => 'Pull-on (no laces)',
-                'images' => ['Brown' => 'sta20093-brown.png'],
+                'images' => ['Brown' => ['sta20093-brown-01.jpg', 'sta20093-brown-02.jpg', 'sta20093-brown-03.jpg', 'sta20093-brown-04.jpg', 'sta20093-brown-05.jpg', 'sta20093-brown-06.jpg', 'sta20093-brown-07.jpg']],
             ],
             'STA20053A' => [
                 'name' => 'Aramac',
@@ -780,107 +781,105 @@ return [
                 'upper' => 'Full grain leather',
                 'cut' => 'Boot',
                 'fastening' => 'Lace',
-                'images' => ['Stone' => 'sta20053a-stone.jpg'],
+                'images' => ['Black' => ['sta20053a-black-01.jpg', 'sta20053a-black-02.jpg', 'sta20053a-black-03.jpg', 'sta20053a-black-04.jpg', 'sta20053a-black-05.jpg', 'sta20053a-black-06.jpg', 'sta20053a-black-07.jpg'], 'Stone' => ['sta20053a-stone-01.jpg', 'sta20053a-stone-02.jpg', 'sta20053a-stone-03.jpg', 'sta20053a-stone-04.jpg', 'sta20053a-stone-05.jpg', 'sta20053a-stone-06.jpg']],
             ],
             'STW40092' => [
                 'name' => 'Pinnacle Stretch Trousers',
                 'collection' => 'trousers-shorts',
                 'description' => "The Stanley Pinnacle Work Pant is built for tradesmen who need excellent flexibility and great storage throughout the day. Made from premium 240gsm stretch fabric, it offers hard-wearing performance with superb movement and a slimmer, more modern fit, with monotone branding.\n\nHolster pockets, two inset cargo pockets and Oxford nylon kneepad pockets provide the functionality needed for demanding work environments; an elasticated waistband, rubberised button and YKK zip complete the style.",
                 'key_points' => ['Available in short and regular leg', 'Elasticated waistband', 'Inset front cargo pockets', 'Kneepad pockets', '240gsm premium stretch fabric'],
-                'images' => ['Grey' => 'stw40092-grey.jpg', 'Black' => 'stw40092-black.jpg'],
+                'images' => ['Grey' => ['stw40092-grey-01.jpg', 'stw40092-grey-02.jpg', 'stw40092-grey-03.jpg', 'stw40092-grey-04.jpg', 'stw40092-grey-05.jpg', 'stw40092-grey-06.jpg', 'stw40092-grey-07.jpg'], 'Black' => ['stw40092-black-01.jpg', 'stw40092-black-02.jpg', 'stw40092-black-03.jpg', 'stw40092-black-04.jpg', 'stw40092-black-05.jpg', 'stw40092-black-06.jpg', 'stw40092-black-07.jpg']],
             ],
             'STW40020' => [
                 'name' => 'Austin Trousers',
                 'collection' => 'trousers-shorts',
                 'description' => "The Stanley Austin Work Trouser is built for tradesmen who need durability, flexibility and practical storage throughout the day. Made from premium poly cotton, it offers hard-wearing performance with added movement and a more modern fit.\n\nHolster pockets, a side cargo pocket and Oxford nylon kneepad pockets provide the functionality needed for demanding work environments, while the rubberised inner waistband improves comfort during long days on site.",
                 'key_points' => ['Holster pockets', 'Premium poly-cotton fabric', 'Top-loading kneepad pockets', 'Stretch gusset'],
-                'images' => ['Grey/Black' => 'stw40020-grey-black.jpg'],
+                'images' => ['Grey/Black' => ['stw40020-grey-black-01.jpg', 'stw40020-grey-black-02.jpg', 'stw40020-grey-black-03.jpg', 'stw40020-grey-black-04.jpg', 'stw40020-grey-black-05.jpg', 'stw40020-grey-black-06.jpg']],
             ],
             'STW40089' => [
                 'name' => 'Tough N Flex Trousers',
                 'collection' => 'trousers-shorts',
                 'description' => "The Stanley Tough N Flex Work Pant is built for tradesmen who need durability, flexibility and practical storage throughout the day. Made from premium 245gsm stretch ripstop fabric, it offers hard-wearing performance with added movement and a slimmer, more modern fit.\n\nHolster pockets, two side cargo pockets and Oxford nylon kneepad pockets provide the functionality needed for demanding work environments, while the branded soft-touch inner waistband improves comfort during long days on site.",
                 'key_points' => ['Holster pockets', 'Premium stretch ripstop fabric', 'Kneepad pockets', '245gsm stretch ripstop fabric'],
-                // The deck's only photo of this style shows the Black colourway, which this price list does not stock
-                // (it lists Grey only): using it would show the wrong colour, so this style has no image.
-                'images' => [],
+                'images' => ['Grey' => ['stw40089-grey-01.jpg', 'stw40089-grey-02.jpg', 'stw40089-grey-03.jpg', 'stw40089-grey-04.jpg', 'stw40089-grey-05.jpg']],
             ],
             'STW40008' => [
                 'name' => 'Huntsville Trousers',
                 'collection' => 'trousers-shorts',
                 'description' => "The Stanley Huntsville Work Pant is a reliable, no-nonsense option built for durability, comfort and everyday functionality on site. Made from premium 245gsm poly cotton 65/35 fabric, it offers a strong balance of toughness and comfort with a classic fit that suits a wide range of workers.\n\nHolster pockets and a side cargo pocket provide practical storage for tools and essentials, while the branded inner waistband and rubberised button add extra comfort and durability.",
                 'key_points' => ['Holster pockets', 'Side cargo pockets', 'Classic fit', '245gsm poly cotton 65/35 fabric'],
-                'images' => ['Black' => 'stw40008-black.jpg', 'Grey' => 'stw40008-grey.jpg'],
+                'images' => ['Black' => ['stw40008-black-01.jpg', 'stw40008-black-02.jpg', 'stw40008-black-03.jpg', 'stw40008-black-04.jpg', 'stw40008-black-05.jpg'], 'Grey' => ['stw40008-grey-01.jpg', 'stw40008-grey-02.jpg', 'stw40008-grey-03.jpg', 'stw40008-grey-04.jpg', 'stw40008-grey-05.jpg']],
             ],
             'STW40018' => [
                 'name' => 'Lincoln Shorts',
                 'collection' => 'trousers-shorts',
                 'description' => "The Stanley Lincoln Work Short is built for practical comfort and functionality in warmer working conditions. Made from a premium 245gsm 65/35 poly cotton blend, it offers durable everyday performance with a standard fit that suits a wide range of jobs.\n\nHolster pockets and a side cargo pocket provide easy-access storage for tools and essentials, while the branded elastine inner waistband and rubberised button add extra comfort and durability.",
                 'key_points' => ['Removable holster pockets', 'Side cargo pocket', '245gsm poly cotton 65/35 fabric'],
-                'images' => ['Grey/Black' => 'stw40018-grey-black.png'],
+                'images' => ['Grey/Black' => ['stw40018-grey-black-01.jpg', 'stw40018-grey-black-02.jpg', 'stw40018-grey-black-03.jpg', 'stw40018-grey-black-04.jpg']],
             ],
             'STW40090' => [
                 'name' => 'Core Motion Shorts',
                 'collection' => 'trousers-shorts',
                 'description' => "The Stanley Core Motion Short is built for comfort, flexibility and everyday performance in warmer conditions. Made from a lightweight 245gsm fabric with full 4-way stretch, it allows unrestricted movement, making it ideal for active work or casual wear.\n\nThe elasticated waistband with drawcord ensures a secure, comfortable fit, while multiple storage options, including a side cargo pocket, two side pockets and two rear pockets, provide practical functionality.",
                 'key_points' => ['Elasticated waistband with drawcord', 'Two rear pockets', 'Side cargo pocket', '4-way stretch fabric'],
-                'images' => ['Grey' => 'stw40090-grey.png'],
+                'images' => ['Grey' => ['stw40090-grey-01.jpg', 'stw40090-grey-02.jpg', 'stw40090-grey-03.jpg', 'stw40090-grey-04.jpg']],
             ],
             'STW40053' => [
                 'name' => 'Assent Jacket',
                 'collection' => 'jackets-fleeces',
                 'description' => "The Stanley Assent Jacket is a warm, water-resistant layer designed for comfort in wetter conditions. Made from ripstop material, it delivers reliable insulation with a casual, work-ready look, while the contrast shoulder detailing adds a modern outdoor-inspired finish.\n\nPractical storage comes from two side pockets and a zipped chest pocket. Finished with subtle reflective piping on the pockets, a high funnel neck, fold-away hood and adjustable cuffs and hem.",
                 'key_points' => ['Fleece-lined collar with pack-away hood', 'Ripstop base fabric, fully mesh lined', 'Zip chest pocket', 'Two side pockets', 'Water resistant'],
-                'images' => ['Black' => 'stw40053-black.jpg'],
+                'images' => ['Black' => ['stw40053-black-01.jpg', 'stw40053-black-02.jpg', 'stw40053-black-03.jpg', 'stw40053-black-04.jpg', 'stw40053-black-05.jpg', 'stw40053-black-06.jpg']],
             ],
             'STW40085' => [
                 'name' => 'Borden Fleece Jacket',
                 'collection' => 'jackets-fleeces',
                 'description' => "The Stanley Borden Fleece Jacket is a warm, easy-wearing layer designed for comfort in cooler conditions. Made from soft borg fleece, it delivers reliable insulation with a casual, work-ready look, while the contrast shoulder and chest pocket detailing adds a modern outdoor-inspired finish.\n\nPractical storage comes from two side pockets and a zipped chest pocket. Finished with subtle reflective piping on the collar.",
                 'key_points' => ['Contrast shoulder and pocket detail', 'Borg fleece', 'Zip chest pocket', 'Two side pockets'],
-                'images' => ['Grey' => 'stw40085-grey.png'],
+                'images' => ['Grey' => ['stw40085-grey-01.jpg', 'stw40085-grey-02.jpg', 'stw40085-grey-03.jpg', 'stw40085-grey-04.jpg', 'stw40085-grey-05.jpg', 'stw40085-grey-06.jpg', 'stw40085-grey-07.jpg']],
             ],
             'STW40081' => [
                 'name' => 'Banff Gilet',
                 'collection' => 'jackets-fleeces',
                 'description' => "The Stanley Banff Gilet is a lightweight insulated layer designed to deliver warmth, comfort and everyday versatility on and off the job.\n\nBuilt with durable nylon ripstop front and back panels, it offers reliable wear resistance while the narrow insulated baffle construction helps retain warmth without adding unnecessary bulk. Stretch side panels improve flexibility and movement.",
                 'key_points' => ['Nylon ripstop fabric front and back', 'Power stretch side panels', 'Pockets on each side'],
-                'images' => ['Black' => 'stw40081-black.png'],
+                'images' => ['Black' => ['stw40081-black-01.jpg', 'stw40081-black-02.jpg', 'stw40081-black-03.jpg', 'stw40081-black-04.jpg', 'stw40081-black-05.jpg', 'stw40081-black-06.jpg']],
             ],
             'STW40006' => [
                 'name' => 'Gadsden 1/4 Zip Fleece',
                 'collection' => 'jackets-fleeces',
                 'description' => "The Stanley Gadsden 1/4 Zip Fleece is a clean, lightweight layering piece designed for everyday comfort on and off the job. Made from soft 100% polyester micro fleece, it provides warmth without bulk, making it ideal for cooler mornings, warehouse work or casual site wear.\n\nThe reversed quarter zip adds a modern finish and easy temperature control, while the contrast panel design and embroidered Stanley branding give it a sharp, workwear-inspired look.",
                 'key_points' => ['Embroidered logos', '100% polyester micro fleece', '1/4 zip design'],
-                'images' => ['Black' => 'stw40006-black.jpg'],
+                'images' => ['Black' => ['stw40006-black-01.jpg', 'stw40006-black-02.jpg', 'stw40006-black-03.jpg', 'stw40006-black-04.jpg', 'stw40006-black-05.jpg', 'stw40006-black-06.jpg', 'stw40006-black-07.jpg', 'stw40006-black-08.jpg']],
             ],
             'STW40068' => [
                 'name' => 'Hudson Hoodie',
                 'collection' => 'sweatshirts-hoodies',
                 'description' => "The Stanley Hudson Performance Hoodie is a lightweight, everyday essential built for comfort, movement and casual workwear style. Made from 280gsm 100% polyester brush-back fleece, it delivers soft warmth and a smooth feel, making it ideal for cooler mornings, layering or day-to-day wear.\n\nThe lined hood with drawcord provides extra coverage, while the kangaroo pocket adds practical storage and hand warmth. Finished with a bold applique Stanley chest logo and self-fabric cuffs.",
                 'key_points' => ['Hood with drawcord', 'Kangaroo pocket', 'Folded cuffs', 'Embroidered logo', '280gsm polyester brush-back fleece'],
-                'images' => ['Black' => 'stw40068-black.png'],
+                'images' => ['Black' => ['stw40068-black-01.jpg', 'stw40068-black-02.jpg', 'stw40068-black-03.jpg', 'stw40068-black-04.jpg', 'stw40068-black-05.jpg', 'stw40068-black-06.jpg']],
             ],
             'STW40080' => [
                 'name' => 'Hampton 3-Pack T-Shirts',
                 'collection' => 'tshirts-polos-shirts',
                 'description' => "The Stanley Hampton Graphic T-Shirt is a versatile everyday staple designed for comfort, durability and casual workwear style. Made from a soft and breathable 65% polyester, 35% cotton blend, it delivers lightweight comfort with the durability needed for regular wear.\n\nThe graphic Stanley chest logo adds a bold branded look, while the ribbed crew neck and twin-needle hem and cuff construction provide a clean finish. Packaged with three different colours.",
                 'key_points' => ['Ribbed crew neck', 'Modern chest print', 'Pack of 3', '65% polyester 35% cotton blend'],
-                'images' => ['Multi' => 'stw40080-multi.png'],
+                'images' => ['Multi' => ['stw40080-multi-01.jpg', 'stw40080-multi-02.jpg', 'stw40080-multi-03.jpg', 'stw40080-multi-04.jpg', 'stw40080-multi-05.jpg', 'stw40080-multi-06.jpg', 'stw40080-multi-07.jpg']],
             ],
             'STW40009' => [
                 'name' => 'Internal Knee Pads',
                 'collection' => 'other-ppe',
                 'description' => 'The Stanley kneepad insert is one size fits most for all trouser models. These slip perfectly into any Stanley trouser knee pad pocket, making light work of tough kneeling tasks.',
                 'key_points' => ['EVA cushioned material', 'One size', 'Fits any Stanley trouser kneepad pocket'],
-                'images' => ['Black' => 'stw40009-black.jpg'],
+                'images' => ['Black' => ['stw40009-black-01.jpg', 'stw40009-black-02.jpg']],
             ],
             'STW40010' => [
                 'name' => 'Branded Belt',
                 'collection' => 'other-accessories',
                 'description' => 'This versatile workwear elasticated belt stretches to fit any waistline, thanks to its 35% elastine construction. The one-size-fits-all design means no more fussing with belt holes, complete with a Stanley branded metal buckle.',
                 'key_points' => ['35% elastine construction', 'One size fits all', 'Stanley branded metal buckle'],
-                'images' => ['Black' => 'stw40010-black.jpg'],
+                'images' => ['Black' => ['stw40010-black-01.jpg', 'stw40010-black-02.jpg']],
             ],
         ],
     ],
