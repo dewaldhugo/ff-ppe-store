@@ -1,4 +1,4 @@
-{{-- Best sellers: the twelve products with the most units on placed orders (App\Domain\Catalogue\Home\HomeBestSellers), two rows of six from lg, in the same card as the listings. Left out when there is nothing to show. --}}
+{{-- Best sellers: the six products with the most units on placed orders (App\Domain\Catalogue\Home\HomeBestSellers), one row of six from lg, in the same card as the listings. Left out when there is nothing to show. --}}
 @if ($products->isNotEmpty())
     <section class="py-12 sm:py-16" aria-labelledby="home-bestsellers" data-home-bestsellers>
         <x-ui.container>
