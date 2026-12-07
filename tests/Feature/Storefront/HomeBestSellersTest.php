@@ -8,7 +8,7 @@ use Lunar\Models\Order;
 use Lunar\Models\OrderLine;
 use Lunar\Models\Product;
 
-// The "Best sellers" section of the home page: the products with the most units on placed orders, above Featured products, six to a row.
+// The "Best sellers" section of the home page: the products with the most units on placed orders, above Featured products, six to a row, one row only.
 
 function bestSellerOrder(Product $product, int $quantity, array $attributes = []): void
 {
@@ -37,7 +37,7 @@ it('shows Best sellers above Featured products, six to a row', function (): void
     expect($section[0] ?? '')->toMatch('#<h2[^>]*id="home-bestsellers"[^>]*>Best sellers</h2>#')
         ->and($grid[1] ?? '')->toContain('grid-cols-2')->toContain('md:grid-cols-3')->toContain('lg:grid-cols-6')
         ->and(strpos($html, 'data-home-bestsellers'))->toBeLessThan(strpos($html, 'data-home-products'))
-        ->and(substr_count($section[0] ?? '', 'data-home-bestseller="data-home-bestseller"'))->toBeLessThanOrEqual(12);
+        ->and(substr_count($section[0] ?? '', 'data-home-bestseller="data-home-bestseller"'))->toBeLessThanOrEqual(6);
 });
 
 it('puts the product with the most units sold first, counting only orders that stand', function (): void {
@@ -56,7 +56,7 @@ it('puts the product with the most units sold first, counting only orders that s
         ->and(count($picked))->toBeLessThanOrEqual(HomeBestSellers::COUNT);
 });
 
-it('adds up every variant of a product and keeps its twelve limit', function (): void {
+it('adds up every variant of a product and keeps its limit of six', function (): void {
     expect((new HomeBestSellers)->pick(5)->count())->toBeLessThanOrEqual(5)
-        ->and(HomeBestSellers::COUNT)->toBe(12);
+        ->and(HomeBestSellers::COUNT)->toBe(6);
 });

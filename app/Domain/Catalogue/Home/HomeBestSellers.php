@@ -20,8 +20,8 @@ use Lunar\Models\ProductVariant;
  */
 final class HomeBestSellers
 {
-    /** Two rows of six at the largest breakpoints (lg and up), three rows of two on a phone, four rows of three on a tablet. */
-    public const int COUNT = 12;
+    /** One row of six from lg, two rows of three on a tablet and three of two on a phone. */
+    public const int COUNT = 6;
 
     /**
      * @return Collection<int, Product>
