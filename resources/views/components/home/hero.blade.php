@@ -133,7 +133,7 @@
                     {{-- The primary (dark grey) button, with a thin light border so it stands out against the dark photos and the video. --}}
                     <x-ui.button :href="$heroSet['cta_url']" class="border border-white/40" data-hero-cta>{{ $heroSet['cta_text'] }}</x-ui.button>
                     @guest('web')
-                        <x-ui.button-outline :href="route('register')" :on-dark="true" shape="md">Open a trade account</x-ui.button-outline>
+                        <x-ui.button-outline :href="route('register')" :on-dark="true" shape="md" class="bg-black/50">Open a trade account</x-ui.button-outline>
                     @endguest
                 </div>
             </div>

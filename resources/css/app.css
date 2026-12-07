@@ -192,6 +192,23 @@
     text-shadow: 0 1px 3px rgb(0 0 0 / 0.45), 0 2px 18px rgb(0 0 0 / 0.35);
 }
 
+/* The blinking caret after the typed hero heading (resources/js/app.js, typeHeroHeading). */
+.hero-caret {
+    display: inline-block;
+    width: 0.08em;
+    height: 0.95em;
+    margin-left: 0.06em;
+    vertical-align: -0.1em;
+    background-color: currentColor;
+    animation: hero-caret-blink 0.9s steps(1) infinite;
+}
+
+@keyframes hero-caret-blink {
+    50% {
+        opacity: 0;
+    }
+}
+
 /*
  * The industries row on the home page (resources/views/components/industry-slider.blade.php).
  * It drifts left at a steady speed with no JavaScript: the list is there twice, and the track
