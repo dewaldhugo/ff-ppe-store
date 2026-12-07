@@ -128,7 +128,7 @@ final readonly class StanleyMapper implements VendorMapper
             commodityCode: null,
             relatedVendorProductIds: [],
             variants: $variants,
-            images: array_values($images),
+            images: $images,
         ), $messages, $facts);
     }
 
@@ -137,7 +137,7 @@ final readonly class StanleyMapper implements VendorMapper
      * @param  ?array<string, mixed>  $style
      * @param  list<string|array<int, string>>  $messages
      * @param  list<array{0: string, 1: string}>  $facts
-     * @return array{0: list<NormalisedVariant>, 1: array<string, NormalisedImage>}
+     * @return array{0: list<NormalisedVariant>, 1: list<NormalisedImage>}
      */
     private function variants(array $colours, ?array $style, bool $isFootwear, string $taxClass, array &$messages, array &$facts): array
     {
@@ -169,11 +169,12 @@ final readonly class StanleyMapper implements VendorMapper
                 $variants[] = $this->build($row, $sizeRow, $colourName, $taxClass, $isFootwear, $cost, $price);
             }
 
-            $imageFile = $style['images'][$colourName] ?? null;
+            /** @var list<string> $imageFiles */
+            $imageFiles = $style['images'][$colourName] ?? [];
 
-            if ($imageFile !== null) {
+            foreach ($imageFiles as $index => $imageFile) {
                 $url = rtrim((string) ($this->config['images_base'] ?? ''), '/').'/'.$imageFile;
-                $images[$colourName] = new NormalisedImage($url, $colourName, 'main');
+                $images[] = new NormalisedImage($url, $colourName, $index === 0 ? 'main' : 'detail');
             }
         }
 

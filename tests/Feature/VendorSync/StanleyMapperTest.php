@@ -112,13 +112,20 @@ describe('a safety boot style (Michigan, STA20087)', function (): void {
             ->and($stone7->shoeSize)->toBe('7');
     });
 
-    it('builds one main image per colour the deck covers, from images_base', function (): void {
+    it('builds a main image plus details per colour, in order, from images_base', function (): void {
         $p = mapSt('STA20087', michiganColours())->product;
 
-        expect($p->images)->toHaveCount(1)
-            ->and($p->images[0]->colour)->toBe('Black')
-            ->and($p->images[0]->role)->toBe('main')
-            ->and($p->images[0]->url)->toContain('sta20087-black.jpg');
+        $stone = array_values(array_filter($p->images, fn ($image) => $image->colour === 'Stone'));
+        $black = array_values(array_filter($p->images, fn ($image) => $image->colour === 'Black'));
+
+        expect($p->images)->toHaveCount(count($stone) + count($black))
+            ->and($stone[0]->role)->toBe('main')
+            ->and($stone[0]->url)->toContain('sta20087-stone-01.jpg')
+            ->and($stone[1]->role)->toBe('detail')
+            ->and($stone[1]->url)->toContain('sta20087-stone-02.jpg')
+            ->and($black[0]->role)->toBe('main')
+            ->and($black[0]->url)->toContain('sta20087-black-01.jpg')
+            ->and($black[1]->role)->toBe('detail');
     });
 
     it('drafts no_image when the mapper has no image for any colour', function (): void {
