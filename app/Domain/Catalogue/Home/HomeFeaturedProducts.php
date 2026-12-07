@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Lunar\Models\Product;
 
 /**
- * The products shown in the home page "Featured products" section: half of them (5 of 10) picked
+ * The products shown in the home page "Featured products" section: half of them (6 of 12) picked
  * at random from published products in Safety Footwear and half from PPE & Gear (each category and
  * everything below it), that have an image and at least one priced variant, and then shown in random
  * order. A product in both categories is shown once. When one category has too few products, the
@@ -20,10 +20,9 @@ use Lunar\Models\Product;
 final class HomeFeaturedProducts
 {
     /**
-     * Five from each category: two rows of five at the largest breakpoint (2xl). Below it the section shows the first eight (the last two
-     * are hidden, the product picks view), so that it is two even rows of four on desktop and four of two on mobile, never a lone product.
+     * Six from each category: two rows of six from lg, four rows of three on a tablet and six of two on a phone, never a lone product.
      */
-    public const int COUNT = 10;
+    public const int COUNT = 12;
 
     /**
      * The categories the pick is limited to, by contract handle. Each supplies an equal share.
