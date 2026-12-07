@@ -25,6 +25,8 @@ use App\Domain\VendorSync\SafetyJogger\ProductFetcher;
 use App\Domain\VendorSync\SafetyJogger\SafetyJoggerMapper;
 use App\Domain\VendorSync\SafetyJogger\SafetyJoggerSource;
 use App\Domain\VendorSync\SafetyJogger\SafetyJoggerStockFeed;
+use App\Domain\VendorSync\Stanley\StanleyMapper;
+use App\Domain\VendorSync\Stanley\StanleySource;
 use App\Domain\VendorSync\Support\RequestTimer;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Foundation\Application;
@@ -106,6 +108,14 @@ final class VendorSyncServiceProvider extends ServiceProvider
             config('vendorsync.beeswift'),
             $app->make(Features::class),
             PricingRules::calculator('BS'),
+        ));
+
+        // Stanley. One workbook, read once for a one-off import; the source reads it from a local folder like Beeswift's.
+        $this->app->bind('vendorsync.source.ST', fn (): StanleySource => new StanleySource(config('vendorsync.stanley')));
+        $this->app->bind('vendorsync.mapper.ST', fn (Application $app): StanleyMapper => new StanleyMapper(
+            config('vendorsync.stanley'),
+            $app->make(Features::class),
+            PricingRules::calculator('ST'),
         ));
     }
 
