@@ -99,13 +99,14 @@ it('plays the clips in the hero with the mosaic layers and the black overlay, an
         ->and($hero)->not->toContain('data-hero-slides')->not->toContain('data-hero-scrim');
 });
 
-it('keeps the heading, the sub-heading, the buttons and the trust strip over the video', function (): void {
+it('keeps the heading, the sub-heading and the buttons over the video, with the trust strip below it', function (): void {
     Storage::disk('public')->put('hero/01-site.mp4', 'x');
 
     $html = $this->get(route('home'))->assertOk()->getContent();
     $hero = videoHeroSection($html);
 
-    expect($hero)->toContain('data-hero-heading')->toContain('data-hero-cta')->toContain('data-home-trust')
+    expect($hero)->toContain('data-hero-heading')->toContain('data-hero-cta')->not->toContain('data-home-trust')
+        ->and($html)->toContain('data-home-trust')
         // A guest also gets the trade account button.
         ->and($hero)->toContain('Open a trade account')
         ->and(substr_count($html, '<h1'))->toBe(1);

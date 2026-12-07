@@ -302,7 +302,7 @@ it('sizes the spotlight image column to the banner width at its 700px height fro
         ->and(homeSection($html, 'data-home-featured'))->toContain('lg:max-w-none')->toMatch('#--banner-width: \d+px#');
 });
 
-it('keeps the order of the page: hero (with the trust strip), industries, health check, brands, featured products, spotlight, video, guides, testimonials, service strip', function (): void {
+it('keeps the order of the page: hero, trust strip, industries, health check, brands, featured products, spotlight, video, guides, testimonials, service strip', function (): void {
     HomeSpotlights::seed();
     // The brand strip counts products in the search index, so it needs a real one to have a brand to show.
     SearchIndex::use();

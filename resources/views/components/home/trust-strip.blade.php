@@ -12,7 +12,7 @@
     ];
 @endphp
 
-{{-- Short claims from config/homepage.php, inside the hero at the bottom: the full width of the hero on a 60% black layer (.trust-scrim), text 0.95988rem (10% smaller than the original 1.06653rem), split into equal blocks (a quarter each for four claims) by thin white borders, white text and icons. Empty slots are skipped. Hidden on a phone (below the sm breakpoint). --}}
+{{-- Short claims from config/homepage.php, a band of its own directly below the hero: full width on a 75% black background (.trust-scrim), text 0.95988rem (10% smaller than the original 1.06653rem), split into equal blocks (a quarter each for four claims) by thin white borders, white text and icons. Empty slots are skipped. Hidden on a phone (below the sm breakpoint). --}}
 @if ($claims !== [])
     <section class="trust-scrim relative hidden w-full border-t border-white/30 sm:block" aria-labelledby="home-trust" data-home-trust>
         <h2 id="home-trust" class="sr-only">Why buy from us</h2>

@@ -117,7 +117,7 @@
         $heroSet = app(\App\Domain\Catalogue\Home\HeroContents::class)->pick();
     @endphp
 
-    {{-- my-auto centres the content in the space above the trust strip, which sits at the bottom of the hero. --}}
+    {{-- my-auto centres the content in the hero's space. --}}
     <x-ui.container class="my-auto w-full py-14 sm:py-20">
         <div @class(['items-center gap-12', 'md:grid md:grid-cols-2' => $image])>
             {{-- Shifted down, as a block, from the sm breakpoint. Moved up by 10% of the hero's minimum height (3.3rem of 33rem, 3.96rem of 39.6rem on a laptop), so both land on 3.3rem. --}}
@@ -153,6 +153,4 @@
             @endif
         </div>
     </x-ui.container>
-
-    <x-home.trust-strip />
 </section>

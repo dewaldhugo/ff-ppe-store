@@ -181,9 +181,9 @@
     background-image: none;
 }
 
-/* A 60% black layer behind the claims strip at the bottom of the home hero. */
+/* A 75% black background for the claims strip directly below the home hero. */
 .trust-scrim {
-    background-color: rgb(0 0 0 / 0.6);
+    background-color: rgb(0 0 0 / 0.75);
 }
 
 /* A soft shadow behind the home hero heading and sub-heading: a tight one for the edges of the letters and a wide,
