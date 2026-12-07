@@ -24,7 +24,12 @@
             </div>
         </x-ui.container>
 
-        <div class="mt-8">
+        {{-- The heading of the industry row, at the standard section heading size like Shop by category below it. --}}
+        <x-ui.container class="mt-10" data-industries-heading>
+            <x-ui.section-heading title="Shop by industry" />
+        </x-ui.container>
+
+        <div class="mt-6">
             <x-industry-slider />
         </div>
     </div>
