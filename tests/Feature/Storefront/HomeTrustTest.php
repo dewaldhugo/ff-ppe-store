@@ -21,7 +21,7 @@ it('shows the four claims, in order', function (): void {
         ->and($strip)->toMatch('#<h2 id="home-trust" class="sr-only">#');
 });
 
-it('sits inside the hero at the bottom, as a full width band of bordered quarters with an icon per claim', function (): void {
+it('is a full width band of bordered quarters with an icon per claim', function (): void {
     $html = $this->get(route('home'))->getContent();
     $strip = trustStrip($html);
 
@@ -37,19 +37,20 @@ it('sits inside the hero at the bottom, as a full width band of bordered quarter
         ->and(substr_count($strip, '<svg'))->toBe(4);
 });
 
-it('is the last thing inside the hero section, below its content', function (): void {
+it('is a band of its own directly below the hero, on a 75% black background', function (): void {
     $html = $this->get(route('home'))->getContent();
 
-    $heroStart = (int) strpos($html, 'data-home-hero');
     $trust = (int) strpos($html, 'data-home-trust');
-    $afterTrust = substr($html, $trust);
+    $beforeTrust = substr($html, 0, $trust);
 
-    // The hero's closing tag comes right after the strip's own: nothing else sits between them.
-    preg_match('#^.*?</section>\s*</section>#s', $afterTrust, $tail);
+    // The hero has closed before the strip opens, and nothing but whitespace sits between the two sections.
+    preg_match('#</section>\s*<section[^>]*$#s', $beforeTrust, $join);
 
-    expect($trust)->toBeGreaterThan($heroStart)
-        ->and($trust)->toBeGreaterThan((int) strpos($html, 'data-hero-text'))
-        ->and($tail[0] ?? '')->not->toContain('data-home-industries');
+    expect($trust)->toBeGreaterThan((int) strpos($html, 'data-hero-text'))
+        ->and($join)->not->toBeEmpty()
+        ->and(substr_count(substr($html, (int) strpos($html, 'data-home-hero'), $trust - (int) strpos($html, 'data-home-hero')), '<section'))->toBe(2)
+        ->and(substr_count(substr($html, (int) strpos($html, 'data-home-hero'), $trust - (int) strpos($html, 'data-home-hero')), '</section>'))->toBe(1)
+        ->and((string) file_get_contents(resource_path('css/app.css')))->toContain('rgb(0 0 0 / 0.75)');
 });
 
 it('is hidden on a phone and shown from the sm breakpoint', function (): void {
