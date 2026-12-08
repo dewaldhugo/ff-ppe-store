@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Illuminate\Support\Facades\Route;
+
 // The PPE Health Check band on the home page (<x-home.health-check>), above "Shop by brand".
 
 beforeEach(function (): void {
@@ -22,23 +24,23 @@ it('shows the health check band above the brand strip and below the trust strip,
         ->and(substr_count($html, '<h1'))->toBe(1);
 });
 
-it('sends the main button to the survey in a new tab and the other to the Health Check page', function (): void {
+it('sends the button to the survey in a new tab, with no other button and no Health Check page', function (): void {
     $html = $this->get(route('home'))->assertOk()->getContent();
 
     preg_match('#<a\s[^>]*data-home-health-check-survey[^>]*>.*?</a>#s', $html, $survey);
-    preg_match('#<a\s[^>]*data-home-health-check-more[^>]*>.*?</a>#s', $html, $more);
 
     expect($survey[0] ?? '')->toContain('href="'.config('store.ppe_health_check_url').'"')
         ->toContain('target="_blank"')->toContain('rel="noopener"')->toContain('(opens in a new tab)')
-        ->and($more[0] ?? '')->toContain('href="'.route('ppe-health-check').'"');
+        ->and($html)->not->toContain('data-home-health-check-more')
+        ->and(Route::has('ppe-health-check'))->toBeFalse();
 });
 
-it('shows both buttons on a phone', function (): void {
+it('shows the button on a phone', function (): void {
     $html = $this->get(route('home'))->assertOk()->getContent();
 
-    preg_match_all('#<a\s[^>]*data-home-health-check-(?:survey|more)[^>]*>#', $html, $buttons);
+    preg_match_all('#<a\s[^>]*data-home-health-check-survey[^>]*>#', $html, $buttons);
 
-    expect($buttons[0])->toHaveCount(2);
+    expect($buttons[0])->toHaveCount(1);
 
     foreach ($buttons[0] as $button) {
         expect($button)->not->toMatch('#class="[^"]*\bhidden\b#')->not->toContain('max-sm:hidden');
@@ -78,21 +80,6 @@ it('uses UK English and no em dashes in the band and its config', function (): v
     $text = strip_tags(file_get_contents(resource_path('views/components/home/health-check.blade.php'))).json_encode(config('homepage.health_check'));
 
     expect($text)->not->toContain('—')->and($text)->not->toMatch('/\b(organization|program|center|color|behavior)\b/i');
-});
-
-it('shows the same example scorecard as the Health Check page', function (): void {
-    $card = function (string $url, string $marker): string {
-        preg_match('#<div[^>]*'.$marker.'[^>]*>.*?Lowest-scoring section:.*?</p>\s*</div>#s', test()->get($url)->assertOk()->getContent(), $m);
-
-        return preg_replace('#\s*data-[a-z-]*example\s*#', ' ', preg_replace('/\s+/', ' ', $m[0] ?? ''));
-    };
-
-    $home = $card(route('home'), 'data-home-health-check-example');
-    $page = $card(route('ppe-health-check'), 'data-health-check-example');
-
-    expect($home)->not->toBe('')
-        ->and($home)->toContain('Developing')->toContain('Lowest-scoring section:')
-        ->and($home)->toBe($page);
 });
 
 it('is on brand-charcoal, the colour of the footer and the top bar, with a teal eyebrow that is readable on it', function (): void {

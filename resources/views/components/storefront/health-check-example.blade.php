@@ -1,7 +1,7 @@
 @props(['rows' => null])
 
 @php
-    // The example scorecard, one card for the Health Check page and the home page band. The rows come from
+    // The example scorecard, the card in the home page band. The rows come from
     // config/homepage.php (health_check.example). The scores are made up, labelled as an example, and the
     // lowest-scoring section named under the bars is worked out from them, so the card cannot contradict itself.
     $rows = array_values(array_filter($rows ?? (array) config('homepage.health_check.example', []), fn (mixed $row): bool => is_array($row) && isset($row['label'], $row['score'])));

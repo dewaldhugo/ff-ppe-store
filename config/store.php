@@ -24,7 +24,7 @@ return [
     // address is only the fallback while that list is empty: the store email, unless STORE_ENQUIRY_EMAIL is set.
     'enquiry_email' => env('STORE_ENQUIRY_EMAIL') ?: 'info@frontlinesafetygear.com',
 
-    // The online survey behind the PPE Health Check page. Fixed here, with no environment variable, like the
+    // The online survey behind the PPE Health Check band on the home page. Fixed here, with no environment variable, like the
     // address and phone number: it is a public link, not a secret.
     'ppe_health_check_url' => 'https://scorecard.frontlinesafetygear.com/',
 

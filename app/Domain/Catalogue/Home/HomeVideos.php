@@ -22,7 +22,6 @@ final class HomeVideos
         'technical-features' => 'See the technical features',
         'size-guide' => 'Find your size',
         'wear-trials' => 'Ask about wear trials',
-        'ppe-health-check' => 'Take the PPE Health Check',
         'contact' => 'Contact us',
     ];
 
