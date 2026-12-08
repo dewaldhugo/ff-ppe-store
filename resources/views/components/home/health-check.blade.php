@@ -18,7 +18,6 @@
 
                 <div class="mt-6 flex flex-wrap items-center gap-4">
                     <x-ui.button variant="accent" :href="$surveyUrl" target="_blank" rel="noopener" data-home-health-check-survey>Get my free PPE scorecard<span class="sr-only"> (opens in a new tab)</span></x-ui.button>
-                    <x-ui.button-outline :href="route('ppe-health-check')" :on-dark="true" shape="md" data-home-health-check-more>Find out more</x-ui.button-outline>
                 </div>
 
                 @if (trim((string) ($content['note'] ?? '')) !== '')
@@ -26,7 +25,7 @@
                 @endif
             </div>
 
-            {{-- An illustration of the result, not a real one: the same card as the Health Check page. --}}
+            {{-- An illustration of the result, not a real one: an example scorecard. --}}
             <x-storefront.health-check-example data-home-health-check-example />
         </x-ui.container>
     </section>

@@ -204,8 +204,7 @@ return [
     ],
 
     /*
-     * The PPE Health Check band, above "Shop by brand". The words are the client's, from the Health Check page
-     * (resources/views/pages/ppe-health-check.blade.php); the survey address is config('store.ppe_health_check_url').
+     * The PPE Health Check band, above "Shop by brand". The words are the client's; the survey address is config('store.ppe_health_check_url').
      * The scorecard rows are an illustration, shown as an example: made-up scores, not anyone's result.
      */
     'health_check' => [

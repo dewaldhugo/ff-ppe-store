@@ -183,8 +183,8 @@ it('never puts dark text on the deep teal, white text on the bright teal, or the
             }
         }
 
-        // The bright teal as text is only for dark surfaces: the eyebrows on the navy bands of the home and Health Check pages, and the arrow on the dark label gradient of an industry card.
-        if (preg_match('/text-brand-teal-bright/', $source) === 1 && ! in_array(str_replace('\\', '/', $name), ['components/home/hero.blade.php', 'components/home/health-check.blade.php', 'pages/ppe-health-check.blade.php', 'components/industry-slider.blade.php'], true)) {
+        // The bright teal as text is only for dark surfaces: the eyebrows on the navy bands of the home page, and the arrow on the dark label gradient of an industry card.
+        if (preg_match('/text-brand-teal-bright/', $source) === 1 && ! in_array(str_replace('\\', '/', $name), ['components/home/hero.blade.php', 'components/home/health-check.blade.php', 'components/industry-slider.blade.php'], true)) {
             $offenders[] = "{$name}: text-brand-teal-bright outside a dark band";
         }
     }

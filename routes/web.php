@@ -82,7 +82,6 @@ Route::middleware(RedirectTrailingSlash::class)->group(function () use ($policie
     Route::view('/technical-features', 'pages.technical-features')->name('technical-features');
     Route::view('/wear-trials', 'pages.wear-trials')->name('wear-trials');
     Route::view('/tiger-grip', 'pages.tiger-grip')->name('tiger-grip');
-    Route::view('/ppe-health-check', 'pages.ppe-health-check')->name('ppe-health-check');
     Route::view('/about', 'pages.about')->name('about');
     Route::view('/contact', 'pages.contact')->name('contact');
 
