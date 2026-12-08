@@ -167,9 +167,15 @@
     background-color: rgb(0 0 0 / 0.3);
 }
 
-/* A 50% transparent black background for the second hero button (Open a trade account), so it reads on any photo or clip. */
+/* A 50% transparent black background for the second hero button (Open a trade account), so it reads on any photo or clip. White text; navy on hover. */
 .hero-cta-scrim {
     background-color: rgb(0 0 0 / 0.5);
+}
+
+/* The same button on hover: the brand navy behind white text, over the outline button's own white-and-navy hover. */
+a.hero-cta-scrim:hover {
+    background-color: var(--color-brand-navy);
+    color: var(--color-white);
 }
 
 /* The brand tile card (/brands): white in the centre fading to a light grey at the edges, with a soft shadow, behind a
@@ -332,7 +338,7 @@
 
 /* Hover: a teal disc with a white icon and a deeper shadow. Nothing moves. */
 .card-action:hover {
-    background-color: var(--color-brand-teal);
+    background-color: var(--color-brand-navy);
     color: var(--color-white);
     box-shadow: 0 2px 6px rgb(16 21 40 / 0.3);
 }
