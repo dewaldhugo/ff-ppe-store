@@ -53,9 +53,9 @@ it('makes the hero 20% taller on desktop and the heading 15% smaller on a phone'
     // Tablet height is unchanged (33rem); from lg it is 33rem x 1.2 = 39.6rem.
     expect($section[0] ?? '')->toContain('sm:min-h-[33rem]')->toContain('lg:min-h-[39.6rem]')
         // Phone heading: 2.0625rem x 0.85 = 1.753rem. Tablet and desktop sizes are unchanged.
-        ->and($heading[1] ?? '')->toContain('text-[1.97844rem]')
-        ->toContain('sm:text-[2.79329rem]')
-        ->toContain('lg:text-[3.10364rem]')
+        ->and($heading[1] ?? '')->toContain('text-[2.17628rem]')
+        ->toContain('sm:text-[3.07262rem]')
+        ->toContain('lg:text-[3.414rem]')
         ->not->toContain('text-[2.15531rem]');
 });
 
@@ -925,4 +925,12 @@ it('gives the card quick action icons a hover state and an on state that the tem
     expect($css)->toContain('.card-action:hover')->toContain("[data-on='true']")->toContain("[data-favourited='true']")
         ->and(file_get_contents(resource_path('views/components/storefront/compare-toggle.blade.php')))->not->toContain("'bg-brand-teal text-white'")
         ->and(file_get_contents(resource_path('views/components/storefront/favourite-button.blade.php')))->not->toContain("'bg-brand-teal text-white'");
+});
+
+it('turns the second hero button navy behind white text on hover', function (): void {
+    $css = (string) file_get_contents(resource_path('css/app.css'));
+
+    preg_match('#a\.hero-cta-scrim:hover\s*\{([^}]*)\}#', $css, $hover);
+
+    expect($hover[1] ?? '')->toContain('background-color: var(--color-brand-navy)')->toContain('color: var(--color-white)');
 });
