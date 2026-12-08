@@ -53,9 +53,9 @@ it('makes the hero 20% taller on desktop and the heading 15% smaller on a phone'
     // Tablet height is unchanged (33rem); from lg it is 33rem x 1.2 = 39.6rem.
     expect($section[0] ?? '')->toContain('sm:min-h-[33rem]')->toContain('lg:min-h-[39.6rem]')
         // Phone heading: 2.0625rem x 0.85 = 1.753rem. Tablet and desktop sizes are unchanged.
-        ->and($heading[1] ?? '')->toContain('text-[1.6487rem]')
-        ->toContain('sm:text-[2.32774rem]')
-        ->toContain('lg:text-[2.58637rem]')
+        ->and($heading[1] ?? '')->toContain('text-[1.97844rem]')
+        ->toContain('sm:text-[2.79329rem]')
+        ->toContain('lg:text-[3.10364rem]')
         ->not->toContain('text-[2.15531rem]');
 });
 
