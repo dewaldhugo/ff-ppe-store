@@ -26,7 +26,7 @@ return [
 
     // The online survey behind the PPE Health Check page. Fixed here, with no environment variable, like the
     // address and phone number: it is a public link, not a secret.
-    'ppe_health_check_url' => 'https://frontline-general-health-and-safety.scoreapp.com/',
+    'ppe_health_check_url' => 'https://scorecard.frontlinesafetygear.com/',
 
     // Who is emailed when a customer places an order: addresses separated by commas, in .env
     // (STORE_ORDER_NOTIFICATION_EMAILS). Empty by default, so nothing is sent until it is set.

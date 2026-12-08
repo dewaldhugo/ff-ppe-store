@@ -7,7 +7,7 @@ declare(strict_types=1);
 it('puts a labelled back to top button on storefront pages', function (): void {
     $html = $this->get(route('home'))->assertOk()->getContent();
 
-    preg_match('#<button[^>]*data-back-to-top[^>]*>#', $html, $button);
+    preg_match('#<button.*?data-back-to-top.*?>\s*<svg#s', $html, $button);
 
     expect($button[0] ?? '')->toContain('aria-label="Back to top"')
         ->toContain('fixed')->toContain('right-4')->toContain('bottom-4')

@@ -1,6 +1,7 @@
 <?php
 
 declare(strict_types=1);
+use App\Domain\Catalogue\Urls\CategoryUrl;
 
 function industryRow(string $html): string
 {
@@ -111,7 +112,7 @@ it('puts no text over the photos', function (): void {
         ->and($source)->not->toContain('bg-linear-to-t');
 
     foreach ($links[1] as $inside) {
-        expect($inside)->toContain('<picture>')->not->toContain('<p')->not->toContain('<svg');
+        expect($inside)->toContain('<picture>')->not->toContain('<p ')->not->toContain('<p>')->not->toContain('<svg');
     }
 });
 
@@ -156,7 +157,7 @@ it('keeps the repeated cards out of the tab order and out of assistive technolog
     }
 });
 
-it('does not zoom the photo on hover, and sets the link up as the group the frame follows', function (): void {
+it('does not style the photo on hover, and sets the link up as the peer of the button below', function (): void {
     $row = industryRow($this->get(route('home'))->assertOk()->getContent());
 
     preg_match_all('#<a\s[^>]*data-industry-link[^>]*>#', $row, $links);
@@ -165,8 +166,8 @@ it('does not zoom the photo on hover, and sets the link up as the group the fram
     expect($links[0])->toHaveCount(28);
 
     foreach ($links[0] as $link) {
-        // The link is the group the frame follows, clips what sticks out to the rounded card, and is decoration (the button below is the real link).
-        expect($link)->toContain('group')->toContain('relative')->toContain('overflow-hidden')->toContain('rounded-lg')
+        // The link is the peer the button follows on hover, clips what sticks out to the rounded card, and is decoration (the button below is the real link).
+        expect($link)->toContain('peer')->toContain('relative')->toContain('overflow-hidden')->toContain('rounded-lg')
             ->toContain('aria-hidden="true"')->toContain('tabindex="-1"');
     }
 
@@ -176,17 +177,25 @@ it('does not zoom the photo on hover, and sets the link up as the group the fram
     }
 });
 
-it('frames the photo in teal on hover, drawn inside the card on top of the photo', function (): void {
+it('shows the button hover colour when the photo is hovered, with no frame on the photo', function (): void {
     $row = industryRow($this->get(route('home'))->assertOk()->getContent());
 
-    preg_match_all('#<span[^>]*data-industry-ring[^>]*>#', $row, $rings);
+    preg_match_all('#<a\s[^>]*data-industry-button[^>]*>#', $row, $buttons);
 
-    expect($rings[0])->toHaveCount(28);
+    expect($row)->not->toContain('data-industry-ring')->not->toContain('ring-')
+        ->and($buttons[0])->toHaveCount(28);
 
-    foreach ($rings[0] as $ring) {
-        // Inside the card (ring-inset, so the clipping row cannot cut it), on top of it, no clicks of its own, and decoration.
-        expect($ring)->toContain('absolute inset-0')->toContain('ring-2')->toContain('ring-inset')->toContain('ring-transparent')
-            ->toContain('group-hover:ring-brand-teal')
-            ->toContain('pointer-events-none')->toContain('rounded-lg')->toContain('aria-hidden="true"');
+    foreach ($buttons[0] as $button) {
+        expect($button)->toContain('peer-hover:bg-brand-navy');
     }
+});
+
+it('links the Uniform card to the Apparel category and the other cards to the industry filter', function (): void {
+    $row = industryRow($this->get(route('home'))->assertOk()->getContent());
+
+    preg_match('#<a[^>]*href="([^"]*)"[^>]*data-industry-button[^>]*>\s*Uniform\s*</a>#s', $row, $uniform);
+    preg_match('#<a[^>]*href="([^"]*)"[^>]*data-industry-button[^>]*>\s*Construction\s*</a>#s', $row, $construction);
+
+    expect(html_entity_decode($uniform[1] ?? ''))->toBe(app(CategoryUrl::class)->forHandle('apparel'))
+        ->and(html_entity_decode($construction[1] ?? ''))->toBe(route('search', ['industry' => ['Construction']]));
 });

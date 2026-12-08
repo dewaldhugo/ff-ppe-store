@@ -7,10 +7,10 @@
       The second copy is hidden from assistive technology, and its links are out of the tab order.
     - It fills the page container, not the full width of the page, and has no scrollbar.
     - It keeps moving when the pointer is over it (hovering a card shows it is a link and does not stop the row:
-      a teal frame fades in over the photo; the photo does not zoom). A button that has keyboard focus holds the row still, so it does not drift away
+      the photo has no hover styling of its own: hovering it shows the button's hover colour instead). A button that has keyboard focus holds the row still, so it does not drift away
       from under the keyboard. The row and these hover effects all ignore the "reduce motion" setting, as the home
       hero slideshow does, by the owner's decision (so no motion-safe: on them).
-    - Each card links to the search filtered by that industry: /search?industry[]=Construction. The label is the
+    - Each card links to the search filtered by that industry: /search?industry[]=Construction. Uniform is the exception: it links to the Apparel category ($categoryLinks). The label is the
       industry's name in the product data (the `industries` attribute, the `industry` filter), so it must read
       exactly as the filter's value does.
 
@@ -34,6 +34,25 @@
         'mining'       => 'Mining',
         'oilandgas'    => 'Oil & Gas',
     ];
+
+    // Overrides: an industry that links to a category instead of the industry filter (slug => category handle).
+    $categoryLinks = ['uniform' => 'apparel'];
+
+    $linkFor = function (string $slug, string $label) use ($categoryLinks): string {
+        if (isset($categoryLinks[$slug])) {
+            try {
+                $url = app(\App\Domain\Catalogue\Urls\CategoryUrl::class)->forHandle($categoryLinks[$slug]);
+            } catch (\Throwable) {
+                $url = null;
+            }
+
+            if ($url !== null) {
+                return $url;
+            }
+        }
+
+        return route('search', ['industry' => [$label]]);
+    };
 @endphp
 
 <section aria-label="Industries we supply" class="w-full" data-industry-row>
@@ -47,11 +66,11 @@
                     class="mr-3 w-36 shrink-0 sm:mr-4 sm:w-48 lg:w-56"
                     @if ($clone) aria-hidden="true" data-industry-clone @else data-industry-card @endif
                 >
-                    {{-- The photo is a link too (a teal frame fades in over it on hover, so it reads as one), but it is decorative: the button below is the link for keyboard and screen reader users, so the photo stays out of the tab order and the accessibility tree.
+                    {{-- The photo is a link too (hovering it shows the button's hover colour, via peer-hover), but it is decorative: the button below is the link for keyboard and screen reader users, so the photo stays out of the tab order and the accessibility tree.
                          No text sits on the photo. The focus ring of the button is its own. --}}
                     <a
-                        href="{{ route('search', ['industry' => [$label]]) }}"
-                        class="group relative block overflow-hidden rounded-lg bg-surface-muted"
+                        href="{{ $linkFor($slug, $label) }}"
+                        class="peer relative block overflow-hidden rounded-lg bg-surface-muted"
                         tabindex="-1"
                         aria-hidden="true"
                         data-industry-link
@@ -68,14 +87,12 @@
                                 class="aspect-square w-full object-cover object-top"
                             >
                         </picture>
-                        {{-- A teal frame that fades in over the photo on hover (drawn inside the card, so the clipping row does not cut it). --}}
-                        <span class="pointer-events-none absolute inset-0 rounded-lg ring-2 ring-inset ring-transparent transition-colors duration-300 group-hover:ring-brand-teal-bright" aria-hidden="true" data-industry-ring></span>
                     </a>
 
                     {{-- The button under the photo: the industry's name, linking to the search filtered by it. --}}
                     <x-ui.button
-                        :href="route('search', ['industry' => [$label]])"
-                        class="mt-3 w-full px-3! py-2.5! text-center text-sm!"
+                        :href="$linkFor($slug, $label)"
+                        class="mt-3 w-full px-3! py-2.5! text-center text-sm! peer-hover:bg-brand-navy"
                         :tabindex="$clone ? '-1' : null"
                         data-industry-button
                     >{{ $label }}</x-ui.button>

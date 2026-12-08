@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Catalogue\Home;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Lunar\Models\Order;
@@ -74,8 +75,8 @@ final class HomeBestSellers
     }
 
     /**
-     * @param  \Illuminate\Database\Eloquent\Builder<Product>  $query
-     * @return \Illuminate\Database\Eloquent\Builder<Product>
+     * @param  Builder<Product>  $query
+     * @return Builder<Product>
      */
     private function shown($query)
     {

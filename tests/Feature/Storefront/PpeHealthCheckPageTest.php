@@ -49,7 +49,7 @@ it('ends after what it measures: no banner, About, How it works or closing call 
 });
 
 it('sends people to the survey from the button, in a new tab, safely', function (): void {
-    expect(config('store.ppe_health_check_url'))->toBe('https://frontline-general-health-and-safety.scoreapp.com/');
+    expect(config('store.ppe_health_check_url'))->toBe('https://scorecard.frontlinesafetygear.com/');
 
     $html = $this->get(route('ppe-health-check'))->assertOk()->getContent();
 
@@ -58,7 +58,7 @@ it('sends people to the survey from the button, in a new tab, safely', function 
     expect($links[0])->toHaveCount(1);
 
     foreach ($links[0] as $link) {
-        expect($link)->toContain('href="https://frontline-general-health-and-safety.scoreapp.com/"')
+        expect($link)->toContain('href="https://scorecard.frontlinesafetygear.com/"')
             ->toContain('target="_blank"')
             ->toContain('rel="noopener"')
             ->toContain('Get my free PPE scorecard')
