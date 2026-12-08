@@ -41,6 +41,39 @@ final class BrandDirectory
         // all() is already by name, and usort is stable, so equal counts stay alphabetical.
         usort($tiles, fn (BrandTile $a, BrandTile $b): int => $b->productCount <=> $a->productCount);
 
+        // Stanley is shown straight after Safety Jogger, wherever its count would put it.
+        return self::placeAfter($tiles, 'stanley', 'safety-jogger');
+    }
+
+    /**
+     * Moves the tile with `$slug` to sit directly after the tile with `$after`. Nothing changes when either is missing.
+     *
+     * @param  list<BrandTile>  $tiles
+     * @return list<BrandTile>
+     */
+    public static function placeAfter(array $tiles, string $slug, string $after): array
+    {
+        $from = null;
+        $anchor = null;
+
+        foreach ($tiles as $index => $tile) {
+            if ($tile->slug === $slug) {
+                $from = $index;
+            } elseif ($tile->slug === $after) {
+                $anchor = $index;
+            }
+        }
+
+        if ($from === null || $anchor === null) {
+            return $tiles;
+        }
+
+        $moved = $tiles[$from];
+        unset($tiles[$from]);
+        $tiles = array_values($tiles);
+        $anchor = $anchor > $from ? $anchor - 1 : $anchor;
+        array_splice($tiles, $anchor + 1, 0, [$moved]);
+
         return $tiles;
     }
 
