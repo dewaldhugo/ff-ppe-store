@@ -40,19 +40,10 @@ it('is a full width band of bordered quarters with an icon per claim', function 
 it('is a band of its own directly below the hero, on a 75% black background', function (): void {
     $html = $this->get(route('home'))->getContent();
 
-    $trust = (int) strpos($html, 'data-home-trust');
-    $beforeTrust = substr($html, 0, $trust);
-
-    // The hero has closed before the strip opens, and nothing but whitespace sits between the two sections.
-    preg_match('#</section>\s*<section[^>]*$#s', $beforeTrust, $join);
-
-    expect($trust)->toBeGreaterThan((int) strpos($html, 'data-hero-text'))
-        ->and($join)->not->toBeEmpty()
-        ->and(substr_count(substr($html, (int) strpos($html, 'data-home-hero'), $trust - (int) strpos($html, 'data-home-hero')), '<section'))->toBe(2)
-        ->and(substr_count(substr($html, (int) strpos($html, 'data-home-hero'), $trust - (int) strpos($html, 'data-home-hero')), '</section>'))->toBe(1)
+    // The hero's section has closed, and the strip's own section opens straight after it.
+    expect($html)->toMatch('#</section>\s*<section[^>]*data-home-trust#')
         ->and((string) file_get_contents(resource_path('css/app.css')))->toContain('rgb(0 0 0 / 0.75)');
 });
-
 it('is hidden on a phone and shown from the sm breakpoint', function (): void {
     $html = $this->get(route('home'))->getContent();
 

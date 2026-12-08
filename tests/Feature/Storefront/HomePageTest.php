@@ -671,7 +671,9 @@ it('styles the industries heading like the others, 20% larger, with a left align
 
     $start = (int) strpos($html, '[&_h2]:text-[1.6929rem]');
     // From the heading wrapper to the industries slider.
-    $block = substr($html, $start, (int) strpos($html, 'data-industry-row', $start) - $start);
+    // Up to where the next heading's own container opens ("Shop by industry").
+    $end = (int) strrpos(substr($html, 0, (int) strpos($html, 'data-industries-heading', $start)), '<div');
+    $block = substr($html, $start, $end - $start);
 
     expect($start)->toBeGreaterThan(0)
         ->and($block)->toContain('sm:[&_h2]:text-[2.11612rem]')

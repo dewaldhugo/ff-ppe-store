@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Storage;
 /** The home hero section. */
 function videoHeroSection(string $html): string
 {
-    preg_match('#<section[^>]*data-home-hero.*?</section>\s*(?=<div class="bg-surface-muted|<div class="py-12|$)#s', $html, $section);
+    preg_match('#<section[^>]*data-home-hero.*?</section>\s*(?=<section[^>]*data-home-trust|<div class="bg-surface-muted|<div class="py-12|$)#s', $html, $section);
 
     return $section[0] ?? '';
 }
