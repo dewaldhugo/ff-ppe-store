@@ -23,6 +23,8 @@ ff-ppe-store is at `C:\Users\Dewald\Herd\ff-ppe-store`. It is a READ-ONLY refere
 
 If the file does not exist yet, create it in the first change with `Last ported ff commit: cbbd950 (2026-12-06 16:44)`. That is the last ff commit covered by the sync commits `feat/ff-sync-dec5` and `feat/ff-sync-dec6`. Update it in the same commit as the port, never separately.
 
+Rule 6 below changed the ingestion-area policy on 2026-12-08 (it used to be skipped entirely): on your first run after this change, also re-check the ledger's skipped-commits table for rows reasoned "ingestion area" or "Frontline-only ... vendor" from before that date, and bring those forward for classification too, not just commits newer than `Last ported ff commit`.
+
 ## Rules (they apply on top of this repository's own CLAUDE.md, which wins on any conflict)
 
 1. Work in phases. Your FIRST reply is the Phase 0 plan only. Change no file until I approve it.
@@ -30,7 +32,7 @@ If the file does not exist yet, create it in the first change with `Last ported 
 3. Write or update tests with every change. Do NOT run Pest or Pint: I run the full pass before deploying. Say plainly in every wrap-up that nothing was run.
 4. UK English and no em dashes in copy, comments or docs.
 5. No new composer or npm packages without saying why and asking first.
-6. Do not touch the vendor ingestion area (`app/Domain/VendorSync`, `config/vendorsync.php`, `*_vendorsync_*` migrations and their tests) unless I say so. ff commits that only touch it are skipped as "ingestion area".
+6. The vendor ingestion area (`app/Domain/VendorSync`, `config/vendorsync.php`, `*_vendorsync_*` migrations and their tests) IS in scope: bring it over in full, as it stands today in ff-ppe-store, covering every vendor (SJ, FS, BS, ST), not only commits since the last sync. ppe-store likely has its own vendorsync module that evolved independently since the fork (ff-ppe-store started as a copy of it): before overwriting anything, diff the two (`git -C C:\Users\Dewald\Herd\ff-ppe-store diff <fork-point> main -- app/Domain/VendorSync config/vendorsync.php` against this repository's own history of the same paths) and tell me about any ppe-store-only change to vendor ingestion code that a wholesale replace would lose, before replacing it.
 7. No secrets, keys or `.env` contents in chat, commits or files. I edit `.env` myself. Tests use made-up `example.test` addresses.
 8. The server is mine. Give me commands to run over SSH; do not assume you can reach it.
 9. DO NOT INVENT OR COPY COMPANY DETAILS. Never bring a Frontline name, company or VAT number, address, phone number, email, bank details, logo, brand wording or client copy into this app. Where a change needs this company's own value, read it from this app's config, take it from the standing decisions in the ledger, or ask me; otherwise leave it `TBC` and list it for me.
@@ -52,9 +54,7 @@ PORT (behaviour that is the same for any company): layout and behaviour of store
 
 PORT WITH THIS COMPANY'S OWN CONTENT (mechanism yes, words and pictures no): home page sections driven by `config/homepage.php` (hero headings, the standards chips, trust strip claims, video lists and captions, Product Spotlight campaigns, testimonials, buying guides, brand strip), the featured product categories, legal and policy page text, delivery amounts, return periods, About and Contact copy, store identity in `config/store.php`, the footer wording. Port the code, leave this app's existing content alone unless I give new content, and list what I must supply.
 
-SKIP, Frontline only: the phone number, address and email; Frontline logos and icons (`public/images/frontline-*`), hero and industry photos, brand logos and pictograms that ff added for its own range, campaign posters, video files (ff's are hosted by frontline-footwear.com, never point this app at them), `public/email` images, the scorecard address (`store.ppe_health_check_url`), the Stanley brand ordering, ff's `database/fixtures` changes, ff's categories and any vendor that only ff sells (Stanley, Footsure) unless this app sells it too.
-
-SKIP, ingestion area: any commit that only touches the vendor ingestion area (see rule 6).
+SKIP, Frontline only: the phone number, address and email; Frontline logos and icons (`public/images/frontline-*`), hero and industry photos, brand logos and pictograms that ff added for its own range, campaign posters, video files (ff's are hosted by frontline-footwear.com, never point this app at them), `public/email` images, the scorecard address (`store.ppe_health_check_url`), the Stanley brand ordering, ff's `database/fixtures` changes (company-specific sample data; the vendor ingestion code itself is ported per rule 6, but not ff's fixture catalogue), ff's categories.
 
 SKIP or ASK, structure that may differ: removed pages (for example the PPE Health Check page was removed in ff on 2026-12-08: ask whether this app keeps its own), changed routes, and any feature this app already has in a different form. Never replace an existing different implementation without telling me first.
 
