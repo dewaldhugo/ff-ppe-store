@@ -77,32 +77,45 @@ it('has the client copy: the intro, the free offer and the three steps in order'
         ->and($html)->toContain('we’ll ship free trial samples straight to your door');
 });
 
-it('puts the pitch on the left and the photo on the right, under the heading', function (): void {
+it('puts the pitch and How It Works on the left and the fit infographic on the right, under the heading', function (): void {
     $html = $this->get(route('wear-trials'))->assertOk()->getContent();
 
-    preg_match('#<div[^>]*data-wear-trials-hero.*?</div>\s*<img[^>]*>#s', $html, $hero);
     preg_match('#<img[^>]*data-wear-trials-image[^>]*>#s', $html, $image);
+    $path = public_path('images/wear-trials/fit-and-safety.webp');
 
-    expect($hero[0] ?? '')->toContain('md:grid-cols-[minmax(0,60fr)_minmax(0,40fr)]')
-        // The text comes before the image in the markup, so it is the left column.
-        ->and(strpos($html, '<h1'))->toBeLessThan(strpos($html, 'data-wear-trials-intro'))
-        ->and(strpos($html, 'data-wear-trials-intro'))->toBeLessThan(strpos($html, 'data-wear-trials-image'))
-        ->and(strpos($html, 'data-wear-trials-image'))->toBeLessThan(strpos($html, 'data-wear-trials-rule'))
+    expect($html)->toContain('md:grid-cols-[minmax(0,35fr)_minmax(0,65fr)]')
+        ->and(substr_count($html, 'md:grid-cols-[minmax(0,35fr)_minmax(0,65fr)]'))->toBe(2)
+        // A rule sits above How It Works, after the free offer.
+        ->and(strpos($html, 'data-wear-trials-offer'))->toBeLessThan(strpos($html, 'data-wear-trials-rule'))
         ->and(strpos($html, 'data-wear-trials-rule'))->toBeLessThan(strpos($html, 'data-wear-trials-steps'))
-        ->and($html)->toContain('<hr class="mt-12 border-0 border-t border-border" data-wear-trials-rule>')
+        // The text comes before the image in the markup, so it is the left column, and How It Works is inside it.
+        ->and(strpos($html, '<h1'))->toBeLessThan(strpos($html, 'data-wear-trials-intro'))
+        ->and(strpos($html, 'data-wear-trials-intro'))->toBeLessThan(strpos($html, 'data-wear-trials-steps'))
+        ->and(strpos($html, 'data-wear-trials-steps'))->toBeLessThan(strpos($html, 'data-wear-trials-image'))
+        ->and($html)->not->toContain('gloves-hi-vis')
         ->and($html)->toMatch('#data-wear-trials-offer[^>]*>That’s why we offer free Wear Trials to approved business customers\.</p>#u')
-        ->and($image[0] ?? '')->toContain('src="'.asset('images/wear-trials/gloves-hi-vis.webp').'"')
-        ->toContain('width="980"')->toContain('height="653"')->toMatch('#alt="[^"]+"#');
+        ->and($image[0] ?? '')->toContain('src="'.asset('images/wear-trials/fit-and-safety.webp').'"')
+        ->toContain('width="915"')->toContain('height="772"')->toContain('alt="Two workers')
+        ->and(is_file($path))->toBeTrue()
+        ->and(filesize($path))->toBeLessThan(300_000)
+        ->and(getimagesize($path)['mime'])->toBe('image/webp');
 });
 
-it('has the photo on disk as a web image of a sensible size', function (): void {
-    $path = public_path('images/wear-trials/gloves-hi-vis.webp');
+it('puts the number beside each step heading, with its text underneath', function (): void {
+    $html = $this->get(route('wear-trials'))->assertOk()->getContent();
 
-    expect(is_file($path))->toBeTrue()
-        ->and(filesize($path))->toBeLessThan(300_000)
-        ->and(getimagesize($path)['mime'])->toBe('image/webp')
-        ->and(getimagesize($path)[0])->toBe(980)
-        ->and(getimagesize($path)[1])->toBe(653);
+    preg_match_all('#<li>\s*<div class="flex items-center[^"]*">\s*<span[^>]*>(\d)</span>\s*<h3[^>]*>[^<]+</h3>\s*</div>\s*<p[^>]*>[^<]+</p>\s*</li>#', $html, $steps);
+
+    expect($steps[1])->toBe(['1', '2', '3']);
+});
+
+it('puts the request form on the left and the Register box on the right, below the top', function (): void {
+    $html = $this->get(route('wear-trials'))->assertOk()->getContent();
+
+    expect($html)->toMatch('#<div class="md:order-2[^"]*"[^>]*data-wear-trials-register>#')
+        ->and($html)->toMatch('#<div class="[^"]*bg-surface-muted[^"]*md:order-1"[^>]*data-wear-trials-form-box>#')
+        ->and($html)->toMatch('#<div class="md:order-2[^"]*bg-surface-muted[^"]*"[^>]*data-wear-trials-register>#')
+        ->and(strpos($html, 'data-wear-trials-image'))->toBeLessThan(strpos($html, 'data-wear-trial-form'));
 });
 
 it('offers Register to a visitor who is not signed in, and the shortlist email to everyone', function (): void {
@@ -112,6 +125,7 @@ it('offers Register to a visitor who is not signed in, and the shortlist email t
 
     expect($html)->toMatch('#<a\s[^>]*href="'.preg_quote(route('register'), '#').'"[^>]*data-wear-trials-register-link#')
         ->and($html)->toContain('>Register Today</h2>')
+        ->and($html)->toMatch('#>Register Today</h2>\s*<p[^>]*data-wear-trials-register-text>Register for free and simplify your workplace safety procurement\. Access business pricing, real-time stock availability, free wear trials and dedicated account management\.</p>#')
         ->and($html)->toMatch('#data-wear-trials-email[^>]*>info@example\.test</a>#')
         ->and($html)->toContain('href="mailto:info@example.test"');
 });
