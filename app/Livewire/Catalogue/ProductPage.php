@@ -16,6 +16,7 @@ use App\Domain\Catalogue\Media\VideoLink;
 use App\Domain\Catalogue\Recent\RecentlyViewed;
 use App\Domain\Catalogue\Related\RelatedProductIds;
 use App\Domain\Catalogue\Seo\BreadcrumbStructuredData;
+use App\Domain\Catalogue\Seo\ProductMetaTags;
 use App\Domain\Catalogue\Seo\ProductStructuredData;
 use App\Domain\Catalogue\Urls\ProductBreadcrumbs;
 use App\Domain\Catalogue\Variants\VariantSelection;
@@ -24,7 +25,6 @@ use App\Domain\Pricing\PriceDisplay;
 use App\Domain\Pricing\PriceVisibility;
 use App\Models\ProductVideoLink;
 use App\Support\CartCount;
-use App\Support\MetaText;
 use App\Support\PlainText;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\HtmlString;
@@ -192,6 +192,7 @@ final class ProductPage extends Component
         ProductStructuredData $structuredData,
         ProductBreadcrumbs $breadcrumbs,
         BreadcrumbStructuredData $breadcrumbStructuredData,
+        ProductMetaTags $metaTags,
     ): View {
         $product = $this->product();
         $selection = $this->selection();
@@ -199,6 +200,7 @@ final class ProductPage extends Component
         $canonical = route('product', $this->slug);
         $crumbs = $breadcrumbs->for($product);
         $images = $this->images($product, $selection);
+        $meta = $metaTags->resolve($product);
 
         return view('livewire.catalogue.product-page', [
             'product' => $product,
@@ -234,8 +236,8 @@ final class ProductPage extends Component
             'related' => $this->related(),
             'missingPrompt' => $this->missingOption === null ? null : $selection->promptFor($this->missingOption),
         ])->layout('components.layouts.storefront', [
-            'title' => $this->pageTitle($product),
-            'description' => $this->metaDescription($product),
+            'title' => $meta['title'],
+            'description' => $meta['description'],
             'canonical' => $canonical,
             'ogType' => 'product',
             'ogImage' => $images === [] ? null : $images[0]->getUrl('large'),
@@ -254,35 +256,6 @@ final class ProductPage extends Component
     private function brandLink(Product $product): ?array
     {
         return app(ProductBrandLink::class)->for($product);
-    }
-
-    /**
-     * Brand, name and descriptive title, without repeating the name when
-     * the title already contains it. Capped so a long vendor title plus
-     * brand never produces an absurdly long <title> tag.
-     */
-    private function pageTitle(Product $product): string
-    {
-        $name = (string) $product->translateAttribute('name');
-        $title = (string) $product->translateAttribute('title');
-
-        $parts = [
-            $product->brand?->name,
-            $title !== '' && str_contains(mb_strtolower($title), mb_strtolower($name)) ? $title : trim($name.' '.$title),
-        ];
-
-        return MetaText::truncate(implode(' ', array_filter($parts)), 70);
-    }
-
-    /**
-     * The short description, capped to a sensible meta description length. Null
-     * when the product has none, rather than padding it with invented copy.
-     */
-    private function metaDescription(Product $product): ?string
-    {
-        $description = PlainText::from($product->translateAttribute('short_description'));
-
-        return $description === '' ? null : MetaText::truncate($description, 160);
     }
 
     private function product(): Product
