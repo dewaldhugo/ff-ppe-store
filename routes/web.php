@@ -18,6 +18,7 @@ use App\Http\Controllers\CompareController;
 use App\Http\Controllers\FavouriteController;
 use App\Http\Controllers\OrderConfirmationController;
 use App\Http\Controllers\SearchSuggestController;
+use App\Http\Controllers\SitemapController;
 use App\Http\Middleware\RedirectSearchToCategory;
 use App\Http\Middleware\RedirectTrailingSlash;
 use App\Http\Middleware\ResolveBrandSlugs;
@@ -181,4 +182,6 @@ Route::middleware(RedirectTrailingSlash::class)->group(function () use ($policie
     foreach ($policies as $name => $uri) {
         Route::view($uri, 'pages.legal.'.$name)->name($name);
     }
+
+    Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 });

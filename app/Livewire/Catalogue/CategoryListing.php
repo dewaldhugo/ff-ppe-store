@@ -10,10 +10,14 @@ use App\Domain\Catalogue\Search\CatalogueSearch;
 use App\Domain\Catalogue\Search\FacetValue;
 use App\Domain\Catalogue\Search\ListingQuery;
 use App\Domain\Catalogue\Search\ListingSort;
+use App\Domain\Catalogue\Seo\BreadcrumbStructuredData;
+use App\Domain\Catalogue\Seo\ItemListStructuredData;
 use App\Domain\Catalogue\Urls\CategoryUrl;
 use App\Domain\Pricing\PriceDisplay;
 use App\Http\Middleware\ResolveBrandSlugs;
+use App\Support\MetaText;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
@@ -163,8 +167,13 @@ final class CategoryListing extends Component
         $this->page = max(1, $page);
     }
 
-    public function render(CatalogueSearch $search, PriceDisplay $priceDisplay, CategoryUrl $categoryUrl): View
-    {
+    public function render(
+        CatalogueSearch $search,
+        PriceDisplay $priceDisplay,
+        CategoryUrl $categoryUrl,
+        BreadcrumbStructuredData $breadcrumbStructuredData,
+        ItemListStructuredData $itemListStructuredData,
+    ): View {
         $showPrices = $priceDisplay->visible();
 
         // Guests must not be able to learn prices by filtering or sorting on them,
@@ -191,12 +200,34 @@ final class CategoryListing extends Component
         }
 
         $facetGroups = $this->facetGroups($result->facets);
+        $crumbs = $this->breadcrumbs($collection, $categoryUrl);
+        $canonical = $this->canonical($collection, $categoryUrl);
+        $products = $this->products($result->productIds);
+
+        // Filtered, searched or paged past the first page: thin or duplicate-prone, so it stays out of the
+        // index but is still followed, so a crawler can still reach every product and filter combination from it.
+        $hasFilters = $query->facets !== [] || $query->hasPriceRange() || $query->inStockOnly;
+        $thin = $hasFilters || $query->term !== '' || $this->page > 1;
+
+        $title = $this->page > 1 ? $heading.' - Page '.$this->page : $heading;
+
+        $head = '<script type="application/ld+json">'
+            .$breadcrumbStructuredData->toJson([...$crumbs, ['name' => $heading, 'url' => null]], $canonical)
+            .'</script>';
+
+        // The product index is only worth stating on the canonical, unfiltered page: a filtered
+        // or paged listing is not the page search engines are meant to land on.
+        if (! $thin) {
+            $head .= '<script type="application/ld+json">'
+                .$itemListStructuredData->toJson($products, $canonical)
+                .'</script>';
+        }
 
         return view('livewire.catalogue.category-listing', [
             'heading' => $heading,
-            'breadcrumbs' => $this->breadcrumbs($collection, $categoryUrl),
+            'breadcrumbs' => $crumbs,
             'result' => $result,
-            'products' => $this->products($result->productIds),
+            'products' => $products,
             'showPrices' => $showPrices,
             'sorts' => array_values(array_filter(
                 ListingSort::cases(),
@@ -204,11 +235,29 @@ final class CategoryListing extends Component
             )),
             'facetGroups' => $facetGroups,
             'activeFilters' => $this->activeFilters($facetGroups, $showPrices),
-            'hasFilters' => $query->facets !== [] || $query->hasPriceRange() || $query->inStockOnly,
+            'hasFilters' => $hasFilters,
         ])->layout('components.layouts.storefront', [
-            'title' => $heading,
-            'canonical' => $this->canonical($collection, $categoryUrl),
+            'title' => $title,
+            'description' => MetaText::truncate($this->metaDescription($heading, $query->term), 160),
+            'canonical' => $canonical,
+            'noindex' => $thin,
+            'head' => new HtmlString($head),
         ]);
+    }
+
+    /**
+     * A description generated from the heading already shown: the category or brand name, or the
+     * search term. Not invented copy, since the client has supplied none for individual categories yet.
+     */
+    private function metaDescription(string $heading, string $term): string
+    {
+        if ($term !== '') {
+            return 'Search results for "'.$term.'" at Frontline Safety Gear.';
+        }
+
+        $subject = $heading === 'All products' ? 'the full range of personal protective equipment' : $heading;
+
+        return 'Shop '.$subject.' at Frontline Safety Gear: certified PPE for UK businesses, with trade pricing and fast nationwide dispatch.';
     }
 
     private function dropPriceState(): void

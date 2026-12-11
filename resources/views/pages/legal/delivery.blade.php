@@ -19,6 +19,7 @@
     title="Delivery Information"
     description="Where Frontline Safety Gear delivers, what delivery costs, how orders are sent and what to do when your goods arrive."
     updated="21 November 2026"
+    :canonical="route('delivery')"
 >
     <h2>1. Where we deliver</h2>
     <p>We deliver to addresses in the United Kingdom. We do not deliver outside the UK. If you need goods sent somewhere else, contact us before you order and we will see what we can do.</p>

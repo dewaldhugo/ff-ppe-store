@@ -10,7 +10,7 @@
     $sj = 'https://www.safetyjogger.com/image/technical/esd/';
 @endphp
 
-<x-layouts.storefront title="Technical Features" description="Technical features of safety footwear explained: safety icons, steel and composite toe caps, slip resistance, waterproofing, ESD and more.">
+<x-layouts.storefront title="Technical Features" description="Technical features of safety footwear explained: safety icons, steel and composite toe caps, slip resistance, waterproofing, ESD and more." :canonical="route('technical-features')">
 <style>
     [x-cloak] { display: none !important; }
 

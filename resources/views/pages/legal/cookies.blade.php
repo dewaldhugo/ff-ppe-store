@@ -14,6 +14,7 @@
     title="Cookie Policy"
     description="The cookies Frontline Safety Gear uses, what each one does and how to control them."
     updated="21 November 2026"
+    :canonical="route('cookies')"
 >
     <h2>1. What cookies are</h2>
     <p>Cookies are small text files that a website puts on your device. Some are needed for a website to work. Others are used to measure visits or to show advertising.</p>

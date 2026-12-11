@@ -15,6 +15,7 @@ use App\Domain\Catalogue\Media\ProductMediaDefinitions;
 use App\Domain\Catalogue\Media\VideoLink;
 use App\Domain\Catalogue\Recent\RecentlyViewed;
 use App\Domain\Catalogue\Related\RelatedProductIds;
+use App\Domain\Catalogue\Seo\BreadcrumbStructuredData;
 use App\Domain\Catalogue\Seo\ProductStructuredData;
 use App\Domain\Catalogue\Urls\ProductBreadcrumbs;
 use App\Domain\Catalogue\Variants\VariantSelection;
@@ -23,6 +24,7 @@ use App\Domain\Pricing\PriceDisplay;
 use App\Domain\Pricing\PriceVisibility;
 use App\Models\ProductVideoLink;
 use App\Support\CartCount;
+use App\Support\MetaText;
 use App\Support\PlainText;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\HtmlString;
@@ -185,21 +187,27 @@ final class ProductPage extends Component
         $this->dispatch('cart-updated', count: CartCount::get());
     }
 
-    public function render(PriceDisplay $priceDisplay, ProductStructuredData $structuredData, ProductBreadcrumbs $breadcrumbs): View
-    {
+    public function render(
+        PriceDisplay $priceDisplay,
+        ProductStructuredData $structuredData,
+        ProductBreadcrumbs $breadcrumbs,
+        BreadcrumbStructuredData $breadcrumbStructuredData,
+    ): View {
         $product = $this->product();
         $selection = $this->selection();
         $variant = $selection->variant();
         $canonical = route('product', $this->slug);
+        $crumbs = $breadcrumbs->for($product);
+        $images = $this->images($product, $selection);
 
         return view('livewire.catalogue.product-page', [
             'product' => $product,
             'brand' => $this->brandLink($product),
-            'breadcrumbs' => $breadcrumbs->for($product),
+            'breadcrumbs' => $crumbs,
             'selection' => $selection,
             'options' => $selection->options(),
             'variant' => $variant,
-            'images' => $this->images($product, $selection),
+            'images' => $images,
             'price' => $this->price($priceDisplay, $selection, $variant),
             'showPrices' => $priceDisplay->visible(),
             'pricesVary' => $variant === null && $this->pricesVary($priceDisplay, $selection),
@@ -227,10 +235,13 @@ final class ProductPage extends Component
             'missingPrompt' => $this->missingOption === null ? null : $selection->promptFor($this->missingOption),
         ])->layout('components.layouts.storefront', [
             'title' => $this->pageTitle($product),
-            'description' => PlainText::from($product->translateAttribute('short_description')) ?: null,
+            'description' => $this->metaDescription($product),
             'canonical' => $canonical,
+            'ogType' => 'product',
+            'ogImage' => $images === [] ? null : $images[0]->getUrl('large'),
             'head' => new HtmlString(
                 '<script type="application/ld+json">'.$structuredData->toJson($product, $canonical).'</script>'
+                .'<script type="application/ld+json">'.$breadcrumbStructuredData->toJson($crumbs, $canonical).'</script>'
             ),
         ]);
     }
@@ -247,7 +258,8 @@ final class ProductPage extends Component
 
     /**
      * Brand, name and descriptive title, without repeating the name when
-     * the title already contains it.
+     * the title already contains it. Capped so a long vendor title plus
+     * brand never produces an absurdly long <title> tag.
      */
     private function pageTitle(Product $product): string
     {
@@ -259,7 +271,18 @@ final class ProductPage extends Component
             $title !== '' && str_contains(mb_strtolower($title), mb_strtolower($name)) ? $title : trim($name.' '.$title),
         ];
 
-        return implode(' ', array_filter($parts));
+        return MetaText::truncate(implode(' ', array_filter($parts)), 70);
+    }
+
+    /**
+     * The short description, capped to a sensible meta description length. Null
+     * when the product has none, rather than padding it with invented copy.
+     */
+    private function metaDescription(Product $product): ?string
+    {
+        $description = PlainText::from($product->translateAttribute('short_description'));
+
+        return $description === '' ? null : MetaText::truncate($description, 160);
     }
 
     private function product(): Product

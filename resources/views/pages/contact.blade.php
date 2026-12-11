@@ -12,7 +12,7 @@
     $phoneHref = \App\Support\Store::phoneHref();
 @endphp
 
-<x-layouts.storefront title="Contact us" description="Whether you need a bulk quote, compliance documentation, or help choosing the right gear for your site, our safety specialists are ready to assist.">
+<x-layouts.storefront title="Contact us" description="Whether you need a bulk quote, compliance documentation, or help choosing the right gear for your site, our safety specialists are ready to assist." :canonical="route('contact')">
     <x-ui.section-heading title="Contact us" tag="h1" />
 
     <div class="mt-10 grid gap-10 md:grid-cols-2 md:gap-16">

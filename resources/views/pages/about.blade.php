@@ -9,7 +9,7 @@
     paragraphs on the right at 55%, all in the standard text size), then a rule, the tagline across the full width of the
     container, and the button.
 --}}
-<x-layouts.storefront title="About us" description="Frontline supplies reliable safety gear to the people who keep the UK moving, through a nationwide distribution network with robust stockholding and rigorous quality control.">
+<x-layouts.storefront title="About us" description="Frontline supplies reliable safety gear to the people who keep the UK moving, through a nationwide distribution network with robust stockholding and rigorous quality control." :canonical="route('about')">
     <article class="w-full" data-about>
         <x-ui.section-heading title="About Frontline" tag="h1" />
 

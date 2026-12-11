@@ -2,7 +2,7 @@
      Footwear data: EU size with UK/AU and US equivalents, men and women, single and jump sizes.
      Workwear and glove charts are from the Safety Jogger size guide. Verify before publishing:
      the men's trousers UK row shows 33 for EU 48, which breaks the step-by-2 pattern. --}}
-<x-layouts.storefront title="Size Guide" description="Size guide for safety footwear, workwear and gloves: UK to EU size conversions and measuring advice.">
+<x-layouts.storefront title="Size Guide" description="Size guide for safety footwear, workwear and gloves: UK to EU size conversions and measuring advice." :canonical="route('size-guide')">
 <style>[x-cloak] { display: none !important; }</style>
 
 <div

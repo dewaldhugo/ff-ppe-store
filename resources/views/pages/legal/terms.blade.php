@@ -19,6 +19,7 @@
     title="Terms and Conditions of Sale"
     description="The terms on which Frontline Safety Gear sells personal protective equipment to business customers in the UK."
     updated="21 November 2026"
+    :canonical="route('terms')"
 >
     <h2>1. About these terms</h2>
     <p>This website, Frontline Safety Gear, is run by {{ $company }}, a company registered in England and Wales with company number {{ $number }} and VAT number {{ $vat }}. Our address is {{ $address }}. You can reach us by email at <a href="mailto:{{ $email }}">{{ $email }}</a> or by phone on {{ $phone }}.</p>

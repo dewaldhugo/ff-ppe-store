@@ -9,7 +9,11 @@
     <script>document.documentElement.classList.remove('no-js')</script>
 
     {{-- fullTitle is used as it stands (the home page); otherwise "Page | Store name". --}}
-    <title>{{ isset($fullTitle) ? $fullTitle : (isset($title) ? $title.' | '.\App\Support\Store::name() : \App\Support\Store::name()) }}</title>
+    @php
+        $metaTitle = isset($fullTitle) ? $fullTitle : (isset($title) ? $title.' | '.\App\Support\Store::name() : \App\Support\Store::name());
+        $isNoindex = config('store.noindex') || ! empty($noindex);
+    @endphp
+    <title>{{ $metaTitle }}</title>
 
     @isset($description)
         <meta name="description" content="{{ $description }}">
@@ -21,9 +25,29 @@
 
     {{-- The site is out of search engines while STORE_NOINDEX is true. A page can also stay
          out once the site is live by passing noindex (the sign-in and account pages do). --}}
-    @if (config('store.noindex') || ! empty($noindex))
+    @if ($isNoindex)
         <meta name="robots" content="noindex">
     @endif
+
+    {{-- Open Graph and Twitter Card tags, for link previews (Slack, LinkedIn, X and the like). Left out on a
+         noindex page (account, cart, checkout, auth): nothing there is meant to be shared. A product page passes
+         its own ogImage (its first picture) and ogType="product"; every other page uses the store logo. --}}
+    @unless ($isNoindex)
+        <meta property="og:site_name" content="{{ \App\Support\Store::name() }}">
+        <meta property="og:type" content="{{ $ogType ?? 'website' }}">
+        <meta property="og:title" content="{{ $metaTitle }}">
+        @isset($description)
+            <meta property="og:description" content="{{ $description }}">
+        @endisset
+        <meta property="og:url" content="{{ $canonical ?? url()->current() }}">
+        <meta property="og:image" content="{{ $ogImage ?? asset('images/frontline-logo.png') }}">
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:title" content="{{ $metaTitle }}">
+        @isset($description)
+            <meta name="twitter:description" content="{{ $description }}">
+        @endisset
+        <meta name="twitter:image" content="{{ $ogImage ?? asset('images/frontline-logo.png') }}">
+    @endunless
 
     <x-storefront.favicons />
 

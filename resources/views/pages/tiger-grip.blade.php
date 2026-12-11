@@ -9,7 +9,7 @@
     $industries = ['Hotels, restaurants', 'Manufacturing, plants', 'Food industry', 'Industrial cleaning & care for people', 'Pharmaceutical industry, hospitals, laboratories', 'Retail', 'Oil & gas', 'Construction', 'Warehouses'];
 @endphp
 
-<x-layouts.storefront title="Tiger Grip Anti-Slip Overshoes" description="Tiger Grip anti-slip overshoes: grip up to 240% above the level the standards require, for hotels, food, manufacturing, construction and more." :full="true">
+<x-layouts.storefront title="Tiger Grip Anti-Slip Overshoes" description="Tiger Grip anti-slip overshoes: grip up to 240% above the level the standards require, for hotels, food, manufacturing, construction and more." :canonical="route('tiger-grip')" :full="true">
     <article data-tiger-grip>
         <x-ui.container class="pt-8">
             <x-ui.section-heading tag="h1" title="Tiger Grip anti-slip overshoes" />

@@ -9,7 +9,7 @@
     shuffle($videos);
 @endphp
 
-<x-layouts.storefront title="Videos" description="Short films on safety footwear and the features that matter on site, from toe caps and midsoles to slip resistance.">
+<x-layouts.storefront title="Videos" description="Short films on safety footwear and the features that matter on site, from toe caps and midsoles to slip resistance." :canonical="route('videos')">
     <x-ui.section-heading title="Videos" tag="h1" :wide="true">{{ config('homepage.video_section.intro') }}</x-ui.section-heading>
 
     @if ($videos === [])

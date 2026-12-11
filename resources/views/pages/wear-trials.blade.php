@@ -16,7 +16,7 @@
     ];
 @endphp
 
-<x-layouts.storefront title="Wear Trials" description="Free wear trials for approved business customers: test the build quality, comfort and durability of our PPE on the job before you place a bulk order.">
+<x-layouts.storefront title="Wear Trials" description="Free wear trials for approved business customers: test the build quality, comfort and durability of our PPE on the job before you place a bulk order." :canonical="route('wear-trials')">
     <x-ui.section-heading title="Wear Trials" tag="h1" />
 
     {{-- Two columns from md. Left: the pitch, then How It Works (the number sits in a circle beside each step's heading, the text under it). Right: the fit infographic. Both grids give the left column 35%. --}}

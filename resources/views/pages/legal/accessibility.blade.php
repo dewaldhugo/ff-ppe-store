@@ -15,6 +15,7 @@
     title="Accessibility Statement"
     description="How Frontline Safety Gear works to make its website usable by everyone, what we know still needs work, and how to ask for help."
     updated="21 November 2026"
+    :canonical="route('accessibility')"
 >
     <h2>1. Our commitment</h2>
     <p>{{ $company }} wants everyone who buys from Frontline Safety Gear to be able to use this website, including people who use a screen reader, a keyboard instead of a mouse, screen magnification or speech control. We aim for the website to meet level AA of the Web Content Accessibility Guidelines (WCAG) 2.2.</p>

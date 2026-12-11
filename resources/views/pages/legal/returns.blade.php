@@ -18,6 +18,7 @@
     title="Returns and Refunds"
     description="How to return goods to Frontline Safety Gear, which items we can take back and how refunds are made."
     updated="21 November 2026"
+    :canonical="route('returns')"
 >
     <h2>1. Our approach</h2>
     <p>We sell to businesses. The 14 day right to cancel that applies to sales to consumers does not apply to business orders, so what follows is what we offer. It does not affect any legal right you have if goods are faulty or are not as we described them.</p>

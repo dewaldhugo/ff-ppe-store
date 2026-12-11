@@ -19,7 +19,7 @@
         @if ($product->thumbnail)
             <img
                 src="{{ $product->thumbnail->getUrl('thumb') }}"
-                alt=""
+                alt="{{ trim(($product->brand?->name ?? '').' '.$product->translateAttribute('name')) }}"
                 loading="lazy"
                 width="300"
                 height="300"

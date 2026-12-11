@@ -1,4 +1,4 @@
-@props(['title', 'description', 'updated'])
+@props(['title', 'description', 'updated', 'canonical' => null])
 
 {{--
     A policy page (terms, privacy, cookies, accessibility, delivery, returns): the standard layout, one h1, the date the
@@ -6,7 +6,7 @@
     (x-storefront.legal-nav, wide screens only). Pages put plain h2, h3, p, ul
     and table elements in the slot. It carries no noindex of its own, so the STORE_NOINDEX switch alone decides (docs/launch-checklist.md).
 --}}
-<x-layouts.storefront :title="$title" :description="$description">
+<x-layouts.storefront :title="$title" :description="$description" :canonical="$canonical">
     <style>
         .legal-prose { color: var(--color-ink); font-size: 0.9405rem; line-height: 1.7; }
         .legal-prose > * + * { margin-top: 1rem; }

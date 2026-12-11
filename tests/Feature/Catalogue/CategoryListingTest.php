@@ -392,3 +392,27 @@ it('keeps the left edge of each checkbox inside its scrolling list, and the list
         expect($list)->toContain('overflow-y-auto')->toContain('pl-1.5')->toContain('-ml-1.5')->toContain('pr-1')->toContain('max-h-64');
     }
 });
+
+it('gives a category listing a meta description generated from its own name', function (): void {
+    $html = $this->get(route('category', 'safety-footwear'))->assertOk()->getContent();
+
+    expect($html)->toContain('<meta name="description" content="Shop Safety Footwear at Frontline Safety Gear');
+});
+
+it('gives a brand listing and the unfiltered search page their own meta description', function (): void {
+    $brand = $this->get(route('brands.show', 'safety-jogger'))->assertOk()->getContent();
+    $search = $this->get(route('search'))->assertOk()->getContent();
+    $term = $this->get(route('search', ['q' => 'boots']))->assertOk()->getContent();
+
+    expect($brand)->toContain('<meta name="description" content="Shop Safety Jogger at Frontline Safety Gear')
+        ->and($search)->toContain('<meta name="description" content="Shop the full range of personal protective equipment at Frontline Safety Gear')
+        ->and($term)->toContain('<meta name="description" content="Search results for &quot;boots&quot; at Frontline Safety Gear.">');
+});
+
+it('appends the page number to the title on a paginated listing, but not on the first page', function (): void {
+    $first = $this->get(route('category', 'safety-footwear'))->assertOk()->getContent();
+    $second = $this->get(route('category', 'safety-footwear').'?page=2')->assertOk()->getContent();
+
+    expect($first)->toContain('<title>Safety Footwear | ')->not->toContain('- Page')
+        ->and($second)->toContain('<title>Safety Footwear - Page 2 | ');
+});

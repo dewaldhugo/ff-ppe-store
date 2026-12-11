@@ -18,6 +18,7 @@
     title="Privacy Policy"
     description="How Frontline Safety Gear collects, uses and protects your personal information, and the rights you have over it."
     updated="21 November 2026"
+    :canonical="route('privacy')"
 >
     <h2>1. Who we are</h2>
     <p>{{ $company }} (company number {{ $number }}) runs the Frontline Safety Gear website. We are the controller of the personal information described here, which means we decide how and why it is used. Our address is {{ $address }}.</p>

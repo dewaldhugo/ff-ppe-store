@@ -3,8 +3,13 @@
 <x-layouts.storefront
     full-title="Frontline Safety Gear"
     description="Streamline your site procurement with a single, dependable UK & EU trade supplier. We stock certified head-to-toe PPE, workwear, and safety footwear ready for rapid nationwide dispatch and competitive bulk pricing."
+    :canonical="url('/')"
     :full="true"
 >
+    <x-slot:head>
+        <script type="application/ld+json">{{ (new App\Domain\Catalogue\Seo\SiteStructuredData)->toJson() }}</script>
+    </x-slot:head>
+
     <x-home.hero />
 
     <x-home.trust-strip />
