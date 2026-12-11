@@ -240,7 +240,9 @@ final class ProductPage extends Component
             'description' => $meta['description'],
             'canonical' => $canonical,
             'ogType' => 'product',
-            'ogImage' => $images === [] ? null : $images[0]->getUrl('large'),
+            // The selected colour's own photo where there is one (so a shared link shows the right
+            // colour), the listing thumbnail otherwise, so a share almost never falls back to the logo.
+            'ogImage' => $images !== [] ? $images[0]->getUrl('large') : $product->thumbnail?->getUrl('large'),
             'head' => new HtmlString(
                 '<script type="application/ld+json">'.$structuredData->toJson($product, $canonical).'</script>'
                 .'<script type="application/ld+json">'.$breadcrumbStructuredData->toJson($crumbs, $canonical).'</script>'
@@ -264,6 +266,7 @@ final class ProductPage extends Component
             ->with([
                 'brand',
                 'media',
+                'thumbnail',
                 'variants.values.option',
                 'variants.prices',
             ])
