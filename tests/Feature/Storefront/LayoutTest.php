@@ -125,6 +125,45 @@ it('shows a phone icon and an email icon in the top bar, hidden from screen read
         ->and($html)->toContain('<div class="surface-dark bg-brand-charcoal');
 });
 
+it('shows the UK and EU flags with a subtle white border and "Delivery: UK, EU" after the contact details when EU delivery is on', function (): void {
+    config(['store.eu_delivery' => true]);
+
+    $html = $this->get(route('shop'))->assertOk()->getContent();
+
+    preg_match('#<ul[^>]*data-top-bar-contact.*?</ul>#s', $html, $contact);
+    preg_match('#<li[^>]*data-top-bar-flags.*?</li>#s', $contact[0] ?? '', $flags);
+    preg_match_all('#<img[^>]*data-flag[^>]*>#', $flags[0] ?? '', $images);
+
+    expect($flags[0] ?? '')->toContain('src="'.asset('images/flags/gb.svg').'"')->toContain('alt="United Kingdom"')
+        ->toContain('src="'.asset('images/flags/eu.svg').'"')->toContain('alt="European Union"')
+        // The label is on the right of the flags.
+        ->and(strpos($flags[0], 'data-flag="eu"'))->toBeLessThan(strpos($flags[0], 'data-top-bar-delivery'))
+        ->and($flags[0])->toMatch('#data-top-bar-delivery>Delivery: UK, EU</span>#')
+        ->and(strpos($contact[0], 'data-top-bar-icon="email"'))->toBeLessThan(strpos($contact[0], 'data-top-bar-flags'))
+        ->and($images[0])->toHaveCount(2)
+        ->and(public_path('images/flags/gb.svg'))->toBeFile()
+        ->and(public_path('images/flags/eu.svg'))->toBeFile();
+
+    foreach ($images[0] as $image) {
+        expect($image)->toContain('border border-white/30')->toContain('w-[33px]')->toContain('rounded-[3px]');
+    }
+
+    // The same sizes as the product page label: 33px wide, the UK 22px tall and the EU 23px.
+    expect($images[0][0])->toContain('height="22"')->toContain('h-[22px]')
+        ->and($images[0][1])->toContain('height="23"')->toContain('h-[23px]');
+});
+
+it('shows only the UK flag and "Delivery: UK" in the top bar while EU delivery is off', function (): void {
+    config(['store.eu_delivery' => false]);
+
+    $html = $this->get(route('shop'))->assertOk()->getContent();
+
+    preg_match('#<li[^>]*data-top-bar-flags.*?</li>#s', $html, $flags);
+
+    expect($flags[0] ?? '')->toContain('data-flag="uk"')->not->toContain('data-flag="eu"')
+        ->toMatch('#data-top-bar-delivery>Delivery: UK</span>#');
+});
+
 it('has no cart link for a guest', function (): void {
     $html = $this->get(route('shop'))->assertOk()->getContent();
 
