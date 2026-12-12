@@ -85,7 +85,7 @@ Current routes (`routes/web.php`):
 | `brands` | `/brands` | `BrandIndexController`: brand tiles (logo or monogram) from `BrandDirectory`; customers select one or more |
 | `brands.show` | `/brands/{brands}` | `CategoryListing` limited to the chosen brands. `{brands}` is one slug or several joined by commas; `ResolveBrandSlugs` 301s to the sorted, lower-case, de-duplicated form and 404s an unknown slug |
 | `product` | `/products/{slug}` | `ProductPage` |
-| `about` | `/about` | view `pages.about` (real content, supplied by the client) |
+| `about` | `/about` | view `pages.about`: plain text, a heading and Markdown text edited in the admin (Website Content, About page; `AboutContent`, saved in `about_page_contents`, standard words until saved; raw HTML stripped, unsafe links refused) |
 | `contact` | `/contact` | view `pages.contact`: enquiry form (Livewire `EnquiryForm`) emailing the same people as a new order (`STORE_ORDER_NOTIFICATION_EMAILS`), or the store email / `STORE_ENQUIRY_EMAIL` while none are set |
 | `wear-trials` | `/wear-trials` | view `pages.wear-trials`: the client's copy (free trials for approved business customers, three steps, Register for visitors who are not signed in) and a request form (Livewire `WearTrials\RequestForm`) emailing the same people as a new order through `App\Domain\Enquiries\StaffMail`, the same sender the Contact form uses |
 | `login`, `register` | `/login`, `/register` | `LoginController`, `RegisterController` (`guest:web`, noindex; docs/accounts.md) |
