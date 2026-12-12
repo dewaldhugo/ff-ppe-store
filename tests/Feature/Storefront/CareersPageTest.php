@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Livewire;
 
-// The Careers and Partnerships page (/careers): a speculative application and a channel partner application, each emailed to the
+// The Careers and Partnerships page (/careers): a spontaneous application and a channel partner application, each emailed to the
 // same people as a new order with the files attached. Nothing is stored.
 
 beforeEach(function (): void {
@@ -84,7 +84,7 @@ it('has the client copy for both doors and publishes no rates or exclusive terri
     $html = $this->get(route('careers'))->assertOk()->getContent();
 
     expect($html)->toContain('>Career Opportunities</h2>')
-        ->and($html)->toContain('We welcome speculative applications from motivated individuals')
+        ->and($html)->toContain('We welcome spontaneous applications from motivated individuals')
         ->and($html)->toContain('>Become a Channel Partner</h2>')
         ->and($html)->toContain('Do you have established business relationships within a particular region, territory, country or industry?')
         ->and($html)->toContain('>Why partner with Frontline?</h3>')
@@ -124,24 +124,30 @@ it('keeps both forms on the page when a tab is hidden, with each copy beside its
         ->and($html)->toContain('id="partners-form"')->not->toContain('Apply to become a Channel Partner')->not->toContain('href="#partners-form"');
 });
 
-it('shows the Construction photo under the career copy and the Uniform photo under the partner copy, in place of the buttons', function (): void {
+it('shows a mosaic of the five category photos under the career copy and of six industry photos under the partner copy, in place of the buttons', function (): void {
     $html = $this->get(route('careers'))->assertOk()->getContent();
 
-    preg_match('#<picture[^>]*>.*?data-careers-partner-image[^>]*>\s*</picture>#s', $html, $picture);
+    preg_match('#<div[^>]*data-careers-career-image>(.*?)</div>#s', $html, $career);
+    preg_match('#<div[^>]*data-careers-partner-image>(.*?)</div>#s', $html, $partner);
+    preg_match_all('#data-mosaic-tile="([a-z-]+)"#', $career[1] ?? '', $categoryTiles);
+    preg_match_all('#data-mosaic-tile="([a-z-]+)"#', $partner[1] ?? '', $industryTiles);
 
-    expect($picture[0] ?? '')->toContain('type="image/webp"')->toContain('uniform')->toContain('width="240"')->toContain('height="224"')
-        ->and(strpos($html, 'Whether you are an established industry professional'))->toBeLessThan(strpos($html, 'data-careers-partner-image'))
-        ->and(strpos($html, 'data-careers-partner-image'))->toBeLessThan(strpos($html, 'id="partners-form"'))
-        ->and(resource_path('images/industries/uniform.webp'))->toBeFile()
-        ->and(resource_path('images/industries/uniform.jpg'))->toBeFile();
-
-    preg_match('#<picture[^>]*>.*?data-careers-career-image[^>]*>\s*</picture>#s', $html, $career);
-
-    expect($career[0] ?? '')->toContain('type="image/webp"')->toContain('construction')->toContain('width="240"')->toContain('height="224"')
+    expect($categoryTiles[1])->toBe(['safety-footwear', 'apparel', 'ppe-gear', 'non-safety-footwear', 'accessories'])
+        ->and($industryTiles[1])->toBe(['construction', 'logistics', 'oilandgas', 'automotive', 'medical', 'catering'])
+        ->and($career[1])->toContain('images/categories/safety-footwear.jpg')->not->toContain('<picture')
+        ->and($partner[1])->toContain('type="image/webp"')->toContain('width="240"')->toContain('height="224"')
         ->and(strpos($html, 'we would love to hear from you.'))->toBeLessThan(strpos($html, 'data-careers-career-image'))
         ->and(strpos($html, 'data-careers-career-image'))->toBeLessThan(strpos($html, 'id="careers-form"'))
-        ->and(resource_path('images/industries/construction.webp'))->toBeFile()
-        ->and(resource_path('images/industries/construction.jpg'))->toBeFile();
+        ->and(strpos($html, 'Whether you are an established industry professional'))->toBeLessThan(strpos($html, 'data-careers-partner-image'))
+        ->and(strpos($html, 'data-careers-partner-image'))->toBeLessThan(strpos($html, 'id="partners-form"'));
+
+    foreach ($categoryTiles[1] as $handle) {
+        expect(public_path("images/categories/{$handle}.jpg"))->toBeFile();
+    }
+
+    foreach ($industryTiles[1] as $slug) {
+        expect(resource_path("images/industries/{$slug}.webp"))->toBeFile()->and(resource_path("images/industries/{$slug}.jpg"))->toBeFile();
+    }
 });
 
 it('is linked from the footer under Company', function (): void {
@@ -153,7 +159,7 @@ it('is linked from the footer under Company', function (): void {
     expect($company[1] ?? '')->toContain('href="'.route('careers').'"')->toContain('>Careers &amp; Partnerships</a>');
 });
 
-it('labels the speculative form fields, requires the CV and the privacy tick and takes files', function (): void {
+it('labels the spontaneous form fields, requires the CV and the privacy tick and takes files', function (): void {
     $html = $this->get(route('careers'))->assertOk()->getContent();
 
     preg_match('#<div data-careers-form>.*?</form>#s', $html, $form);
@@ -163,7 +169,7 @@ it('labels the speculative form fields, requires the CV and the privacy tick and
         ->and($form[0])->toContain('for="careers-cover"')->toContain('data-careers-privacy')->toContain('href="'.route('privacy').'"');
 });
 
-it('emails a speculative application with the CV attached, the applicant as reply-to, and clears the form', function (): void {
+it('emails a spontaneous application with the CV attached, the applicant as reply-to, and clears the form', function (): void {
     fillCareers(Livewire::test(ApplicationForm::class), careersApplication(['coverLetter' => UploadedFile::fake()->create('letter.docx', 50)]))
         ->call('submit')
         ->assertHasNoErrors()
@@ -174,20 +180,20 @@ it('emails a speculative application with the CV attached, the applicant as repl
     Mail::assertSent(CareersApplicationReceived::class, function (CareersApplicationReceived $mail): bool {
         return $mail->hasTo('staff.one@example.test')
             && $mail->hasReplyTo('alex@example.test')
-            && $mail->hasSubject('Speculative application: Alex Taylor')
+            && $mail->hasSubject('Spontaneous application: Alex Taylor')
             && count($mail->attachments()) === 2
             && array_column($mail->files, 'name') === ['alex-cv.pdf', 'letter.docx']
             && str_contains($mail->render(), 'Ten years in B2B sales');
     });
 });
 
-it('sends a speculative application without a phone number or a cover letter', function (): void {
+it('sends a spontaneous application without a phone number or a cover letter', function (): void {
     fillCareers(Livewire::test(ApplicationForm::class), careersApplication(['phone' => '']))->call('submit')->assertHasNoErrors()->assertSet('sent', true);
 
     Mail::assertSent(CareersApplicationReceived::class, fn (CareersApplicationReceived $mail): bool => count($mail->attachments()) === 1 && str_contains($mail->render(), 'Phone: Not given'));
 });
 
-it('validates the speculative application', function (array $overrides, string $field): void {
+it('validates the spontaneous application', function (array $overrides, string $field): void {
     fillCareers(Livewire::test(ApplicationForm::class), careersApplication($overrides))->call('submit')->assertHasErrors($field);
 
     Mail::assertNothingSent();
@@ -284,7 +290,7 @@ it('cleans the name a file is attached under', function (): void {
 it('strips line breaks from the name in the subject so it cannot add mail headers', function (): void {
     fillCareers(Livewire::test(ApplicationForm::class), careersApplication(['name' => "Alex\r\nBcc: spy@example.test"]))->call('submit')->assertHasNoErrors();
 
-    Mail::assertSent(CareersApplicationReceived::class, fn (CareersApplicationReceived $mail): bool => $mail->hasSubject('Speculative application: Alex Bcc: spy@example.test'));
+    Mail::assertSent(CareersApplicationReceived::class, fn (CareersApplicationReceived $mail): bool => $mail->hasSubject('Spontaneous application: Alex Bcc: spy@example.test'));
 });
 
 it('uses UK English and no em dashes in its copy', function (): void {

@@ -1,5 +1,5 @@
 {{-- Plain text email: values are not HTML-escaped, because a text part is never rendered as HTML. --}}
-New speculative application from the website.
+New spontaneous application from the website.
 
 Name: {!! $name !!}
 Email: {!! $email !!}

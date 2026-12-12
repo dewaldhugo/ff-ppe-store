@@ -11,7 +11,7 @@ use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 
 /**
- * A speculative job application from the Careers and Partnerships page, sent to the store with the CV (and the cover letter, when
+ * A spontaneous job application from the Careers and Partnerships page, sent to the store with the CV (and the cover letter, when
  * one was sent) attached. Replying goes to the applicant. Sent at once, not queued, so the uploaded files are still there.
  */
 final class CareersApplicationReceived extends Mailable
@@ -31,7 +31,7 @@ final class CareersApplicationReceived extends Mailable
     {
         return new Envelope(
             // Newlines are stripped so a crafted name cannot add mail headers.
-            subject: 'Speculative application: '.trim((string) preg_replace('/\s+/', ' ', $this->name)),
+            subject: 'Spontaneous application: '.trim((string) preg_replace('/\s+/', ' ', $this->name)),
             replyTo: [new Address($this->email, trim((string) preg_replace('/\s+/', ' ', $this->name)))],
         );
     }

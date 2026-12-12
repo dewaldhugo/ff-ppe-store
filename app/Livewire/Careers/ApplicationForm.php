@@ -15,7 +15,7 @@ use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
 
 /**
- * The speculative application form on the Careers and Partnerships page: name, email, phone, a message, the CV and an optional
+ * The spontaneous application form on the Careers and Partnerships page: name, email, phone, a message, the CV and an optional
  * cover letter, and a privacy tick. It validates, emails the same people as a new order (App\Domain\Enquiries\StaffMail) with the
  * files attached, and shows a confirmation. Nothing is stored here: the files are only in the email. Spam: a hidden field, and a
  * limit on how many applications one address can send.
