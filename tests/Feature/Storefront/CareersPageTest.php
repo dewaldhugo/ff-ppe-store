@@ -85,11 +85,9 @@ it('has the client copy for both doors and publishes no rates or exclusive terri
 
     expect($html)->toContain('>Career Opportunities</h2>')
         ->and($html)->toContain('We welcome speculative applications from motivated individuals')
-        ->and($html)->toContain('Submit your CV and covering letter')
         ->and($html)->toContain('>Become a Channel Partner</h2>')
         ->and($html)->toContain('Do you have established business relationships within a particular region, territory, country or industry?')
         ->and($html)->toContain('>Why partner with Frontline?</h3>')
-        ->and($html)->toContain('Apply to become a Channel Partner')
         ->and(substr_count($html, '<li>', strpos($html, 'data-careers-benefits')))->toBeGreaterThanOrEqual(6)
         ->and($html)->not->toMatch('/\d+\s?%/')->not->toContain('exclusive')->not->toContain('lifetime');
 });
@@ -122,8 +120,28 @@ it('keeps both forms on the page when a tab is hidden, with each copy beside its
 
     expect($html)->toContain('data-careers-form')->toContain('data-partner-form')
         ->and(substr_count($html, 'lg:grid-cols-[minmax(0,35fr)_minmax(0,65fr)]'))->toBe(2)
-        ->and($html)->toContain('href="#careers-form"')->toContain('id="careers-form"')
-        ->and($html)->toContain('href="#partners-form"')->toContain('id="partners-form"');
+        ->and($html)->toContain('id="careers-form"')->not->toContain('Submit your CV and covering letter')->not->toContain('href="#careers-form"')
+        ->and($html)->toContain('id="partners-form"')->not->toContain('Apply to become a Channel Partner')->not->toContain('href="#partners-form"');
+});
+
+it('shows the Construction photo under the career copy and the Uniform photo under the partner copy, in place of the buttons', function (): void {
+    $html = $this->get(route('careers'))->assertOk()->getContent();
+
+    preg_match('#<picture[^>]*>.*?data-careers-partner-image[^>]*>\s*</picture>#s', $html, $picture);
+
+    expect($picture[0] ?? '')->toContain('type="image/webp"')->toContain('uniform')->toContain('width="240"')->toContain('height="224"')
+        ->and(strpos($html, 'Whether you are an established industry professional'))->toBeLessThan(strpos($html, 'data-careers-partner-image'))
+        ->and(strpos($html, 'data-careers-partner-image'))->toBeLessThan(strpos($html, 'id="partners-form"'))
+        ->and(resource_path('images/industries/uniform.webp'))->toBeFile()
+        ->and(resource_path('images/industries/uniform.jpg'))->toBeFile();
+
+    preg_match('#<picture[^>]*>.*?data-careers-career-image[^>]*>\s*</picture>#s', $html, $career);
+
+    expect($career[0] ?? '')->toContain('type="image/webp"')->toContain('construction')->toContain('width="240"')->toContain('height="224"')
+        ->and(strpos($html, 'we would love to hear from you.'))->toBeLessThan(strpos($html, 'data-careers-career-image'))
+        ->and(strpos($html, 'data-careers-career-image'))->toBeLessThan(strpos($html, 'id="careers-form"'))
+        ->and(resource_path('images/industries/construction.webp'))->toBeFile()
+        ->and(resource_path('images/industries/construction.jpg'))->toBeFile();
 });
 
 it('is linked from the footer under Company', function (): void {

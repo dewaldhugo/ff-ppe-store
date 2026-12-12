@@ -55,7 +55,11 @@
                             <p>We welcome speculative applications from motivated individuals with experience in sales, business development, procurement, customer service, digital commerce and the safety industry.</p>
                             <p>If you believe your skills and experience could add value to our business, we would love to hear from you.</p>
                         </div>
-                        <p class="mt-6"><x-ui.button href="#careers-form">Submit your CV and covering letter</x-ui.button></p>
+                        {{-- The Construction photo of the home page's industries scroller, at its own size (240 by 224), in place of a button: the form is beside it. Decoration. --}}
+                        <picture class="mt-6 block">
+                            <source type="image/webp" srcset="{{ Vite::asset('resources/images/industries/construction.webp') }}">
+                            <img src="{{ Vite::asset('resources/images/industries/construction.jpg') }}" alt="" width="240" height="224" loading="lazy" decoding="async" class="h-auto w-60 max-w-full rounded-lg object-cover" data-careers-career-image>
+                        </picture>
                     </div>
 
                     <div id="careers-form" class="scroll-mt-24 rounded-lg border border-border bg-surface-muted p-6" data-careers-box>
@@ -88,7 +92,11 @@
                         </ul>
 
                         <p class="mt-6 leading-relaxed text-ink">Whether you are an established industry professional, independent sales agent, consultant or well-connected business development specialist, we welcome the opportunity to explore how we could work together.</p>
-                        <p class="mt-6"><x-ui.button href="#partners-form">Apply to become a Channel Partner</x-ui.button></p>
+                        {{-- The Uniform photo of the home page's industries scroller, at its own size (240 by 224), in place of a button: the form is beside it. Decoration. --}}
+                        <picture class="mt-6 block">
+                            <source type="image/webp" srcset="{{ Vite::asset('resources/images/industries/uniform.webp') }}">
+                            <img src="{{ Vite::asset('resources/images/industries/uniform.jpg') }}" alt="" width="240" height="224" loading="lazy" decoding="async" class="h-auto w-60 max-w-full rounded-lg object-cover" data-careers-partner-image>
+                        </picture>
                     </div>
 
                     <div id="partners-form" class="scroll-mt-24 rounded-lg border border-border bg-surface-muted p-6" data-partners-box>
