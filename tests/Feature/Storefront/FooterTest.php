@@ -68,7 +68,7 @@ it('has the footer columns with the right links', function (): void {
 
     $columns = [
         'Customer service' => ['Contact' => 'contact', 'Delivery Information' => 'delivery', 'Returns and Refunds' => 'returns'],
-        'Company' => ['About' => 'about'],
+        'Company' => ['About' => 'about', 'Careers &amp; Partnerships' => 'careers'],
         'Legal' => ['Terms and Conditions' => 'terms', 'Privacy Policy' => 'privacy', 'Cookie Policy' => 'cookies', 'Accessibility Statement' => 'accessibility'],
     ];
 
