@@ -14,6 +14,18 @@ return [
         'Certified gear built for the toughest sites.',
     ],
 
+    /**
+     * The heading and text under the hero. These are the standard words; staff can replace them in the admin (Website Content, Home
+     * intro), and what is saved there is shown instead. Plain text, escaped when shown.
+     */
+    'intro' => [
+        'heading' => 'Workplace Protection Simplified',
+        'paragraphs' => [
+            'Behind every successful business is a workforce that deserves to feel safe, comfortable and protected. At Frontline Safety Gear, we partner with businesses to create safer working environments, delivering complete head-to-toe protection - from specialist head, eye, hearing, respiratory and hand protection to high-performance workwear and safety footwear.',
+            'Through expert product guidance, dependable delivery, dedicated account management and intelligent digital procurement solutions, we help businesses simplify procurement, improve operational efficiency and focus on what matters most - protecting their people.',
+        ],
+    ],
+
     /*
      * The "Shop by standard" chips on the home page. Each links to the
      * safety-footwear listing filtered by one facet value. `facet` is a
