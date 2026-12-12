@@ -17,16 +17,21 @@
     {{-- Industries slider. --}}
     <div class="bg-surface-muted border-y border-border py-12 sm:py-16" data-home-industries>
         <x-ui.container>
-            {{-- The shared heading style, 20% larger (1.5rem to 1.8rem, 1.875rem to 2.25rem). --}}
-            <div class="[&_h2]:text-[1.6929rem] sm:[&_h2]:text-[2.11612rem]">
-                <x-ui.section-heading title="Workplace Protection Simplified" />
-            </div>
+            @php($intro = app(\App\Domain\Catalogue\Home\HomeIntroContent::class)->get())
+            {{-- The shared heading style, 20% larger (1.5rem to 1.8rem, 1.875rem to 2.25rem). The words are edited in the admin (Website Content, Home intro). --}}
+            @if ($intro['heading'] !== '')
+                <div class="[&_h2]:text-[1.6929rem] sm:[&_h2]:text-[2.11612rem]">
+                    <x-ui.section-heading :title="$intro['heading']" />
+                </div>
+            @endif
 
-            {{-- Two paragraphs of the client's copy, not a heading, above the industry slider. --}}
-            <div class="mt-4 w-full space-y-4 text-[1.1286rem] leading-relaxed text-ink-muted" data-industries-intro>
-                <p>Behind every successful business is a workforce that deserves to feel safe, comfortable and protected. At Frontline Safety Gear, we partner with businesses to create safer working environments, delivering complete head-to-toe protection - from specialist head, eye, hearing, respiratory and hand protection to high-performance workwear and safety footwear.</p>
-                <p>Through expert product guidance, dependable delivery, dedicated account management and intelligent digital procurement solutions, we help businesses simplify procurement, improve operational efficiency and focus on what matters most - protecting their people.</p>
-            </div>
+            @if ($intro['paragraphs'] !== [])
+                <div class="mt-4 w-full space-y-4 text-[1.1286rem] leading-relaxed text-ink-muted" data-industries-intro>
+                    @foreach ($intro['paragraphs'] as $paragraph)
+                        <p>{{ $paragraph }}</p>
+                    @endforeach
+                </div>
+            @endif
         </x-ui.container>
 
         {{-- The heading of the industry row, at the standard section heading size like Shop by category below it. --}}
