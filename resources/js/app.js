@@ -1,9 +1,13 @@
 import "./bootstrap";
 import { initVideoHeroes } from "./video-hero";
+import { initCookieConsent } from "./cookie-consent";
 
 // The home hero's background video (<x-video-hero>). This store uses full page loads (no wire:navigate, no Turbo),
 // so one start-up call is enough; the module's destroy function is there for a navigation library.
 document.addEventListener("DOMContentLoaded", () => initVideoHeroes());
+
+// The cookie consent banner and the Cookie Policy page's "Manage cookie preferences" control.
+document.addEventListener("DOMContentLoaded", () => initCookieConsent());
 
 // Static images (the home hero in resources/images/hero) are built by Vite, so they
 // get a hashed URL and a manifest entry.

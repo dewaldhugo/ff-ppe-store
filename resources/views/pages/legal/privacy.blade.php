@@ -79,6 +79,7 @@
     <ul>
         <li><strong>Our suppliers and their carriers.</strong> Many of our products are dispatched to you directly by the supplier. We give them what they need to deliver, which is the products ordered and the delivery name, address and contact details.</li>
         <li><strong>Stripe</strong>, who process card payments.</li>
+        <li><strong>Analytics providers</strong>, only if you accept analytics cookies in our cookie banner; see our <a href="{{ route('cookies') }}">Cookie Policy</a> for what this covers and how to change your choice.</li>
         <li><strong>The companies that provide our website hosting, email and other business systems</strong>, who handle information on our behalf and only on our instructions.</li>
         <li><strong>Our professional advisers</strong>, such as accountants and lawyers, when we need their advice.</li>
         <li><strong>Authorities</strong>, such as HMRC or the police, when the law requires it.</li>
