@@ -18,9 +18,8 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * (.card-backdrop, .card-picture) that a raw image embed cannot use. Vendor photos vary in aspect (some
  * square, some wide), so "og" fits the photo inside a 5% margin of the 1200x630 social preview size, then
  * pads whichever side falls short (top and bottom for a wide photo, left and right for a square one)
- * rather than cropping, so the whole subject always stays visible with room to breathe. The pad colour is
- * sampled from the photo's own corners, so it blends into whatever backdrop the vendor shot it against
- * instead of showing a seam against a fixed colour.
+ * rather than cropping, so the whole subject always stays visible with room to breathe. The pad is forced
+ * white, regardless of the vendor photo's own backdrop, for a consistent look across every product.
  */
 final class ProductMediaDefinitions implements MediaDefinitionsInterface
 {
@@ -72,7 +71,7 @@ final class ProductMediaDefinitions implements MediaDefinitionsInterface
         $model->addMediaCollection(self::DOCUMENTS)->useDisk(self::DISK);
         $model->addMediaCollection(self::VIDEOS)->useDisk(self::DISK);
 
-        $collection->registerMediaConversions(function (Media $media) use ($model): void {
+        $collection->registerMediaConversions(function () use ($model): void {
             foreach (self::CONVERSIONS as $name => $size) {
                 $model->addMediaConversion($name)
                     ->fit(Fit::Max, $size, $size)
@@ -81,55 +80,9 @@ final class ProductMediaDefinitions implements MediaDefinitionsInterface
 
             $model->addMediaConversion('og')
                 ->fit(Fit::Contain, 1080, 567)
-                ->resizeCanvas(1200, 630, AlignPosition::Center, false, self::backgroundColour($media))
+                ->resizeCanvas(1200, 630, AlignPosition::Center, false, '#FFFFFF')
                 ->format('webp');
         });
-    }
-
-    /**
-     * The photo's own background colour, so the "og" canvas pad blends in rather than showing a seam.
-     * Averages the four corner pixels, since a single corner can land on an antialiased edge or a fleck
-     * of noise. A corner with any transparency is skipped: GD's stored RGB for a transparent pixel is
-     * meaningless (often zeroed to black), not the colour the photo would show against a white page.
-     * Falls back to white if the file cannot be read, or every corner is transparent.
-     */
-    private static function backgroundColour(Media $media): string
-    {
-        try {
-            $image = imagecreatefromstring(file_get_contents($media->getPath()));
-
-            if ($image === false) {
-                return '#FFFFFF';
-            }
-
-            $width = imagesx($image);
-            $height = imagesy($image);
-
-            $corners = [[0, 0], [$width - 1, 0], [0, $height - 1], [$width - 1, $height - 1]];
-
-            [$red, $green, $blue, $opaqueCorners] = [0, 0, 0, 0];
-
-            foreach ($corners as [$x, $y]) {
-                $rgb = imagecolorsforindex($image, imagecolorat($image, $x, $y));
-
-                if ($rgb['alpha'] > 0) {
-                    continue;
-                }
-
-                $red += $rgb['red'];
-                $green += $rgb['green'];
-                $blue += $rgb['blue'];
-                $opaqueCorners++;
-            }
-
-            if ($opaqueCorners === 0) {
-                return '#FFFFFF';
-            }
-
-            return sprintf('#%02X%02X%02X', intdiv($red, $opaqueCorners), intdiv($green, $opaqueCorners), intdiv($blue, $opaqueCorners));
-        } catch (\Throwable) {
-            return '#FFFFFF';
-        }
     }
 
     /**
