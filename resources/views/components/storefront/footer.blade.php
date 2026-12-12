@@ -63,6 +63,7 @@
                 <h2 id="footer-company" class="{{ $heading }}">Company</h2>
                 <ul class="mt-3 space-y-2 text-sm sm:mt-4">
                     <li><a href="{{ route('about') }}" class="{{ $link }}">About</a></li>
+                    <li><a href="{{ route('careers') }}" class="{{ $link }}">Careers &amp; Partnerships</a></li>
                 </ul>
             </nav>
 
