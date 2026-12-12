@@ -2,108 +2,153 @@
 
 declare(strict_types=1);
 
+use App\Admin\Pages\AboutPageEditor;
+use App\Admin\WebsiteContent;
+use App\Domain\Content\AboutContent;
+use App\Models\AboutPageContent;
+use Filament\Facades\Filament;
+use Livewire\Livewire;
+use Lunar\Admin\Models\Staff;
+
 beforeEach(function (): void {
     config()->set('store.noindex', true);
 });
 
+function aboutHtml(object $test): string
+{
+    return $test->get(route('about'))->assertOk()->getContent();
+}
+
+function aboutStaff(bool $admin = true): Staff
+{
+    $staff = Staff::factory()->create(['admin' => $admin]);
+
+    test()->actingAs($staff, 'staff');
+    Filament::setCurrentPanel(Filament::getPanel('lunar'));
+
+    return $staff;
+}
+
 it('serves the about page at /about in the standard layout', function (): void {
     expect(route('about', absolute: false))->toBe('/about');
 
-    $html = $this->get(route('about'))->assertOk()->getContent();
+    $html = aboutHtml($this);
 
     expect($html)->toContain('<title>About us | ')
         ->and($html)->toContain('id="main"')
         ->and($html)->toContain('<footer')
         ->and($html)->toContain('<nav aria-label="Main"')
         ->and(substr_count($html, '<h1'))->toBe(1)
-        ->and($html)->toContain('About Frontline</h1>');
+        ->and($html)->toContain('About Frontline Safety Gear</h1>');
 });
 
-it('has the supplied Frontline copy and nothing from the previous company', function (): void {
-    $html = $this->get(route('about'))->assertOk()->getContent();
+it('shows the supplied copy, as plain text with no image and no columns', function (): void {
+    $html = aboutHtml($this);
 
-    expect($html)->not->toContain('Content coming soon.')
-        ->and($html)->toContain('we draw inspiration from the people who matter most')
-        ->and($html)->toContain('nationwide distribution network with robust stockholding and rigorous quality control')
-        ->and($html)->toContain('we now also offer a lifestyle range that blends safety, comfort, and practicality for everyday use.')
-        ->and($html)->toContain('Frontline: Innovative safety gear, designed for those who keep the UK moving.');
+    expect($html)->toContain('<h2>Your Frontline. Our Priority.</h2>')
+        ->and($html)->toContain('Frontline began in 2020 as a specialist safety footwear supplier.')
+        ->and($html)->toContain('Safety Jogger, Helly Hansen, Hi-Tec and Amblers.')
+        ->and($html)->toContain('Today we supply businesses across the UK and EU, from small contractors to teams of hundreds.')
+        ->and($html)->toContain('<h2>What working with us looks like</h2>')
+        ->and($html)->toContain('<li><strong>One supplier, the full range.</strong> Footwear, apparel, PPE and accessories from a single trade account.</li>')
+        ->and($html)->toContain('<li><strong>Wear trials.</strong> Your team tries the product before you commit to an order.</li>')
+        ->and($html)->toContain('<li><strong>Fair bulk pricing.</strong> Rates built around how much you buy, not a one-size list price.</li>')
+        ->and($html)->toContain('<li><strong>Support when you need it.</strong> A named contact who knows your account.</li>')
+        ->and($html)->toContain('<h2>Why it matters</h2>')
+        ->and($html)->toContain('Safety kit only works if people actually wear it.')
+        ->and($html)->toContain('<h2>Talk to us</h2>')
+        ->and($html)->not->toContain('data-about-image')->not->toContain('frontline-team')->not->toContain('data-about-columns')
+        ->and($html)->not->toContain('lifestyle range')->not->toContain('keep the UK moving');
 
     foreach (['Bridge', 'Greenwich', 'Thames Water', 'Siemens', 'scaffolding'] as $old) {
         expect($html)->not->toContain($old);
     }
 });
 
-it('lays out the photo on the left and the copy on the right, then a rule, the tagline across the container, then the button', function (): void {
-    $html = $this->get(route('about'))->assertOk()->getContent();
+it('puts the sections in order and links Talk to us to Register, Wear Trials, the email and the phone from config', function (): void {
+    config()->set('store.email', 'info@example.test');
+    config()->set('store.phone', '+44 1234 567890');
 
-    // Two columns from the lg breakpoint: the photo first (left), the three paragraphs second (right).
-    preg_match('#<div[^>]*data-about-columns[^>]*>#', $html, $columns);
+    $html = aboutHtml($this);
 
-    $image = strpos($html, 'data-about-image');
-    $copy = strpos($html, 'data-about-copy');
-    $rule = strpos($html, 'data-about-rule');
-    $tagline = strpos($html, 'data-about-tagline');
-    $button = strpos($html, 'href="'.route('contact').'"', $tagline);
-
-    // The photo column is 45% and the copy column 55% (the photo column was 50%, then made 5% narrower).
-    expect($columns[0] ?? '')->toContain('lg:grid-cols-[minmax(0,45fr)_minmax(0,55fr)]')
-        ->and($image)->toBeLessThan($copy)
-        ->and($copy)->toBeLessThan($rule)
-        ->and($rule)->toBeLessThan($tagline)
-        ->and($tagline)->toBeLessThan($button)
-        ->and($html)->toContain('<hr class="mt-12 border-0 border-t border-border" data-about-rule>');
-
-    // All three paragraphs in the standard text size: no larger lead paragraph.
-    preg_match('#<div[^>]*data-about-copy[^>]*>(.*?)</div>#s', $html, $copyBlock);
-
-    expect(substr_count($copyBlock[1], '<p>'))->toBe(3)
-        ->and($copyBlock[1])->not->toContain('text-lg')->not->toContain('text-xl')->not->toContain('<p class');
-
-    // The tagline runs the full width of the container: no width cap on it.
-    preg_match('#<p[^>]*data-about-tagline[^>]*>#', $html, $tag);
-
-    expect($tag[0])->toContain('w-full')->not->toMatch('/max-w-/');
+    expect(strpos($html, 'Your Frontline. Our Priority.'))->toBeLessThan(strpos($html, 'What working with us looks like'))
+        ->and(strpos($html, 'What working with us looks like'))->toBeLessThan(strpos($html, 'Why it matters'))
+        ->and(strpos($html, 'Why it matters'))->toBeLessThan(strpos($html, 'Talk to us'))
+        ->and($html)->toContain('<a href="'.route('register', absolute: false).'">Open a trade account</a>')
+        ->and($html)->toContain('<a href="'.route('wear-trials', absolute: false).'">arrange a wear trial</a>')
+        ->and($html)->toContain('<a href="mailto:info@example.test">info@example.test</a>')
+        ->and($html)->toContain('<a href="tel:+441234567890">+44 1234 567890</a>');
 });
 
-it('has an h2 above the columns, under the page heading', function (): void {
-    $html = $this->get(route('about'))->assertOk()->getContent();
+it('shows the saved heading and text, with Markdown turned into HTML', function (): void {
+    AboutPageContent::query()->create(['heading' => 'Who we are', 'body' => "## A heading\n\nA paragraph with **bold** and a [link](/contact).\n\n- one\n- two"]);
 
-    preg_match('#<h2[^>]*data-about-subheading[^>]*>(.*?)</h2>#s', $html, $heading);
+    $html = aboutHtml($this);
 
-    expect($heading[1] ?? '')->toBe('Your Head to Toe PPE Partner - Frontline Safety Gear')
-        ->and(strpos($html, 'About Frontline</h1>'))->toBeLessThan(strpos($html, 'data-about-subheading'))
-        ->and(strpos($html, 'data-about-subheading'))->toBeLessThan(strpos($html, 'data-about-columns'));
+    expect($html)->toContain('Who we are</h1>')->not->toContain('About Frontline Safety Gear</h1>')
+        ->and($html)->toContain('<h2>A heading</h2>')->toContain('<strong>bold</strong>')->toContain('<a href="/contact">link</a>')
+        ->and($html)->toContain('<li>one</li>')->not->toContain('Frontline began in 2020');
 });
 
-it('links the call to action to the contact page with a route', function (): void {
-    $this->get(route('about'))->assertOk()->assertSee('href="'.route('contact').'"', false);
+it('never lets typed text add a script, raw HTML or an unsafe link to the page', function (): void {
+    AboutPageContent::query()->create(['heading' => 'Tough <b>boots</b>', 'body' => "<script>alert(1)</script>\n\n<img src=x onerror=alert(2)>\n\n[bad](javascript:alert(3)) and [worse](data:text/html;base64,AAAA)"]);
+
+    $html = aboutHtml($this);
+
+    expect($html)->toContain('Tough &lt;b&gt;boots&lt;/b&gt;')
+        ->and($html)->not->toContain('<script>alert')->not->toContain('<img src=x')->not->toContain('onerror')
+        ->and($html)->not->toContain('href="javascript:')->not->toContain('href="data:');
 });
 
-it('stays out of search engines only while STORE_NOINDEX is true, with no noindex of its own', function (): void {
-    $this->get(route('about'))->assertOk()->assertSee('<meta name="robots" content="noindex">', false);
+it('has the standard words as the editor default, and opens in the Website Content group', function (): void {
+    aboutStaff();
 
-    config()->set('store.noindex', false);
+    expect(AboutPageEditor::getNavigationGroup())->toBe(WebsiteContent::GROUP);
 
-    $this->get(route('about'))->assertOk()->assertDontSee('<meta name="robots" content="noindex">', false);
+    Livewire::test(AboutPageEditor::class)->assertFormSet(['heading' => AboutContent::DEFAULT_HEADING, 'body' => app(AboutContent::class)->defaults()['body']]);
 });
 
-it('uses UK English and no em dashes in its copy', function (): void {
-    $text = file_get_contents(resource_path('views/pages/about.blade.php'));
+it('saves the heading and text from the admin and shows them on the page, keeping one saved version', function (): void {
+    aboutStaff();
 
-    expect($text)->not->toContain('—')
-        ->and($text)->not->toMatch('/\b(organization|program|center|color|behavior)\b/i');
+    Livewire::test(AboutPageEditor::class)->fillForm(['heading' => 'One', 'body' => 'Para one.'])->call('save')->assertHasNoFormErrors();
+    Livewire::test(AboutPageEditor::class)->fillForm(['heading' => 'Two', 'body' => 'Para two.'])->call('save')->assertHasNoFormErrors();
+
+    expect(AboutPageContent::query()->count())->toBe(1)
+        ->and(aboutHtml($this))->toContain('Two</h1>')->toContain('<p>Para two.</p>');
 });
 
-it('shows the team photo with descriptive alt text and its real size', function (): void {
-    $html = $this->get(route('about'))->assertOk()->getContent();
+it('requires a heading and some text', function (): void {
+    aboutStaff();
 
-    preg_match('#<img[^>]*data-about-image[^>]*>#s', $html, $img);
+    Livewire::test(AboutPageEditor::class)->fillForm(['heading' => '', 'body' => ''])->call('save')->assertHasFormErrors(['heading', 'body']);
 
-    expect($img[0] ?? '')->toContain(asset('images/about/frontline-team.jpg'))
-        ->toMatch('#alt="[^"]{20,}"#')
-        ->toContain('width="2000"')
-        ->toContain('height="877"')
-        ->and(is_file(public_path('images/about/frontline-team.jpg')))->toBeTrue()
-        ->and(is_file(public_path('images/about/our-people.webp')))->toBeFalse()
-        ->and(getimagesize(public_path('images/about/frontline-team.jpg'))[0])->toBe(2000);
+    expect(AboutPageContent::query()->count())->toBe(0);
+});
+
+it('goes back to the standard words when reset', function (): void {
+    aboutStaff();
+    AboutPageContent::query()->create(['heading' => 'Custom', 'body' => 'Custom text']);
+
+    Livewire::test(AboutPageEditor::class)->callAction('reset');
+
+    expect(AboutPageContent::query()->count())->toBe(0)->and(aboutHtml($this))->toContain('About Frontline Safety Gear</h1>');
+});
+
+it('is for staff who manage products, and admins', function (): void {
+    $staff = Staff::factory()->create(['admin' => false]);
+    $this->actingAs($staff, 'staff');
+    Filament::setCurrentPanel(Filament::getPanel('lunar'));
+
+    expect(AboutPageEditor::canAccess())->toBeFalse();
+
+    $staff->givePermissionTo('catalog:manage-products');
+
+    expect(AboutPageEditor::canAccess())->toBeTrue();
+});
+
+it('uses UK English and no em dashes in the standard words', function (): void {
+    $text = app(AboutContent::class)->defaults()['body'];
+
+    expect($text)->not->toContain('—')->and($text)->not->toMatch('/\b(organization|program|center|color|behavior)\b/i');
 });
