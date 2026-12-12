@@ -32,7 +32,6 @@ use App\Admin\Widgets\SalesTilesWidget;
 use App\Domain\Accounts\RateLimits;
 use App\Domain\Cart\Delivery\StoreShippingModifier;
 use App\Domain\Catalogue\Keys\CatalogueKeys;
-use App\Domain\Catalogue\Media\RemoveOgBackground;
 use App\Domain\Catalogue\Menu\CategoryMenu;
 use App\Domain\Catalogue\Urls\CollectionPath;
 use App\Domain\Catalogue\Urls\Redirects\CollectionRedirectObserver;
@@ -51,7 +50,6 @@ use Filament\Support\Enums\Width;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Lunar\Admin\Filament\Pages\Dashboard;
@@ -71,7 +69,6 @@ use Lunar\Models\CollectionGroup;
 use Lunar\Models\Order;
 use Lunar\Models\Product;
 use Lunar\Models\Url;
-use Spatie\MediaLibrary\Conversions\Events\ConversionHasBeenCompletedEvent;
 use Throwable;
 
 final class AppServiceProvider extends ServiceProvider
@@ -202,9 +199,5 @@ final class AppServiceProvider extends ServiceProvider
             Collection::{$event}(fn (Collection $collection) => app(CollectionRedirectObserver::class)->collectionChanged($collection));
             Url::{$event}(fn (Url $url) => app(CollectionRedirectObserver::class)->urlChanged($url));
         }
-
-        // Strips the vendor photo's own backdrop from the "og" share image once Spatie generates
-        // it, so the white padding never shows a seam against it (RemoveOgBackground).
-        Event::listen(ConversionHasBeenCompletedEvent::class, RemoveOgBackground::class);
     }
 }
