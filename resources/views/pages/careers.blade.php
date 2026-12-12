@@ -1,7 +1,7 @@
 {{--
     Careers and Partnerships, in the storefront layout. Route: /careers (route name careers), linked from the footer (Company).
 
-    The client's wording. Two doors as two tabs under the intro: "Career Opportunities" (a speculative application:
+    The client's wording. Two doors as two tabs under the intro: "Career Opportunities" (a spontaneous application:
     App\Livewire\Careers\ApplicationForm) and "Become a Channel Partner" (App\Livewire\Careers\PartnerForm). Each panel has its copy
     on the left (35%) and its form in a grey box on the right (65%). Both email the same people as a new order. No commission rates
     are published, and no territory is promised: that is deliberate.
@@ -10,7 +10,7 @@
     Both forms stay on the page (hidden, not removed), so what was typed in one is kept when you switch. Without JavaScript both
     panels are shown one under the other.
 --}}
-<x-layouts.storefront title="Careers & Partnerships" description="Careers and channel partnerships at Frontline Safety Gear: send a speculative application, or partner with us to introduce safety footwear, workwear and PPE to businesses in your network.">
+<x-layouts.storefront title="Careers & Partnerships" description="Careers and channel partnerships at Frontline Safety Gear: send a spontaneous application, or partner with us to introduce safety footwear, workwear and PPE to businesses in your network.">
     <article class="w-full" data-careers>
         <x-ui.section-heading title="Careers & Partnerships" tag="h1" />
 
@@ -52,18 +52,19 @@
                     <div>
                         <h2 class="text-2xl text-brand-navy sm:text-3xl">Career Opportunities</h2>
                         <div class="mt-4 space-y-4 leading-relaxed text-ink">
-                            <p>We welcome speculative applications from motivated individuals with experience in sales, business development, procurement, customer service, digital commerce and the safety industry.</p>
+                            <p>We welcome spontaneous applications from motivated individuals with experience in sales, business development, procurement, customer service, digital commerce and the safety industry.</p>
                             <p>If you believe your skills and experience could add value to our business, we would love to hear from you.</p>
                         </div>
-                        {{-- The Construction photo of the home page's industries scroller, at its own size (240 by 224), in place of a button: the form is beside it. Decoration. --}}
-                        <picture class="mt-6 block">
-                            <source type="image/webp" srcset="{{ Vite::asset('resources/images/industries/construction.webp') }}">
-                            <img src="{{ Vite::asset('resources/images/industries/construction.jpg') }}" alt="" width="240" height="224" loading="lazy" decoding="async" class="h-auto w-60 max-w-full rounded-lg object-cover" data-careers-career-image>
-                        </picture>
+                        {{-- A mosaic of the five category photos (public/images/categories, 640 square) across the full width of the column, in place of a button: the form is beside it. Decoration. --}}
+                        <div class="mt-6 grid grid-cols-6 gap-2" data-careers-career-image>
+                            @foreach (['safety-footwear', 'apparel', 'ppe-gear', 'non-safety-footwear', 'accessories'] as $handle)
+                                <img src="{{ asset("images/categories/{$handle}.jpg") }}" alt="" width="640" height="640" loading="lazy" decoding="async" class="aspect-square w-full rounded-lg object-cover {{ $loop->index < 2 ? 'col-span-3' : 'col-span-2' }}" data-mosaic-tile="{{ $handle }}">
+                            @endforeach
+                        </div>
                     </div>
 
                     <div id="careers-form" class="scroll-mt-24 rounded-lg border border-border bg-surface-muted p-6" data-careers-box>
-                        <h3 class="text-xl font-semibold text-brand-navy">Send a speculative application</h3>
+                        <h3 class="text-xl font-semibold text-brand-navy">Send a spontaneous application</h3>
                         <div class="mt-4">
                             <livewire:careers.application-form />
                         </div>
@@ -92,11 +93,15 @@
                         </ul>
 
                         <p class="mt-6 leading-relaxed text-ink">Whether you are an established industry professional, independent sales agent, consultant or well-connected business development specialist, we welcome the opportunity to explore how we could work together.</p>
-                        {{-- The Uniform photo of the home page's industries scroller, at its own size (240 by 224), in place of a button: the form is beside it. Decoration. --}}
-                        <picture class="mt-6 block">
-                            <source type="image/webp" srcset="{{ Vite::asset('resources/images/industries/uniform.webp') }}">
-                            <img src="{{ Vite::asset('resources/images/industries/uniform.jpg') }}" alt="" width="240" height="224" loading="lazy" decoding="async" class="h-auto w-60 max-w-full rounded-lg object-cover" data-careers-partner-image>
-                        </picture>
+                        {{-- A mosaic of six of the industry photos from the home page scroller (resources/images/industries, 240 by 224) across the full width of the column, in place of a button: the form is beside it. Decoration. --}}
+                        <div class="mt-6 grid grid-cols-3 gap-2" data-careers-partner-image>
+                            @foreach (['construction', 'logistics', 'oilandgas', 'automotive', 'medical', 'catering'] as $slug)
+                                <picture class="block">
+                                    <source type="image/webp" srcset="{{ Vite::asset("resources/images/industries/{$slug}.webp") }}">
+                                    <img src="{{ Vite::asset("resources/images/industries/{$slug}.jpg") }}" alt="" width="240" height="224" loading="lazy" decoding="async" class="aspect-[240/224] w-full rounded-lg object-cover" data-mosaic-tile="{{ $slug }}">
+                                </picture>
+                            @endforeach
+                        </div>
                     </div>
 
                     <div id="partners-form" class="scroll-mt-24 rounded-lg border border-border bg-surface-muted p-6" data-partners-box>
