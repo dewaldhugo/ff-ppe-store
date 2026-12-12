@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en-GB" class="no-js">
 <head>
+    <x-storefront.gtm-head />
+
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
@@ -57,9 +59,13 @@
     {{ $head ?? '' }}
 </head>
 <body class="flex min-h-screen flex-col bg-white text-ink antialiased">
+    <x-storefront.gtm-noscript />
+
     <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:px-4 focus:py-2 focus:shadow">
         Skip to main content
     </a>
+
+    <x-storefront.cookie-banner />
 
     <x-storefront.header />
 

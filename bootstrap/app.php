@@ -15,6 +15,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // The cookie consent choice (App\Support\CookieConsent) is written and read directly by
+        // resources/js/cookie-consent.js as plain document.cookie, not through a Laravel response,
+        // so it must stay unencrypted or the framework could never read it back.
+        $middleware->encryptCookies(except: ['cookie_consent']);
+
         // A signed-in customer who opens a guest-only page (login, register) goes to My Account.
         $middleware->redirectUsersTo(fn (): string => route('account'));
 

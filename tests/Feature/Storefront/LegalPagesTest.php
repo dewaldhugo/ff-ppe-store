@@ -165,18 +165,20 @@ it('does not promise marketing emails or name an ICO registration number it was 
 
 // --- Cookies ----------------------------------------------------------------------------------
 
-it('lists the cookies the site sets and says it uses no analytics or advertising cookies', function (): void {
+it('lists the strictly necessary cookies and the optional analytics cookies, and how to change consent', function (): void {
     $text = legalText($this, 'cookies');
 
     expect($text)->toContain('Session cookie')
         ->toContain('XSRF-TOKEN')
         ->toContain('Remember me')
+        ->toContain('cookie_consent')
         ->toContain('Stripe')
-        ->toContain('We do not use cookies for analytics, advertising or social media')
+        ->toContain('Google Tag Manager')
+        ->toContain('Manage cookie preferences')
         ->toContain('strictly necessary');
 });
 
-it('is true to the site: the session lasts the two hours it says, and no analytics or advertising script is loaded', function (): void {
+it('is true to the site: the session lasts the two hours it says, and loads no analytics script without consent', function (): void {
     // The copy says the session ends after two hours of inactivity. If the lifetime changes, change the copy.
     expect(config('session.lifetime'))->toBe(120);
 
@@ -189,8 +191,36 @@ it('is true to the site: the session lasts the two hours it says, and no analyti
     }
 });
 
-it('has no cookie banner, because it sets only strictly necessary cookies', function (): void {
-    $this->get(route('home'))->assertOk()->assertDontSee('Accept all cookies')->assertDontSee('data-cookie-banner', false);
+it('loads Google Tag Manager once the visitor has accepted analytics cookies', function (): void {
+    $html = (string) $this->withCookie('cookie_consent', json_encode(['analytics' => true]))
+        ->get(route('home'))->assertOk()->getContent();
+
+    expect($html)->toContain('googletagmanager.com/gtm.js?id=GTM-W5DVT6TM')
+        ->toContain('googletagmanager.com/ns.html?id=GTM-W5DVT6TM');
+});
+
+it('does not load Google Tag Manager when the visitor has rejected analytics cookies', function (): void {
+    $html = (string) $this->withCookie('cookie_consent', json_encode(['analytics' => false]))
+        ->get(route('home'))->assertOk()->getContent();
+
+    expect($html)->not->toContain('googletagmanager');
+});
+
+it('shows the cookie banner, with equal-weight accept and reject, until the visitor decides', function (): void {
+    $this->get(route('home'))->assertOk()
+        ->assertSee('data-cookie-banner', false)
+        ->assertSee('data-cookie-accept', false)
+        ->assertSee('data-cookie-reject', false)
+        ->assertSee('Accept all')
+        ->assertSee('Reject non-essential');
+});
+
+it('hides the cookie banner once the visitor has decided', function (): void {
+    $this->withCookie('cookie_consent', json_encode(['analytics' => true]))
+        ->get(route('home'))->assertOk()->assertDontSee('data-cookie-banner', false);
+
+    $this->withCookie('cookie_consent', json_encode(['analytics' => false]))
+        ->get(route('home'))->assertOk()->assertDontSee('data-cookie-banner', false);
 });
 
 // --- Accessibility ----------------------------------------------------------------------------
