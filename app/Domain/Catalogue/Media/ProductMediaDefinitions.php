@@ -14,11 +14,11 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * Product images as the data contract defines them: collection "images" on
  * the "products" disk, with WebP conversions thumb (300), medium (800) and
  * large (1200, the widest an image is stored). "small" is kept because Lunar's admin panel requests it.
- * "og" is for sharing, not the data contract: the storefront pads product photos with a backdrop in CSS
- * (.card-backdrop, .card-picture) that a raw image embed cannot use. Vendor photos vary in aspect (some
- * square, some wide), so "og" fits the photo inside a 5% margin of the 1200x630 social preview size, then
- * pads the rest white, whichever side falls short (top and bottom for a wide photo, left and right for a
- * square one) rather than cropping, so the whole subject always stays visible with room to breathe.
+ * "og" is for sharing, not the data contract: the vendor's photo is a square frame with the subject
+ * cropped tight inside it, no margin of its own (App\Domain\VendorSync\Images\SubjectAligner), which the
+ * storefront pads with a backdrop in CSS (.card-backdrop, .card-picture) that a raw image embed cannot
+ * use. "og" instead scales the square photo to fill the 630 height social previews expect, then pads
+ * only left and right to reach the 1200 width, so the subject stays as large as the square source allows.
  */
 final class ProductMediaDefinitions implements MediaDefinitionsInterface
 {
@@ -78,8 +78,8 @@ final class ProductMediaDefinitions implements MediaDefinitionsInterface
             }
 
             $model->addMediaConversion('og')
-                ->fit(Fit::Contain, 1080, 567)
-                ->resizeCanvas(1200, 630, AlignPosition::Center, false, '#FFFFFF')
+                ->height(630)
+                ->resizeCanvas(1200, 630, AlignPosition::Center, false, '#F8FAFC')
                 ->format('webp');
         });
     }
