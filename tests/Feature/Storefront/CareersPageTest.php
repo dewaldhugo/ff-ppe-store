@@ -94,11 +94,34 @@ it('has the client copy for both doors and publishes no rates or exclusive terri
         ->and($html)->not->toMatch('/\d+\s?%/')->not->toContain('exclusive')->not->toContain('lifetime');
 });
 
-it('shows the career section before the partner section, with the form beside its copy and the buttons pointing at the forms', function (): void {
+it('shows the two doors as two tabs, Career Opportunities first, each controlling its own panel', function (): void {
     $html = $this->get(route('careers'))->assertOk()->getContent();
 
-    expect(strpos($html, 'data-careers-opportunities'))->toBeLessThan(strpos($html, 'data-careers-partners'))
-        ->and($html)->toContain('lg:grid-cols-[minmax(0,35fr)_minmax(0,65fr)]')
+    preg_match('#<div role="tablist"[^>]*>(.*?)</div>#s', $html, $list);
+    preg_match_all('#<button[^>]*role="tab"[^>]*data-careers-tab="(\w+)"[^>]*>([^<]+)</button>#', $list[1] ?? '', $tabs, PREG_SET_ORDER);
+
+    expect($list[0] ?? '')->toContain('aria-label="Careers and partnerships"')
+        ->and(array_map(fn (array $tab): array => [$tab[1], $tab[2]], $tabs))->toBe([['careers', 'Career Opportunities'], ['partners', 'Become a Channel Partner']])
+        ->and($html)->toContain('id="tab-careers"')->toContain('aria-controls="careers"')->toContain('id="tab-partners"')->toContain('aria-controls="partners"')
+        ->and($html)->toMatch('#<section id="careers" role="tabpanel" aria-labelledby="tab-careers" x-show="tab === \'careers\'"#')
+        ->and($html)->toMatch('#<section id="partners" role="tabpanel" aria-labelledby="tab-partners" x-show="tab === \'partners\'" x-cloak#')
+        ->and(strpos($html, 'data-careers-opportunities'))->toBeLessThan(strpos($html, 'data-careers-partners'));
+});
+
+it('opens the second tab for #partners and moves between the tabs with the arrow keys, Home and End', function (): void {
+    $html = $this->get(route('careers'))->assertOk()->getContent();
+
+    expect($html)->toContain("tab: 'careers'")
+        ->and($html)->toContain("hash === '#partners' || hash === '#partners-form'")
+        ->and($html)->toContain('x-on:keydown.arrow-right.prevent="move(1)"')->toContain('x-on:keydown.arrow-left.prevent="move(-1)"')
+        ->and($html)->toContain('x-on:keydown.home.prevent')->toContain('x-on:keydown.end.prevent');
+});
+
+it('keeps both forms on the page when a tab is hidden, with each copy beside its form and the buttons pointing at the forms', function (): void {
+    $html = $this->get(route('careers'))->assertOk()->getContent();
+
+    expect($html)->toContain('data-careers-form')->toContain('data-partner-form')
+        ->and(substr_count($html, 'lg:grid-cols-[minmax(0,35fr)_minmax(0,65fr)]'))->toBe(2)
         ->and($html)->toContain('href="#careers-form"')->toContain('id="careers-form"')
         ->and($html)->toContain('href="#partners-form"')->toContain('id="partners-form"');
 });
