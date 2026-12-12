@@ -89,9 +89,7 @@ final class ProductMediaDefinitions implements MediaDefinitionsInterface
     /**
      * The photo's own background colour, so the "og" canvas pad blends in rather than showing a seam.
      * Averages the four corner pixels, since a single corner can land on an antialiased edge or a fleck
-     * of noise. A corner with any transparency is skipped: GD's stored RGB for a transparent pixel is
-     * meaningless (often zeroed to black), not the colour the photo would show against a white page.
-     * Falls back to white if the file cannot be read, or every corner is transparent.
+     * of noise. Falls back to white if the file cannot be read.
      */
     private static function backgroundColour(Media $media): string
     {
@@ -107,26 +105,19 @@ final class ProductMediaDefinitions implements MediaDefinitionsInterface
 
             $corners = [[0, 0], [$width - 1, 0], [0, $height - 1], [$width - 1, $height - 1]];
 
-            [$red, $green, $blue, $opaqueCorners] = [0, 0, 0, 0];
+            [$red, $green, $blue] = [0, 0, 0];
 
             foreach ($corners as [$x, $y]) {
-                $rgb = imagecolorsforindex($image, imagecolorat($image, $x, $y));
-
-                if ($rgb['alpha'] > 0) {
-                    continue;
-                }
-
+                $colour = imagecolorat($image, $x, $y);
+                $rgb = imagecolorsforindex($image, $colour);
                 $red += $rgb['red'];
                 $green += $rgb['green'];
                 $blue += $rgb['blue'];
-                $opaqueCorners++;
             }
 
-            if ($opaqueCorners === 0) {
-                return '#FFFFFF';
-            }
+            imagedestroy($image);
 
-            return sprintf('#%02X%02X%02X', intdiv($red, $opaqueCorners), intdiv($green, $opaqueCorners), intdiv($blue, $opaqueCorners));
+            return sprintf('#%02X%02X%02X', intdiv($red, 4), intdiv($green, 4), intdiv($blue, 4));
         } catch (\Throwable) {
             return '#FFFFFF';
         }
