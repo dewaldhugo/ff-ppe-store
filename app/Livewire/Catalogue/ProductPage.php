@@ -528,7 +528,7 @@ final class ProductPage extends Component
             'description' => $this->metaDescription($product),
             'canonical' => $canonical,
             'ogType' => 'product',
-            'ogImage' => $images === [] ? null : $images[0]->getUrl('large'),
+            'ogImage' => app(\App\Domain\Catalogue\Seo\OgImageComposer::class)->urlFor($product) ?? ($images === [] ? null : $images[0]->getUrl('large')),
             'head' => new HtmlString(
                 '<script type="application/ld+json">'.$structuredData->toJson($product, $canonical).'</script>'
                 .'<script type="application/ld+json">'.$breadcrumbStructuredData->toJson($crumbs, $canonical).'</script>'
