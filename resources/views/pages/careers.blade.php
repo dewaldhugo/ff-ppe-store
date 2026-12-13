@@ -10,7 +10,7 @@
     Both forms stay on the page (hidden, not removed), so what was typed in one is kept when you switch. Without JavaScript both
     panels are shown one under the other.
 --}}
-<x-layouts.storefront title="Careers & Partnerships" description="Careers and channel partnerships at Frontline Safety Gear: send a spontaneous application, or partner with us to introduce safety footwear, workwear and PPE to businesses in your network.">
+<x-layouts.storefront title="Careers & Partnerships" description="Join Frontline Safety Gear or partner with us. Send a spontaneous application, or introduce safety footwear, workwear and PPE to businesses in your network.">
     <article class="w-full" data-careers>
         <x-ui.section-heading title="Careers & Partnerships" tag="h1" />
 

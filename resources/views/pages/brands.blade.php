@@ -14,8 +14,8 @@
 @endphp
 
 <x-layouts.storefront
-    title="Brands"
-    description="Shop safety footwear, workwear and PPE by brand. Choose one or more brands to see their products."
+    title="PPE & Safety Footwear Brands"
+    description="Shop safety footwear, workwear and PPE from leading brands. Select one or more brands to see their full range, with trade pricing for UK and EU businesses."
     :canonical="route('brands')"
 >
     <div

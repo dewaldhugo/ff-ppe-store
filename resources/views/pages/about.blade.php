@@ -10,7 +10,7 @@
     $about = app(\App\Domain\Content\AboutContent::class)->get();
 @endphp
 
-<x-layouts.storefront title="About us" description="Frontline began in 2020 as a specialist safety footwear supplier and now provides head-to-toe protection to businesses across the UK and EU: footwear, workwear, PPE and accessories from one trade account." :canonical="route('about')">
+<x-layouts.storefront title="About Our Trade PPE Supplier" description="Frontline has supplied safety footwear since 2020 and now provides head-to-toe protection to UK and EU businesses: footwear, workwear, PPE and accessories." :canonical="route('about')">
     <article class="w-full" data-about>
         <x-ui.section-heading :title="$about['heading']" tag="h1" />
 
