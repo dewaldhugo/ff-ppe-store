@@ -69,16 +69,29 @@ MD;
     private const array ALLOWED_TAGS = [
         'p', 'br', 'hr', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'li', 'strong', 'b', 'em', 'i', 'u', 'a', 'blockquote',
         'img', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'div', 'span', 'code', 'pre', 'small', 'sub', 'sup',
+        'section', 'header', 'footer', 'article', 'figure', 'figcaption', 'svg', 'g', 'path', 'circle', 'rect', 'line', 'polyline', 'polygon',
     ];
 
-    private const array ALLOWED_ATTRIBUTES = ['href', 'title', 'target', 'rel', 'src', 'alt', 'width', 'height', 'class', 'colspan', 'rowspan'];
+    private const array ALLOWED_ATTRIBUTES = ['href', 'title', 'target', 'rel', 'src', 'alt', 'width', 'height', 'class', 'colspan', 'rowspan', 'loading',
+        'viewbox', 'fill', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin', 'd', 'cx', 'cy', 'r', 'x', 'y', 'points', 'aria-hidden'];
 
-    private const array REMOVED_WITH_CONTENT = ['script', 'style', 'iframe', 'object', 'embed', 'form', 'input', 'button', 'textarea', 'select', 'link', 'meta', 'base', 'svg', 'math', 'noscript', 'template'];
+    private const array REMOVED_WITH_CONTENT = ['script', 'style', 'iframe', 'object', 'embed', 'form', 'input', 'button', 'textarea', 'select', 'link', 'meta', 'base', 'math', 'noscript', 'template'];
 
-    /** The text as HTML: Markdown turned into HTML, then cleaned of anything that could run a script. */
-    public static function html(string $markdown): string
+    /**
+     * A text that starts with a tag is HTML and is only cleaned: Markdown would turn its indented lines into code blocks and
+     * break it at every blank line. Any other text is Markdown turned into HTML, then cleaned.
+     */
+    public static function isHtml(string $text): bool
     {
-        $html = (string) Str::markdown($markdown, ['html_input' => 'allow', 'allow_unsafe_links' => false]);
+        return str_starts_with(ltrim($text), '<');
+    }
+
+    /** The text as HTML, cleaned of anything that could run a script. */
+    public static function html(string $text): string
+    {
+        $html = self::isHtml($text)
+            ? $text
+            : (string) Str::markdown($text, ['html_input' => 'allow', 'allow_unsafe_links' => false]);
 
         return self::clean($html);
     }
