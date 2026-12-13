@@ -42,13 +42,15 @@
             <meta property="og:description" content="{{ $description }}">
         @endisset
         <meta property="og:url" content="{{ $canonical ?? url()->current() }}">
-        <meta property="og:image" content="{{ $ogImage ?? asset('images/frontline-logo.png') }}">
+        <meta property="og:image" content="{{ $ogImage ?? asset('images/og-default.png') }}">
+        <meta property="og:image:width" content="1200">
+        <meta property="og:image:height" content="630">
         <meta name="twitter:card" content="summary_large_image">
         <meta name="twitter:title" content="{{ $metaTitle }}">
         @isset($description)
             <meta name="twitter:description" content="{{ $description }}">
         @endisset
-        <meta name="twitter:image" content="{{ $ogImage ?? asset('images/frontline-logo.png') }}">
+        <meta name="twitter:image" content="{{ $ogImage ?? asset('images/og-default.png') }}">
     @endunless
 
     <x-storefront.favicons />
