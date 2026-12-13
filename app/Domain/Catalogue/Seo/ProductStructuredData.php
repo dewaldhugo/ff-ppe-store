@@ -89,6 +89,11 @@ final class ProductStructuredData
 
         if ($offers !== []) {
             $data['offers'] = $offers;
+        } else {
+            // Google rejects a Product with no offers, review or aggregateRating, and guests (which includes its crawler)
+            // never see a price. Without offers the page is described as a plain Thing, so there is no Product snippet error.
+            $data['@type'] = 'Thing';
+            unset($data['brand']);
         }
 
         return $data;
