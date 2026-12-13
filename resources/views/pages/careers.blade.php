@@ -14,6 +14,15 @@
     <article class="w-full" data-careers>
         <x-ui.section-heading title="Careers & Partnerships" tag="h1" />
 
+        <img
+            src="{{ asset('images/careers/careers-hero.jpg') }}"
+            alt="Frontline Safety Gear colleagues talking in the warehouse"
+            width="1344"
+            height="756"
+            class="mt-6 h-56 w-full rounded-2xl object-cover sm:h-72 lg:h-96"
+            data-careers-hero
+        >
+
         <h2 class="mt-10 text-2xl text-ink sm:text-3xl" data-careers-subheading>Grow with Frontline Safety Gear</h2>
 
         <div class="mt-4 max-w-4xl space-y-4 leading-relaxed text-ink" data-careers-intro>
@@ -55,12 +64,8 @@
                             <p>We welcome spontaneous applications from motivated individuals with experience in sales, business development, procurement, customer service, digital commerce and the safety industry.</p>
                             <p>If you believe your skills and experience could add value to our business, we would love to hear from you.</p>
                         </div>
-                        {{-- A mosaic of the five category photos (public/images/categories, 640 square) across the full width of the column, in place of a button: the form is beside it. Decoration. --}}
-                        <div class="mt-6 grid grid-cols-6 gap-2" data-careers-career-image>
-                            @foreach (['safety-footwear', 'apparel', 'ppe-gear', 'non-safety-footwear', 'accessories'] as $handle)
-                                <img src="{{ asset("images/categories/{$handle}.jpg") }}" alt="" width="640" height="640" loading="lazy" decoding="async" class="aspect-square w-full rounded-lg object-cover {{ $loop->index < 2 ? 'col-span-3' : 'col-span-2' }}" data-mosaic-tile="{{ $handle }}">
-                            @endforeach
-                        </div>
+                        {{-- A photo in place of a button: the form is beside it. Decoration. --}}
+                        <img src="{{ asset('images/careers/career-opportunities.jpg') }}" alt="" width="1024" height="1024" loading="lazy" decoding="async" class="mt-6 aspect-square w-full rounded-lg object-cover" data-careers-career-image>
                     </div>
 
                     <div id="careers-form" class="scroll-mt-24 rounded-lg border border-border bg-surface-muted p-6" data-careers-box>
@@ -93,15 +98,8 @@
                         </ul>
 
                         <p class="mt-6 leading-relaxed text-ink">Whether you are an established industry professional, independent sales agent, consultant or well-connected business development specialist, we welcome the opportunity to explore how we could work together.</p>
-                        {{-- A mosaic of six of the industry photos from the home page scroller (resources/images/industries, 240 by 224) across the full width of the column, in place of a button: the form is beside it. Decoration. --}}
-                        <div class="mt-6 grid grid-cols-3 gap-2" data-careers-partner-image>
-                            @foreach (['construction', 'logistics', 'oilandgas', 'automotive', 'medical', 'catering'] as $slug)
-                                <picture class="block">
-                                    <source type="image/webp" srcset="{{ Vite::asset("resources/images/industries/{$slug}.webp") }}">
-                                    <img src="{{ Vite::asset("resources/images/industries/{$slug}.jpg") }}" alt="" width="240" height="224" loading="lazy" decoding="async" class="aspect-[240/224] w-full rounded-lg object-cover" data-mosaic-tile="{{ $slug }}">
-                                </picture>
-                            @endforeach
-                        </div>
+                        {{-- A photo in place of a button: the form is beside it. Decoration. --}}
+                        <img src="{{ asset('images/careers/channel-partner.jpg') }}" alt="" width="1024" height="1024" loading="lazy" decoding="async" class="mt-6 aspect-square w-full rounded-lg object-cover" data-careers-partner-image>
                     </div>
 
                     <div id="partners-form" class="scroll-mt-24 rounded-lg border border-border bg-surface-muted p-6" data-partners-box>
