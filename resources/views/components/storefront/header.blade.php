@@ -61,11 +61,11 @@
                 </li>
                 {{-- Where we deliver, the flags the same size as on the product page (33px wide, the EU's 1px taller), as image files (public/images/flags): a template may not hold a colour code, and a flag emoji shows as the letters GB on Windows. The EU follows the same switch as the product page label (STORE_EU_DELIVERY), so the bar never says EU while the store delivers to the UK only. --}}
                 <li class="flex items-center gap-1.5" data-top-bar-flags>
-                    <img src="{{ asset('images/flags/gb.svg') }}" alt="United Kingdom" width="33" height="22" class="h-[22px] w-[33px] shrink-0 rounded-[3px] border border-white/30 object-cover" data-flag="uk">
+                    <img src="{{ asset('images/flags/gb.svg') }}" alt="United Kingdom" width="33" height="22" class="hidden h-[22px] w-[33px] shrink-0 sm:block rounded-[3px] border border-white/30 object-cover" data-flag="uk">
                     @if (\App\Support\Store::euDelivery())
-                        <img src="{{ asset('images/flags/eu.svg') }}" alt="European Union" width="33" height="23" class="h-[23px] w-[33px] shrink-0 rounded-[3px] border border-white/30 object-cover" data-flag="eu">
+                        <img src="{{ asset('images/flags/eu.svg') }}" alt="European Union" width="33" height="23" class="hidden h-[23px] w-[33px] shrink-0 sm:block rounded-[3px] border border-white/30 object-cover" data-flag="eu">
                     @endif
-                    <span class="ml-0.5 font-semibold" data-top-bar-delivery>Delivery: UK{{ \App\Support\Store::euDelivery() ? ', EU' : '' }}</span>
+                    <span class="font-semibold sm:ml-0.5" data-top-bar-delivery>Delivery: UK{{ \App\Support\Store::euDelivery() ? ', EU' : '' }}</span>
                 </li>
             </ul>
 
