@@ -12,8 +12,9 @@ use Illuminate\Support\Str;
 /**
  * The words of the About page. Staff edit them in the admin (Website Content, About page): a heading and a text written in
  * Markdown, kept in `about_page_contents`. While nothing has been saved the standard words below are shown, so the page is never
- * empty. The Markdown is turned into HTML with raw HTML stripped and unsafe links (javascript:, data:) refused, so whatever is
- * typed can never add a script to the page.
+ * empty. The text may also contain HTML. It is cleaned before it is shown: only the tags and attributes in ALLOWED_TAGS and
+ * ALLOWED_ATTRIBUTES stay, scripts, styles, frames and forms are removed with their content, event attributes are dropped and
+ * unsafe links (javascript:, data:) are refused, so whatever is typed can never add a script to the page.
  */
 final class AboutContent
 {
@@ -65,10 +66,105 @@ MD;
         return ['heading' => self::DEFAULT_HEADING, 'body' => $body];
     }
 
-    /** The text as HTML: raw HTML in it is stripped and unsafe links are refused. */
+    private const array ALLOWED_TAGS = [
+        'p', 'br', 'hr', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'li', 'strong', 'b', 'em', 'i', 'u', 'a', 'blockquote',
+        'img', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'div', 'span', 'code', 'pre', 'small', 'sub', 'sup',
+    ];
+
+    private const array ALLOWED_ATTRIBUTES = ['href', 'title', 'target', 'rel', 'src', 'alt', 'width', 'height', 'class', 'colspan', 'rowspan'];
+
+    private const array REMOVED_WITH_CONTENT = ['script', 'style', 'iframe', 'object', 'embed', 'form', 'input', 'button', 'textarea', 'select', 'link', 'meta', 'base', 'svg', 'math', 'noscript', 'template'];
+
+    /** The text as HTML: Markdown turned into HTML, then cleaned of anything that could run a script. */
     public static function html(string $markdown): string
     {
-        return (string) Str::markdown($markdown, ['html_input' => 'strip', 'allow_unsafe_links' => false]);
+        $html = (string) Str::markdown($markdown, ['html_input' => 'allow', 'allow_unsafe_links' => false]);
+
+        return self::clean($html);
+    }
+
+    private static function clean(string $html): string
+    {
+        if (trim($html) === '') {
+            return '';
+        }
+
+        $document = new \DOMDocument;
+        $previous = libxml_use_internal_errors(true);
+        $document->loadHTML('<?xml encoding="utf-8"?><body>'.$html.'</body>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
+        libxml_clear_errors();
+        libxml_use_internal_errors($previous);
+
+        $body = $document->getElementsByTagName('body')->item(0);
+
+        if ($body === null) {
+            return '';
+        }
+
+        self::cleanChildren($body);
+
+        $out = '';
+
+        foreach ($body->childNodes as $child) {
+            $out .= $document->saveHTML($child);
+        }
+
+        return $out;
+    }
+
+    private static function cleanChildren(\DOMNode $parent): void
+    {
+        foreach (iterator_to_array($parent->childNodes) as $node) {
+            if ($node instanceof \DOMComment || $node instanceof \DOMProcessingInstruction) {
+                $parent->removeChild($node);
+
+                continue;
+            }
+
+            if (! $node instanceof \DOMElement) {
+                continue;
+            }
+
+            $tag = strtolower($node->tagName);
+
+            if (in_array($tag, self::REMOVED_WITH_CONTENT, true)) {
+                $parent->removeChild($node);
+
+                continue;
+            }
+
+            self::cleanChildren($node);
+
+            if (! in_array($tag, self::ALLOWED_TAGS, true)) {
+                while ($node->firstChild !== null) {
+                    $parent->insertBefore($node->firstChild, $node);
+                }
+
+                $parent->removeChild($node);
+
+                continue;
+            }
+
+            self::cleanAttributes($node);
+        }
+    }
+
+    private static function cleanAttributes(\DOMElement $element): void
+    {
+        foreach (iterator_to_array($element->attributes) as $attribute) {
+            $name = strtolower($attribute->name);
+            $value = (string) preg_replace('/[\x00-\x20]+/', '', $attribute->value);
+
+            $unsafeAddress = in_array($name, ['href', 'src'], true) && ! preg_match('#^(https?:|mailto:|tel:|/|\#|\?)#i', $value) && preg_match('/^[a-z][a-z0-9+.\-]*:/i', $value);
+
+            if (! in_array($name, self::ALLOWED_ATTRIBUTES, true) || $unsafeAddress) {
+                $element->removeAttribute($attribute->name);
+            }
+        }
+
+        if (strtolower($element->getAttribute('target')) === '_blank') {
+            $element->setAttribute('rel', 'noopener noreferrer');
+        }
     }
 
     private function saved(): ?AboutPageContent

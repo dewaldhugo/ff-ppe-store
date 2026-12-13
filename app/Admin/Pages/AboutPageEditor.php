@@ -23,7 +23,7 @@ use Filament\Support\Enums\Alignment;
 
 /**
  * About page in the admin: the page heading and the text of /about. The text is written in Markdown (headings with ##, lists with
- * -, bold with **, links with [words](address)); raw HTML is stripped and unsafe links are refused when it is shown. One saved
+ * -, bold with **, links with [words](address)); HTML is allowed too and is cleaned when it is shown (AboutContent::html: scripts, frames, forms and event attributes are removed, unsafe links refused). One saved
  * version; "Reset to the standard words" deletes it so the page falls back to the standard words in AboutContent. For staff who
  * manage products (`catalog:manage-products`), and admins, like Hero content.
  */
@@ -79,7 +79,7 @@ final class AboutPageEditor extends Page
                 ->maxLength(20000)
                 ->minHeight('28rem')
                 ->toolbarButtons(['bold', 'italic', 'link', 'heading', 'bulletList', 'orderedList', 'undo', 'redo'])
-                ->helperText('Use the buttons, or type: ## for a heading, - for a list item, **bold**, [words](address) for a link. Leave a blank line between paragraphs. Pasted HTML is not kept.'),
+                ->helperText('Use the buttons, or type: ## for a heading, - for a list item, **bold**, [words](address) for a link. Leave a blank line between paragraphs. You can also type or paste HTML (headings, lists, links, images, tables); scripts, frames, forms and unsafe links are removed when the page is shown.'),
         ]);
     }
 
