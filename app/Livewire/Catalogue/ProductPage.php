@@ -90,6 +90,18 @@ final class ProductPage extends Component
     /** Why the cart refused the last add (stock, or the item was withdrawn). */
     public ?string $cartError = null;
 
+    /**
+     * Quantities typed into the quantity-per-size table, by the size's value key. A string
+     * each, like $quantity, so a cleared field never breaks the page. Only the rows that were
+     * added are cleared after a successful add; the rest are left as typed.
+     *
+     * @var array<string, string>
+     */
+    public array $sizeQuantities = [];
+
+    /** Errors from the quantity-per-size table, by the size's value key. */
+    public array $rowErrors = [];
+
     private ?Product $product = null;
 
     /**
@@ -100,7 +112,7 @@ final class ProductPage extends Component
     #[Locked]
     public array $relatedIds = [];
 
-    public function mount(string $slug, RelatedProductIds $relatedProducts): void
+    public function mount(string $slug, RelatedProductIds $relatedProducts, CustomerCart $customerCart, PriceVisibility $visibility): void
     {
         $url = LunarUrl::query()
             ->where('element_type', Product::morphName())
@@ -117,10 +129,15 @@ final class ProductPage extends Component
 
         app(RecentlyViewed::class)->record($product->id);
 
-        $this->sync($this->selection());
+        $selection = $this->selection();
+        $this->sync($selection);
+
+        if ($visibility->visible()) {
+            $this->prefillQuantities($selection, $customerCart);
+        }
     }
 
-    public function choose(string $handle, string $key, PriceVisibility $visibility): void
+    public function choose(string $handle, string $key, PriceVisibility $visibility, CustomerCart $customerCart): void
     {
         // Guests can look at the sizes but not pick one; colours stay selectable.
         if (! $visibility->visible() && str_ends_with($handle, '_size')) {
@@ -133,6 +150,11 @@ final class ProductPage extends Component
         $this->missingOption = null;
         $this->added = false;
         $this->cartError = null;
+        $this->rowErrors = [];
+
+        if ($visibility->visible()) {
+            $this->prefillQuantities($selection, $customerCart);
+        }
     }
 
     public function updatedQuantity(): void
@@ -141,17 +163,40 @@ final class ProductPage extends Component
         $this->cartError = null;
     }
 
-    public function addToCart(PriceVisibility $visibility, CustomerCart $customerCart): void
+    public function updatedSizeQuantities(): void
     {
-        $selection = $this->selection();
         $this->added = false;
         $this->cartError = null;
+    }
 
-        // Guests have no quantity field or button; refuse a hand-made update too.
+    public function addToCart(PriceVisibility $visibility, CustomerCart $customerCart): void
+    {
+        $this->added = false;
+        $this->cartError = null;
+        $this->rowErrors = [];
+
+        // Guests have no quantity fields or button; refuse a hand-made update too.
         if (! $visibility->visible()) {
             return;
         }
 
+        $selection = $this->selection();
+        $sizeHandle = $this->sizeOptionHandle($selection->options());
+
+        if ($sizeHandle === null) {
+            $this->addSingleVariantToCart($selection, $customerCart);
+
+            return;
+        }
+
+        $this->addSizesToCart($selection, $sizeHandle, $customerCart);
+    }
+
+    /**
+     * A product with no size option: one variant, one quantity.
+     */
+    private function addSingleVariantToCart(VariantSelection $selection, CustomerCart $customerCart): void
+    {
         if (! $selection->isComplete()) {
             $this->missingOption = $selection->missing()[0];
 
@@ -183,8 +228,233 @@ final class ProductPage extends Component
         $this->added = true;
         $this->addedQuantity = $quantity;
 
+        // The field keeps showing what is really in the cart now, not just what was typed.
+        $this->quantity = (string) ($customerCart->quantitiesFor([$variant->id])[$variant->id] ?? $quantity);
+
         // The header badge listens for this.
         $this->dispatch('cart-updated', count: CartCount::get());
+    }
+
+    /**
+     * A size option: the size itself is never chosen, so every other option (colour, if the
+     * product has one) must already be, since the rows come from its matching variants. Each
+     * row's typed quantity is set as that row's own cart line, replacing whatever was there
+     * rather than adding to it, since the field already shows what is in the cart. A row that
+     * fails (a bad quantity, more than its stock, or the cart itself refusing it) is reported
+     * against that row, and the rest still go in.
+     */
+    private function addSizesToCart(VariantSelection $selection, string $sizeHandle, CustomerCart $customerCart): void
+    {
+        $missing = array_values(array_diff($selection->missing(), [$sizeHandle]));
+
+        if ($missing !== []) {
+            $this->missingOption = $missing[0];
+
+            return;
+        }
+
+        $this->missingOption = null;
+
+        $toAdd = [];
+
+        foreach ($this->sizeRows($selection, $sizeHandle) as $row) {
+            $raw = trim($this->sizeQuantities[$row['fieldKey']] ?? '');
+
+            if ($raw === '') {
+                continue;
+            }
+
+            if (! ctype_digit($raw) || strlen($raw) > 6 || (int) $raw < 1) {
+                $this->rowErrors[$row['key']] = 'Enter a whole number, 1 or more.';
+
+                continue;
+            }
+
+            $quantity = (int) $raw;
+
+            // Its input is disabled in the page, but a hand-made update could still reach here.
+            if ($row['stock'] <= 0) {
+                $this->rowErrors[$row['key']] = 'Out of stock.';
+
+                continue;
+            }
+
+            if ($quantity > $row['stock']) {
+                $this->rowErrors[$row['key']] = "Only {$row['stock']} available in this size.";
+
+                continue;
+            }
+
+            $toAdd[$row['key']] = ['variant' => $row['variant'], 'quantity' => $quantity, 'fieldKey' => $row['fieldKey']];
+        }
+
+        if ($toAdd === []) {
+            if ($this->rowErrors === []) {
+                $this->cartError = 'Enter a quantity for at least one size.';
+            }
+
+            return;
+        }
+
+        $addedTotal = 0;
+
+        foreach ($toAdd as $key => $entry) {
+            // Lunar validates the stock again, against the new total this sets the line to.
+            try {
+                $customerCart->set($entry['variant'], $entry['quantity']);
+            } catch (CartRejected $rejected) {
+                $this->rowErrors[$key] = $rejected->getMessage();
+
+                continue;
+            }
+
+            $addedTotal += $entry['quantity'];
+            // The field keeps showing what is really in the cart now, not just what was typed.
+            $this->sizeQuantities[$entry['fieldKey']] = (string) $entry['quantity'];
+        }
+
+        if ($addedTotal > 0) {
+            $this->added = true;
+            $this->addedQuantity = $addedTotal;
+
+            // The header badge listens for this.
+            $this->dispatch('cart-updated', count: CartCount::get());
+        }
+    }
+
+    /**
+     * The size option's handle (whichever option's handle ends in `_size`), when the product has one.
+     *
+     * @param  list<array{handle: string}>  $options
+     */
+    private function sizeOptionHandle(array $options): ?string
+    {
+        foreach ($options as $option) {
+            if (str_ends_with($option['handle'], '_size')) {
+                return $option['handle'];
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * One row per size the current selection's matching variants have (every size of the
+     * chosen colour, or every size the product has when it has no colour option), in the size
+     * option's own order.
+     *
+     * @param  array<int, int>  $inCartByVariant  Current cart quantity by variant id (CustomerCart::quantitiesFor).
+     * @return list<array{key: string, fieldKey: string, name: string, euSize: ?string, stock: int, inCart: int, variant: ProductVariant}>
+     */
+    private function sizeRows(VariantSelection $selection, string $handle, array $inCartByVariant = []): array
+    {
+        $rows = [];
+
+        foreach ($selection->matchingVariants() as $variant) {
+            $value = $variant->values->firstWhere('option.handle', $handle);
+
+            if ($value === null) {
+                continue;
+            }
+
+            $name = (string) $value->translate('name');
+            $key = VariantSelection::key($handle, $name);
+            $eu = $variant->attr('eu_size');
+
+            $rows[$key] = [
+                'key' => $key,
+                // A half size's key has a dot in it ("10.5"), which Livewire's wire:model would
+                // read as a nested path (sizeQuantities.10.5 -> ['10']['5']) rather than one
+                // key: this is the same array under a dot-free name, for wire:model only.
+                'fieldKey' => str_replace('.', '_', $key),
+                'name' => $name,
+                'euSize' => blank($eu) ? null : (string) $eu,
+                'stock' => (int) $variant->stock,
+                'inCart' => $inCartByVariant[$variant->id] ?? 0,
+                'variant' => $variant,
+                'position' => (float) ($value->meta?->toArray()['sort'] ?? $value->position ?? 0),
+            ];
+        }
+
+        uasort($rows, fn (array $a, array $b): int => $a['position'] <=> $b['position']);
+
+        return array_values($rows);
+    }
+
+    /**
+     * Every colour's own size rows, precomputed so picking a colour in the page shows its
+     * table straight away, with no round trip to the server first.
+     *
+     * @param  list<array{key: string}>  $colourValues
+     * @param  array<int, int>  $inCartByVariant
+     * @return array<string, list<array{key: string, name: string, euSize: ?string, stock: int, inCart: int, variant: ProductVariant}>>
+     */
+    private function sizeRowsByColour(Product $product, array $colourValues, string $sizeHandle, array $inCartByVariant): array
+    {
+        $byColour = [];
+
+        foreach ($colourValues as $value) {
+            $selection = VariantSelection::forProduct($product, [
+                'colour' => $value['key'],
+                ...$this->choices,
+            ]);
+
+            $byColour[$value['key']] = $this->sizeRows($selection, $sizeHandle, $inCartByVariant);
+        }
+
+        return $byColour;
+    }
+
+    /**
+     * Fills the quantity fields from what is already in the customer's cart for the current
+     * selection, so the form shows what is really there instead of starting empty: on first
+     * load, and again after a colour switch. The fields are flat, by size key only (not
+     * colour-scoped), so a row with nothing in the cart for the new colour is unset rather than
+     * left showing a previous colour's figure for the same size.
+     */
+    private function prefillQuantities(VariantSelection $selection, CustomerCart $customerCart): void
+    {
+        $sizeHandle = $this->sizeOptionHandle($selection->options());
+        $inCart = $customerCart->quantitiesFor($this->product()->variants->pluck('id')->all());
+
+        if ($sizeHandle === null) {
+            $variant = $selection->variant();
+            $quantity = $variant !== null ? ($inCart[$variant->id] ?? 0) : 0;
+            $this->quantity = $quantity > 0 ? (string) $quantity : '';
+
+            return;
+        }
+
+        foreach ($this->sizeRows($selection, $sizeHandle) as $row) {
+            $quantity = $inCart[$row['variant']->id] ?? 0;
+
+            if ($quantity > 0) {
+                $this->sizeQuantities[$row['fieldKey']] = (string) $quantity;
+            } else {
+                unset($this->sizeQuantities[$row['fieldKey']]);
+            }
+        }
+    }
+
+    /**
+     * A representative product photo for each colour value: the first image tagged with that
+     * colour. Null when the product has no photo for it, so the picker falls back to the swatch.
+     *
+     * @param  list<array{key: string, name: string}>  $colourValues
+     * @return array<string, ?string>
+     */
+    private function colourThumbnails(Product $product, array $colourValues): array
+    {
+        $all = $product->getMedia(config('lunar.media.collection'));
+        $thumbnails = [];
+
+        foreach ($colourValues as $value) {
+            $match = $all->first(fn (Media $media): bool => $media->getCustomProperty('colour') === $value['name']);
+
+            $thumbnails[$value['key']] = $match?->getUrl('thumb');
+        }
+
+        return $thumbnails;
     }
 
     public function render(
@@ -192,34 +462,54 @@ final class ProductPage extends Component
         ProductStructuredData $structuredData,
         ProductBreadcrumbs $breadcrumbs,
         BreadcrumbStructuredData $breadcrumbStructuredData,
+        CustomerCart $customerCart,
     ): View {
         $product = $this->product();
         $selection = $this->selection();
-        $variant = $selection->variant();
+        $options = $selection->options();
+        $sizeHandle = $this->sizeOptionHandle($options);
+        // A product with a size option never resolves to a single variant: its rows come from
+        // matchingVariants() instead, scoped to whatever else (colour) is chosen.
+        $variant = $sizeHandle === null ? $selection->variant() : null;
+        $colourOption = collect($options)->firstWhere('handle', 'colour');
         $canonical = route('product', $this->slug);
         $crumbs = $breadcrumbs->for($product);
         $images = $this->images($product, $selection);
+
+        $inCartByVariant = $customerCart->quantitiesFor($product->variants->pluck('id')->all());
 
         return view('livewire.catalogue.product-page', [
             'product' => $product,
             'brand' => $this->brandLink($product),
             'breadcrumbs' => $crumbs,
             'selection' => $selection,
-            'options' => $selection->options(),
+            'options' => $options,
             'variant' => $variant,
             'images' => $images,
             'price' => $this->price($priceDisplay, $selection, $variant),
             'showPrices' => $priceDisplay->visible(),
             'pricesVary' => $variant === null && $this->pricesVary($priceDisplay, $selection),
             'stockMessage' => $this->stockMessage($selection, $variant),
-            // Enabled only once every option is chosen, that variant is in
-            // stock, and a quantity it can cover has been entered.
-            'canAdd' => $variant !== null && $variant->stock > 0
-                && $this->quantityValue() !== null && $this->quantityValue() <= $variant->stock,
-            'quantityError' => $this->quantityError($variant),
-            'maxQuantity' => $variant !== null && $variant->stock > 0 ? $variant->stock : null,
-            'lowStock' => $variant !== null && $variant->stock > 0 && $variant->stock <= self::LOW_STOCK,
-            'euSizes' => $this->euSizes($product, $selection),
+            'sizeHandle' => $sizeHandle,
+            'sizeRows' => $sizeHandle === null ? [] : $this->sizeRows($selection, $sizeHandle, $inCartByVariant),
+            // Only when there is an actual choice of colour: a single, fixed colour has nothing to preload.
+            'sizeRowsByColour' => $sizeHandle === null || $colourOption === null || $colourOption['fixed']
+                ? [] : $this->sizeRowsByColour($product, $colourOption['values'], $sizeHandle, $inCartByVariant),
+            'selectedColourKey' => $colourOption['selected'] ?? null,
+            // Every variant of this product currently in the customer's cart, whatever its colour or
+            // size: shown so the confirmation holds across colours, sizes and a page refresh, not just
+            // the row just submitted.
+            'inCartTotal' => array_sum($inCartByVariant),
+            'colourThumbnails' => $colourOption === null ? [] : $this->colourThumbnails($product, $colourOption['values']),
+            'rowErrors' => $this->rowErrors,
+            // The fallback for a product with no size option: enabled only once the variant is
+            // chosen, in stock, and a quantity it can cover has been entered. A size-table
+            // product's button is a plain submit: its own rows carry the validation.
+            'canAdd' => $sizeHandle !== null || ($variant !== null && $variant->stock > 0
+                && $this->quantityValue() !== null && $this->quantityValue() <= $variant->stock),
+            'quantityError' => $sizeHandle === null ? $this->quantityError($variant) : null,
+            'maxQuantity' => $sizeHandle === null && $variant !== null && $variant->stock > 0 ? $variant->stock : null,
+            'lowStock' => $sizeHandle === null && $variant !== null && $variant->stock > 0 && $variant->stock <= self::LOW_STOCK,
             'specification' => $this->specification($product),
             'safetyStandard' => app(SafetyStandardPanel::class)->for($product),
             'keyPoints' => app(KeyPoints::class)->for($product),
@@ -449,35 +739,6 @@ final class ProductPage extends Component
         }
 
         return 'Out of stock';
-    }
-
-    /**
-     * EU size by UK size, taken from the selected colour's variants first.
-     *
-     * @return array<string, string>
-     */
-    private function euSizes(Product $product, VariantSelection $selection): array
-    {
-        $colour = $selection->selectedName('colour');
-        $sizes = [];
-
-        foreach ($product->variants as $variant) {
-            $size = $variant->values->firstWhere('option.handle', 'shoe_size')?->translate('name');
-            $eu = $variant->attr('eu_size');
-
-            if ($size === null || blank($eu)) {
-                continue;
-            }
-
-            $isSelectedColour = $colour !== null
-                && $variant->values->firstWhere('option.handle', 'colour')?->translate('name') === $colour;
-
-            if ($isSelectedColour || ! isset($sizes[(string) $size])) {
-                $sizes[(string) $size] = (string) $eu;
-            }
-        }
-
-        return $sizes;
     }
 
     /**

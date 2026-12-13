@@ -59,6 +59,11 @@
             @endif
         </section>
 
+        <div class="mt-5 flex gap-3" data-gallery-actions>
+            <x-storefront.compare-toggle :product="$product" variant="button" class="flex-1" />
+            <x-storefront.favourite-button :product="$product" class="flex-1" />
+        </div>
+
         </div>
 
         <section aria-labelledby="product-heading">
@@ -85,6 +90,14 @@
                 <p class="mt-3 text-ink-muted">{{ \App\Support\PlainText::from($product->translateAttribute('short_description')) }}</p>
             @endif
 
+            @if ($keyPoints !== [])
+                <ul class="mt-6 list-disc space-y-1 pl-5 text-ink-muted">
+                    @foreach ($keyPoints as $point)
+                        <li>{{ $point }}</li>
+                    @endforeach
+                </ul>
+            @endif
+
             @if ($price)
                 <p class="mt-4" data-testid="price" data-price>
                     @if ($pricesVary)
@@ -100,8 +113,19 @@
             {{-- Where it can be delivered, only while EU delivery is switched on. --}}
             <x-storefront.ships-to :product="$product" class="mt-2" />
 
-            <form wire:submit="addToCart" id="add-to-cart-form" class="mt-6 space-y-5" novalidate>
+            <hr class="mt-4 border-border">
+
+            <form
+                wire:submit="addToCart"
+                id="add-to-cart-form"
+                class="mt-6 space-y-5"
+                novalidate
+                x-data="{ activeColour: @js($selectedColourKey) }"
+            >
                 @foreach ($options as $option)
+                    {{-- The size option has its own table below, once every other option (colour) is chosen. --}}
+                    @continue($option['handle'] === $sizeHandle)
+
                     @php $isMissing = $missingOption === $option['handle']; @endphp
 
                     @if ($option['fixed'])
@@ -109,12 +133,6 @@
                         <p data-option="{{ $option['handle'] }}" data-fixed>
                             <span class="font-semibold">{{ $option['name'] }}:</span>
                             {{ $option['values'][0]['name'] }}
-                            @if ($option['handle'] === 'shoe_size' && isset($euSizes[$option['values'][0]['key']]))
-                                <span class="text-sm text-ink-muted">(EU {{ $euSizes[$option['values'][0]['key']] }})</span>
-                            @endif
-                            @if (str_ends_with($option['handle'], '_size'))
-                                <a href="{{ route('size-guide') }}" class="ml-3 inline-flex items-center rounded border border-border bg-surface-muted px-2.5 py-1 align-middle text-xs font-semibold text-ink-muted hover:bg-border" data-size-guide-link>Size guide</a>
-                            @endif
                         </p>
                     @else
                         <fieldset
@@ -123,71 +141,86 @@
                             @if ($isMissing) aria-describedby="error-{{ $option['handle'] }}" @endif
                         >
                             <legend class="font-semibold">
-                                {{ $option['name'] }}@if ($selection->selectedName($option['handle'])): <span class="font-normal">{{ $selection->selectedName($option['handle']) }}</span>@endif
-                                @if (str_ends_with($option['handle'], '_size'))
-                                    <a href="{{ route('size-guide') }}" class="ml-3 inline-flex items-center rounded border border-border bg-surface-muted px-2.5 py-1 align-middle text-xs font-semibold text-ink-muted hover:bg-border" data-size-guide-link>Size guide</a>
+                                @if ($option['handle'] === 'colour')
+                                    Select a colour
+                                @else
+                                    {{ $option['name'] }}@if ($selection->selectedName($option['handle'])): <span class="font-normal">{{ $selection->selectedName($option['handle']) }}</span>@endif
                                 @endif
                             </legend>
 
-                            <div class="mt-2 flex flex-wrap gap-2">
-                                @foreach ($option['values'] as $value)
-                                    @php
-                                        // Guests see every size, in stock or not, and cannot pick one.
-                                        $sizeReadOnly = ! $showPrices && str_ends_with($option['handle'], '_size');
-                                        $available = $showPrices ? $value['available'] : true;
-                                    @endphp
+                            @if ($option['handle'] === 'colour')
+                                {{-- A thumbnail of the product in that colour, not just a swatch, as the vendor's own page shows it. --}}
+                                <div class="mt-2 flex flex-wrap gap-3">
+                                    @foreach ($option['values'] as $value)
+                                        @php
+                                            // A guest cannot order, but colours still change the gallery, so they stay clickable.
+                                            $available = $showPrices ? $value['available'] : true;
+                                        @endphp
 
-                                    @if ($sizeReadOnly)
-                                        <span
-                                            wire:key="{{ $option['handle'] }}-{{ $value['key'] }}"
+                                        <button
+                                            type="button"
+                                            wire:key="colour-{{ $value['key'] }}"
+                                            wire:click="choose('colour', '{{ $value['key'] }}')"
+                                            {{-- The table for this colour is already in the page, preloaded: show it at once, with no wait for the server round trip above. --}}
+                                            x-on:click="activeColour = '{{ $value['key'] }}'"
+                                            aria-pressed="{{ $value['selected'] ? 'true' : 'false' }}"
                                             data-value="{{ $value['key'] }}"
-                                            data-size-readonly
-                                            class="flex min-h-11 min-w-12 cursor-default items-center justify-center gap-2 rounded border border-border-strong bg-white px-3.5 py-2 text-base"
+                                            @disabled(! $available)
+                                            @if (! $available) title="Out of stock" @endif
+                                            @class([
+                                                'flex min-h-11 w-[5.5rem] flex-col items-center gap-0 rounded border-2 px-1.5 pb-1.5 pt-0.5 text-base',
+                                                'border-brand-blue' => $value['selected'],
+                                                'border-transparent hover:border-border-strong' => ! $value['selected'] && $available,
+                                                'cursor-not-allowed opacity-50' => ! $available,
+                                            ])
+                                        >
+                                            @if (($colourThumbnails[$value['key']] ?? null) !== null)
+                                                <img src="{{ $colourThumbnails[$value['key']] }}" alt="" width="70" height="70" loading="lazy" class="aspect-square w-full rounded object-contain">
+                                            @else
+                                                <x-ui.swatch
+                                                    :hexes="\App\Domain\Catalogue\Options\ColourSwatch::hexes($value['name'], $value['meta']['hex'] ?? null)"
+                                                    aria-hidden="true"
+                                                    class="h-8 w-8"
+                                                />
+                                            @endif
+
+                                            <span class="-mt-1 truncate text-xs leading-none">{{ $value['name'] }}</span>
+
+                                            @if (! $available)
+                                                <span class="sr-only">(out of stock)</span>
+                                            @endif
+                                        </button>
+                                    @endforeach
+                                </div>
+                            @else
+                                <div class="mt-2 flex flex-wrap gap-2">
+                                    @foreach ($option['values'] as $value)
+                                        @php $available = $showPrices ? $value['available'] : true; @endphp
+
+                                        <button
+                                            type="button"
+                                            wire:key="{{ $option['handle'] }}-{{ $value['key'] }}"
+                                            wire:click="choose('{{ $option['handle'] }}', '{{ $value['key'] }}')"
+                                            aria-pressed="{{ $value['selected'] ? 'true' : 'false' }}"
+                                            data-value="{{ $value['key'] }}"
+                                            @disabled(! $available)
+                                            @if (! $available) title="Out of stock" @endif
+                                            @class([
+                                                'flex min-h-11 min-w-12 items-center justify-center gap-2 rounded border px-3.5 py-2 text-base',
+                                                'border-brand-blue bg-brand-blue text-white' => $value['selected'],
+                                                'border-border-strong bg-white hover:border-brand-blue' => ! $value['selected'] && $available,
+                                                'cursor-not-allowed border-border bg-surface-muted text-ink-muted line-through' => ! $available,
+                                            ])
                                         >
                                             <span>{{ $value['name'] }}</span>
 
-                                            @if ($option['handle'] === 'shoe_size' && isset($euSizes[$value['key']]))
-                                                <span class="text-sm opacity-75">EU {{ $euSizes[$value['key']] }}</span>
+                                            @if (! $available)
+                                                <span class="sr-only">(out of stock)</span>
                                             @endif
-                                        </span>
-                                        @continue
-                                    @endif
-
-                                    <button
-                                        type="button"
-                                        wire:key="{{ $option['handle'] }}-{{ $value['key'] }}"
-                                        wire:click="choose('{{ $option['handle'] }}', '{{ $value['key'] }}')"
-                                        aria-pressed="{{ $value['selected'] ? 'true' : 'false' }}"
-                                        data-value="{{ $value['key'] }}"
-                                        @disabled(! $available)
-                                        @if (! $available) title="Out of stock" @endif
-                                        @class([
-                                            'flex min-h-11 min-w-12 items-center justify-center gap-2 rounded border px-3.5 py-2 text-base',
-                                            'border-brand-blue bg-brand-blue text-white' => $value['selected'],
-                                            'border-border-strong bg-white hover:border-brand-blue' => ! $value['selected'] && $available,
-                                            'cursor-not-allowed border-border bg-surface-muted text-ink-muted line-through' => ! $available,
-                                        ])
-                                    >
-                                        @if ($option['handle'] === 'colour')
-                                            <x-ui.swatch
-                                                :hexes="\App\Domain\Catalogue\Options\ColourSwatch::hexes($value['name'], $value['meta']['hex'] ?? null)"
-                                                aria-hidden="true"
-                                                class="h-4 w-4"
-                                            />
-                                        @endif
-
-                                        <span>{{ $value['name'] }}</span>
-
-                                        @if ($option['handle'] === 'shoe_size' && isset($euSizes[$value['key']]))
-                                            <span class="text-sm opacity-75">EU {{ $euSizes[$value['key']] }}</span>
-                                        @endif
-
-                                        @if (! $available)
-                                            <span class="sr-only">(out of stock)</span>
-                                        @endif
-                                    </button>
-                                @endforeach
-                            </div>
+                                        </button>
+                                    @endforeach
+                                </div>
+                            @endif
 
                             @if ($isMissing)
                                 <p id="error-{{ $option['handle'] }}" role="alert" class="mt-2 text-sm font-semibold text-danger">
@@ -196,89 +229,145 @@
                             @endif
                         </fieldset>
                     @endif
+
+                    @if ($option['handle'] === 'colour')
+                        <hr class="border-border">
+                    @endif
                 @endforeach
 
-                {{-- Guests see no prices, so they cannot order either: no quantity or add to cart. --}}
+                {{-- Guests see no prices, so they cannot order either: no sizes, quantities or add to cart. --}}
                 @if ($showPrices)
-                <div>
-                    <label for="quantity" class="block font-semibold text-ink">Quantity</label>
-                    <div class="mt-2 flex flex-wrap items-center gap-3">
-                        <input
-                            id="quantity"
-                            type="number"
-                            inputmode="numeric"
-                            min="1"
-                            step="1"
-                            @if ($maxQuantity !== null) max="{{ $maxQuantity }}" @endif
-                            wire:model.live.debounce.300ms="quantity"
-                            @if ($quantityError !== null) aria-invalid="true" aria-describedby="error-quantity" @endif
-                            data-quantity
-                            @class([
-                                'h-11 w-28 rounded border px-3 text-lg',
-                                'border-border-strong' => $quantityError === null,
-                                'border-danger' => $quantityError !== null,
-                            ])
-                        >
+                    @if ($sizeHandle !== null)
+                        {{--
+                            One quantity per size, for the colour chosen above: enter as many as needed and add
+                            them all in one go, rather than one size at a time. A row's own stock is its cap.
+                        --}}
+                        <div data-size-table-wrap>
+                            <div class="flex flex-wrap items-center gap-3">
+                                <span class="font-semibold text-ink">Quantity per size</span>
+                                <a href="{{ route('size-guide') }}" class="inline-flex items-center rounded border border-border bg-surface-muted px-2.5 py-1 text-xs font-semibold text-ink-muted hover:bg-border" data-size-guide-link>Size guide</a>
+                            </div>
 
-                        {{-- Once every option is chosen: the stock of that exact variant, which is also the input's max. --}}
-                        @if ($variant !== null)
-                            {{-- The figure alone, with no icon, border or fill: navy when comfortably in stock, red when low or out. --}}
-                            <p
-                                @class([
-                                    'inline-flex items-center gap-2 text-base font-bold',
-                                    'text-brand-navy' => $maxQuantity !== null && ! $lowStock,
-                                    'text-danger' => $maxQuantity === null || $lowStock,
-                                ])
-                                data-stock-available
-                                aria-live="polite"
+                            @if ($sizeRowsByColour !== [])
+                                {{--
+                                    Every colour's table is preloaded here, in the colours' own fixed order, so
+                                    clicking one shows its rows at once, with no wait for the round trip. Only the
+                                    active colour's table has the real data-size-* attributes and bindings, exactly
+                                    as if it were the only one in the page; the rest are display-only, marked with
+                                    data-preload-* instead, until picking one makes it the live table in turn.
+                                --}}
+                                @foreach ($sizeRowsByColour as $colourKey => $rows)
+                                    @php $isActive = $colourKey === $selectedColourKey; @endphp
+
+                                    <div wire:key="size-table-for-{{ $colourKey }}" data-size-table-for="{{ $colourKey }}" x-cloak x-show="activeColour === '{{ $colourKey }}'">
+                                        @if ($rows === [])
+                                            <p class="mt-2 text-sm text-ink-muted" data-no-sizes>No sizes available for this colour.</p>
+                                        @else
+                                            <div class="mt-3 overflow-x-auto">
+                                                <x-storefront.size-table :rows="$rows" :live="$isActive" :row-errors="$rowErrors" />
+                                            </div>
+                                        @endif
+                                    </div>
+                                @endforeach
+
+                                <div class="mt-4 flex flex-wrap items-center gap-4">
+                                    <button
+                                        type="submit"
+                                        data-add-to-cart
+                                        class="w-full rounded-md border-2 border-brand-teal bg-brand-teal px-8 py-3 text-lg font-bold text-white transition-colors hover:border-brand-navy hover:bg-brand-navy sm:w-72"
+                                    >
+                                        Add to cart
+                                    </button>
+
+                                    <a href="{{ route('quote', ['product' => $product->id]) }}" class="text-sm font-semibold text-brand-blue underline" data-quote-link>Buying in quantity? Request a quote</a>
+                                </div>
+                            @elseif ($sizeRows === [])
+                                <p class="mt-2 text-sm text-ink-muted" data-no-sizes>No sizes available for this colour.</p>
+                            @else
+                                <div class="mt-3 overflow-x-auto">
+                                    <x-storefront.size-table :rows="$sizeRows" :row-errors="$rowErrors" />
+                                </div>
+
+                                <div class="mt-4 flex flex-wrap items-center gap-4">
+                                    <button
+                                        type="submit"
+                                        data-add-to-cart
+                                        class="w-full rounded-md border-2 border-brand-teal bg-brand-teal px-8 py-3 text-lg font-bold text-white transition-colors hover:border-brand-navy hover:bg-brand-navy sm:w-72"
+                                    >
+                                        Add to cart
+                                    </button>
+
+                                    <a href="{{ route('quote', ['product' => $product->id]) }}" class="text-sm font-semibold text-brand-blue underline" data-quote-link>Buying in quantity? Request a quote</a>
+                                </div>
+                            @endif
+                        </div>
+                    @else
+                        {{-- A product with no size option: one quantity field, as before. --}}
+                        <div>
+                            <label for="quantity" class="block font-semibold text-ink">Quantity</label>
+                            <div class="mt-2 flex flex-wrap items-center gap-3">
+                                <input
+                                    id="quantity"
+                                    type="number"
+                                    inputmode="numeric"
+                                    min="1"
+                                    step="1"
+                                    @if ($maxQuantity !== null) max="{{ $maxQuantity }}" @endif
+                                    wire:model.live.debounce.300ms="quantity"
+                                    @if ($quantityError !== null) aria-invalid="true" aria-describedby="error-quantity" @endif
+                                    data-quantity
+                                    @class([
+                                        'h-11 w-28 rounded border px-3 text-lg',
+                                        'border-border-strong' => $quantityError === null,
+                                        'border-danger' => $quantityError !== null,
+                                    ])
+                                >
+
+                                {{-- Once every option is chosen: the stock of that exact variant, which is also the input's max. --}}
+                                @if ($variant !== null)
+                                    {{-- The figure alone, with no icon, border or fill: navy when comfortably in stock, red when low or out. --}}
+                                    <p
+                                        @class([
+                                            'inline-flex items-center gap-2 text-base font-bold',
+                                            'text-brand-navy' => $maxQuantity !== null && ! $lowStock,
+                                            'text-danger' => $maxQuantity === null || $lowStock,
+                                        ])
+                                        data-stock-available
+                                        aria-live="polite"
+                                    >
+                                        {{ $maxQuantity !== null ? $maxQuantity.' available' : 'Out of stock' }}
+                                    </p>
+                                @endif
+                            </div>
+
+                            @if ($quantityError !== null)
+                                <p id="error-quantity" role="alert" class="mt-2 text-sm font-semibold text-danger">{{ $quantityError }}</p>
+                            @endif
+                        </div>
+
+                        <div class="mt-5 flex flex-wrap items-center gap-4">
+                            <button
+                                type="submit"
+                                @disabled(! $canAdd)
+                                data-add-to-cart
+                                class="w-full rounded-md border-2 border-brand-teal bg-brand-teal px-8 py-3 text-lg font-bold text-white transition-colors hover:border-brand-navy hover:bg-brand-navy disabled:cursor-not-allowed disabled:border-disabled-surface disabled:bg-disabled-surface disabled:text-disabled-ink sm:w-72"
                             >
-                                {{ $maxQuantity !== null ? $maxQuantity.' available' : 'Out of stock' }}
-                            </p>
-                        @endif
-                    </div>
+                                Add to cart
+                            </button>
 
-                    @if ($quantityError !== null)
-                        <p id="error-quantity" role="alert" class="mt-2 text-sm font-semibold text-danger">{{ $quantityError }}</p>
+                            <a href="{{ route('quote', ['product' => $product->id]) }}" class="text-sm font-semibold text-brand-blue underline" data-quote-link>Buying in quantity? Request a quote</a>
+                        </div>
                     @endif
-                </div>
-
                 @endif
             </form>
 
-            {{--
-                Add to cart and Add to favourites, side by side and the same size. Neither can sit inside the other's form (forms
-                cannot nest), so the cart button is outside its form and joined to it with the form attribute: it submits the
-                cart form, and Enter in the quantity field still does. The label never changes; the button is disabled until
-                every option is chosen and a quantity that fits the stock is entered. Guests see neither.
-            --}}
-            @php $canFavourite = app(\App\Domain\Favourites\Favourites::class)->available(); @endphp
-
-            @if ($showPrices || $canFavourite)
-                <div class="mt-5 flex flex-wrap gap-3" data-buy-buttons @if ($canFavourite) data-favourite-wrap @endif>
-                    @if ($showPrices)
-                        <button
-                            type="submit"
-                            form="add-to-cart-form"
-                            @disabled(! $canAdd)
-                            data-add-to-cart
-                            class="w-full rounded-md border-2 border-brand-teal bg-brand-teal px-8 py-3 text-lg font-bold text-white transition-colors hover:border-brand-navy hover:bg-brand-navy disabled:cursor-not-allowed disabled:border-disabled-surface disabled:bg-disabled-surface disabled:text-disabled-ink sm:w-72"
-                        >
-                            Add to cart
-                        </button>
-                    @endif
-
-                    <x-storefront.favourite-button :product="$product" />
-                </div>
-            @endif
-
-            <x-storefront.compare-toggle :product="$product" class="mt-4" />
-
-            <p class="mt-3 text-sm" data-quote-link><a href="{{ route('quote', ['product' => $product->id]) }}" class="font-semibold text-brand-blue underline">Buying in quantity? Request a quote</a></p>
-
             @if ($showPrices)
-                @if ($added)
+                {{-- Shown whenever this product has anything in the cart, in any colour or size, not only right
+                    after an add: it is computed from the cart itself, so it grows as more is added and holds
+                    across a page refresh, rather than flashing a one-off count of the last submit. --}}
+                @if ($inCartTotal > 0)
                     <p role="status" class="mt-4 rounded border border-success bg-success-surface p-3 text-sm text-success" data-added-to-cart>
-                        {{ $addedQuantity }} added to your cart.
+                        {{ $inCartTotal }} {{ $inCartTotal === 1 ? 'item' : 'items' }} in your cart.
                         <a href="{{ route('cart') }}" class="font-semibold underline">View cart</a>
                     </p>
                 @endif
@@ -288,14 +377,6 @@
                 @endif
             @endif
 
-            @if ($keyPoints !== [])
-                <ul class="mt-6 list-disc space-y-1 pl-5 text-ink-muted">
-                    @foreach ($keyPoints as $point)
-                        <li>{{ $point }}</li>
-                    @endforeach
-                </ul>
-            @endif
-
             <x-storefront.safety-standard :panel="$safetyStandard" />
 
             <x-storefront.pictograms :pictograms="$pictograms" />
@@ -303,16 +384,16 @@
             {{-- The English product sheet for the colour chosen, when the vendor has one. The only document shown. --}}
             @if ($productSheet !== null)
                 <p class="mt-6" data-product-sheet>
-                    <a href="{{ $productSheet['url'] }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 text-sm font-semibold text-brand-blue underline hover:text-brand-navy">
-                        <svg aria-hidden="true" class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" data-pdf-icon><path d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m.75 12 3 3m0 0 3-3m-3 3v-6m-1.5-9H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z"/></svg>
-                        Product sheet{{ $productSheet['colour'] !== null ? ', '.$productSheet['colour'] : '' }} (PDF)
+                    <a href="{{ $productSheet['url'] }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 rounded-md bg-danger px-[0.825rem] py-[0.55rem] text-[0.9625rem] font-semibold text-white transition hover:brightness-90">
+                        <svg aria-hidden="true" class="size-[1.15rem] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" data-pdf-icon><path d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m.75 12 3 3m0 0 3-3m-3 3v-6m-1.5-9H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z"/></svg>
+                        Download Product Sheet{{ $productSheet['colour'] !== null ? ', '.$productSheet['colour'] : '' }}
                     </a>
                 </p>
             @endif
 
             @if ($industries !== [])
                 <section aria-labelledby="industries-heading" class="mt-8" data-industries>
-                    <h2 id="industries-heading" class="text-lg font-bold">Industries</h2>
+                    <h2 id="industries-heading" class="text-xl font-bold">Industries</h2>
                     <ul class="mt-3 flex flex-wrap gap-2">
                         @foreach ($industries as $industry)
                             <li>
@@ -429,5 +510,5 @@
         </section>
     @endif
 
-    <x-storefront.recently-viewed :exclude="$product->id" />
+    <x-storefront.recently-viewed :exclude="$product->id" band flush class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 2xl:max-w-[92rem]" />
 </article>

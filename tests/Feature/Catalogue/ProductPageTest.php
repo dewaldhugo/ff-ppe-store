@@ -49,14 +49,14 @@ function galleryColours(string $html): array
 }
 
 /**
- * Size buttons on the page that are not disabled.
+ * Sizes in the quantity-per-size table whose input is not disabled.
  *
  * @return list<string>
  */
 function enabledSizes(string $html): array
 {
-    preg_match('#<fieldset[^>]*data-option="shoe_size".*?</fieldset>#s', $html, $fieldset);
-    preg_match_all('#<button(?![^>]*\sdisabled)[^>]*data-value="([^"]+)"#s', $fieldset[0] ?? '', $matches);
+    preg_match('#<table[^>]*data-size-table.*?</table>#s', $html, $table);
+    preg_match_all('#<input(?![^>]*\sdisabled)[^>]*data-size-quantity="([^"]+)"#s', $table[0] ?? '', $matches);
 
     return $matches[1];
 }
@@ -143,19 +143,42 @@ it('switches the gallery when a colour is chosen', function (): void {
     expect(galleryColours($component->html()))->toBe(['Orange']);
 });
 
-it('highlights the missing option when adding to cart without a size', function (): void {
+it('adds every size with a quantity typed as its own cart line, in one submit', function (): void {
     Livewire::test(ProductPage::class, ['slug' => 'safety-jogger-ligero'])
-        ->call('addToCart')
-        ->assertSet('missingOption', 'shoe_size')
-        ->assertSet('added', false)
-        ->assertSee('Please select a size')
-        ->assertSeeHtml('role="alert"')
-        ->call('choose', 'shoe_size', '8')
+        // A size is never "missing": nothing needs choosing before the table itself can be used.
         ->assertSet('missingOption', null)
-        ->assertDontSee('Please select a size')
-        ->set('quantity', '2')
+        ->set('sizeQuantities.8', '2')
+        ->set('sizeQuantities.9', '1')
         ->call('addToCart')
-        ->assertSet('added', true);
+        ->assertSet('added', true)
+        ->assertSet('addedQuantity', 3)
+        // The fields keep showing what is now in the cart, rather than clearing.
+        ->assertSet('sizeQuantities', ['8' => '2', '9' => '1']);
+});
+
+it('pre-fills the quantity-per-size fields from the cart, for that colour and size, on a fresh page load', function (): void {
+    Livewire::withQueryParams(['colour' => 'navy'])
+        ->test(ProductPage::class, ['slug' => 'safety-jogger-ligero'])
+        ->set('sizeQuantities.9', '4')
+        ->call('addToCart')
+        ->assertSet('addedQuantity', 4);
+
+    // A brand new component instance, same colour: the row already shows the cart's own quantity.
+    Livewire::withQueryParams(['colour' => 'navy'])
+        ->test(ProductPage::class, ['slug' => 'safety-jogger-ligero'])
+        ->assertSet('sizeQuantities.9', '4')
+        // Orange has nothing in the cart, so its own size 9 is untouched.
+        ->call('choose', 'colour', 'orange')
+        ->assertSet('sizeQuantities.9', null);
+
+    // Typing a bigger number than the field was prefilled with grows the cart line to match it.
+    Livewire::withQueryParams(['colour' => 'navy'])
+        ->test(ProductPage::class, ['slug' => 'safety-jogger-ligero'])
+        ->assertSet('sizeQuantities.9', '4')
+        ->set('sizeQuantities.9', '6')
+        ->call('addToCart')
+        ->assertSet('sizeQuantities.9', '6')
+        ->assertSee('6 items in your cart.');
 });
 
 it('names the colour when the colour is what is missing', function (): void {
@@ -170,12 +193,12 @@ it('names the colour when the colour is what is missing', function (): void {
         ->assertSee('Please select a colour');
 });
 
-it('shows a single-value option as text instead of a picker', function (): void {
+it('shows a single-value option as text instead of a picker, with the size table below it', function (): void {
     $html = $this->get(route('product', 'amblers-safety-fs9'))->assertOk()->getContent();
 
     expect($html)->toMatch('#<p data-option="colour" data-fixed>.*?Black#s')
         ->and($html)->not->toContain('<fieldset data-option="colour"')
-        ->and($html)->toContain('data-option="shoe_size"');
+        ->and($html)->toContain('data-size-table');
 });
 
 it('adds a product with one variant and no options directly', function (): void {
@@ -195,33 +218,22 @@ it('disables sizes without stock but still shows them', function (): void {
     expect(enabledSizes($html))->toBe(['5', '6', '7']);
 
     foreach (['4', '10', '11', '12'] as $size) {
-        expect($html)->toContain('data-value="'.$size.'"');
+        expect($html)->toContain('data-size-row="'.$size.'"');
     }
 });
 
-it('re-evaluates colours after a size is chosen', function (): void {
-    $component = Livewire::test(ProductPage::class, ['slug' => 'safety-jogger-ligero'])
-        ->call('choose', 'shoe_size', '10');
+it('leaves a colour available as long as any of its sizes has stock, since a size is never chosen first', function (): void {
+    // Black's size 10 is out of stock, but its other sizes are not, so Black itself stays enabled.
+    $html = $this->get(route('product', 'safety-jogger-ligero'))->getContent();
 
-    // Black 10 is out of stock, so Black is now disabled.
-    expect($component->html())->toMatch('#<button[^>]*data-value="black"[^>]*\sdisabled#s');
+    expect($html)->not->toMatch('#<button[^>]*data-value="black"[^>]*\sdisabled#s');
 });
 
-it('shows a stock message for the selection', function (string $slug, ?string $size, string $message): void {
-    $component = Livewire::test(ProductPage::class, ['slug' => $slug]);
-
-    if ($size !== null) {
-        $component->call('choose', 'shoe_size', $size);
-    }
-
-    $component->assertSee($message);
+it('shows an aggregate stock message that does not depend on any one size', function (string $slug, string $message): void {
+    Livewire::test(ProductPage::class, ['slug' => $slug])->assertSee($message);
 })->with([
-    ['safety-jogger-ligero', null, 'In stock'],
-    ['safety-jogger-ligero', '8', 'In stock'],
-    ['amblers-safety-fs65', '6', 'Only 3 left'],
-    ['amblers-safety-fs65', '5', 'Only 1 left'],
-    ['maxguard-sx310', null, 'Out of stock'],
-    ['maxguard-sx310', '8', 'Out of stock'],
+    ['safety-jogger-ligero', 'In stock'],
+    ['maxguard-sx310', 'Out of stock'],
 ]);
 
 it('shows a standard rated product ex VAT, without its RRP', function (): void {
@@ -575,17 +587,36 @@ it('drops the key points that only repeat the safety standard line, and keeps th
         ->toContain('3D mesh')->toContain('SJ Foam');
 });
 
-it('makes the size, colour and quantity controls at least 44px tall, in 16px type', function (): void {
+it('makes the colour controls at least 44px tall, in 16px type', function (): void {
     $html = $this->get(route('product', 'safety-jogger-ligero'))->assertOk()->getContent();
 
     preg_match_all('#<button[^>]*aria-pressed[^>]*data-value="[^"]*"[^>]*class="([^"]*)"#s', $html, $buttons);
-    preg_match('#<input[^>]*data-quantity[^>]*class="([^"]*)"#s', $html, $quantity);
 
     expect($buttons[1])->not->toBeEmpty();
 
     foreach ($buttons[1] as $classes) {
         expect($classes)->toContain('min-h-11')->toContain('text-base');
     }
+});
+
+it('keeps the per-size quantity input compact, not a full touch target', function (): void {
+    $html = $this->get(route('product', 'safety-jogger-ligero'))->assertOk()->getContent();
+
+    preg_match_all('#<input[^>]*data-size-quantity="[^"]*"[^>]*class="([^"]*)"#s', $html, $quantities);
+
+    expect($quantities[1])->not->toBeEmpty();
+
+    foreach ($quantities[1] as $classes) {
+        expect($classes)->toContain('text-sm')->not->toContain('h-11')->not->toContain('text-base');
+    }
+});
+
+it('makes the quantity field at least 44px tall, in 18px type, on a product with no size option', function (): void {
+    CatalogueFactory::product('Plain', [['stock' => 4]]);
+
+    $html = $this->get(route('product', 'test-brand-plain'))->assertOk()->getContent();
+
+    preg_match('#<input[^>]*data-quantity[^>]*class="([^"]*)"#s', $html, $quantity);
 
     expect($quantity[1] ?? '')->toContain('h-11')->toContain('text-lg');
 });
@@ -625,8 +656,8 @@ it('offers the English product sheet for the chosen colour, and no other documen
 
     // A text link with a PDF icon, not a button.
     expect($navyLink[0] ?? '')->toContain('data-pdf-icon')->toContain('underline')->not->toContain('border-2')->not->toContain('rounded-md')
-        ->and($navyLink[0] ?? '')->toContain('LIGERO_NAV_en')->toContain('Product sheet, Navy (PDF)')->not->toContain('LIGERO_BLK_en')
-        ->and($blackLink[0] ?? '')->toContain('LIGERO_BLK_en')->toContain('Product sheet, Black (PDF)')
+        ->and($navyLink[0] ?? '')->toContain('LIGERO_NAV_en')->toContain('Download Product Sheet, Navy')->not->toContain('LIGERO_BLK_en')
+        ->and($blackLink[0] ?? '')->toContain('LIGERO_BLK_en')->toContain('Download Product Sheet, Black')
         // A certificate is a download too, and downloads other than the product sheet are not shown.
         ->and($navy)->not->toContain('LIGERO_CERT');
 });
@@ -820,163 +851,101 @@ function addButton(string $html): array
     ];
 }
 
-it('keeps add to cart disabled until a size and a quantity are chosen, and it always says Add to cart', function (): void {
+it('is never disabled for a sized product: each row validates on its own when the form is submitted', function (): void {
     $component = Livewire::test(ProductPage::class, ['slug' => 'safety-jogger-ligero']);
 
-    // The colour is pre-selected. The size and the quantity never are.
-    expect(addButton($component->html()))->toBe(['disabled' => true, 'label' => 'Add to cart'])
-        ->and($component->get('quantity'))->toBe('');
-
-    $component->call('choose', 'shoe_size', '8');
-
-    expect(addButton($component->html()))->toBe(['disabled' => true, 'label' => 'Add to cart']);
-
-    $component->set('quantity', '3');
-
     expect(addButton($component->html()))->toBe(['disabled' => false, 'label' => 'Add to cart']);
-
-    // Clearing the quantity disables it again.
-    $component->set('quantity', '');
-
-    expect(addButton($component->html()))->toBe(['disabled' => true, 'label' => 'Add to cart']);
-
-    // Choosing a combination that is out of stock disables it whatever the quantity.
-    $component->set('quantity', '1')->call('choose', 'colour', 'black')->call('choose', 'shoe_size', '10');
-
-    expect(addButton($component->html()))->toBe(['disabled' => true, 'label' => 'Add to cart']);
 });
 
-it('puts Add to cart and Add to favourites side by side, the same size, the second outlined', function (): void {
+it('puts Compare and Add to favourites side by side under the gallery, the same size, the second outlined', function (): void {
     $html = $this->get(route('product', 'safety-jogger-ligero'))->assertOk()->getContent();
 
-    preg_match('#<button[^>]*data-add-to-cart[^>]*>#s', $html, $cart);
+    preg_match('#<label[^>]*compare-button[^>]*>#s', $html, $compare);
     preg_match('#<button[^>]*data-favourite-button[^>]*>#s', $html, $favourite);
 
-    // The cart button is outside its form and joined to it, so the two buttons can share a row.
+    // The cart button sits inside its own form, after the size table.
     expect($html)->toMatch('#<form[^>]*wire:submit="addToCart"[^>]*id="add-to-cart-form"#')
-        ->and($cart[0] ?? '')->toContain('form="add-to-cart-form"')
-        ->and(strpos($html, 'data-add-to-cart'))->toBeGreaterThan(strpos($html, '</form>', strpos($html, 'id="add-to-cart-form"')))
-        // The same size, weight and width (18rem on a wide screen, so the longer "Saved to favourites" fits), both wider than before.
-        ->and($cart[0] ?? '')->toContain('px-8 py-3 text-lg font-bold')->toContain('sm:w-72')
-        ->and($favourite[0] ?? '')->toContain('px-8 py-3 text-lg font-bold')->toContain('sm:w-72')
-        // The favourites button is outlined: a teal border and no fill.
+        ->and(strpos($html, 'id="add-to-cart-form"'))->toBeLessThan(strpos($html, 'data-add-to-cart'))
+        ->and(strpos($html, 'data-add-to-cart'))->toBeLessThan(strpos($html, '</form>', strpos($html, 'id="add-to-cart-form"')))
+        // Compare and Add to favourites share a row under the gallery, the same font size, padding and icon size, both flex-1.
+        ->and($compare[0] ?? '')->toContain('px-[0.825rem] py-[0.55rem] text-[0.9625rem]')->toContain('flex-1')
+        ->and($favourite[0] ?? '')->toContain('px-[0.825rem] py-[0.55rem] text-[0.9625rem]')->toContain('flex-1')
+        // The favourites button is outlined: a teal border and no fill. Compare is filled teal.
         ->and($favourite[0] ?? '')->toContain('border-2 border-brand-teal')->not->toContain('bg-brand-teal')
-        // The cart button is filled.
-        ->and($cart[0] ?? '')->toContain('bg-brand-teal')
-        // Cart first, favourites after it, in one row.
-        ->and(strpos($html, 'data-add-to-cart'))->toBeLessThan(strpos($html, 'data-favourite-button'))
-        ->and(strpos($html, 'data-buy-buttons'))->toBeLessThan(strpos($html, 'data-add-to-cart'));
+        ->and($compare[0] ?? '')->toContain('bg-brand-teal')
+        // Compare first, favourites after it, in one row under the gallery, before the buy box.
+        ->and(strpos($html, 'data-gallery-actions'))->toBeLessThan(strpos($html, 'compare-button'))
+        ->and(strpos($html, 'compare-button'))->toBeLessThan(strpos($html, 'data-favourite-button'))
+        ->and(strpos($html, 'data-favourite-button'))->toBeLessThan(strpos($html, 'data-add-to-cart'));
 });
 
-it('submits the cart form from the button outside it, and never changes its label', function (): void {
+it('rejects a quantity that is not a whole number of 1 or more, against that row only', function (string $quantity): void {
     $component = Livewire::test(ProductPage::class, ['slug' => 'safety-jogger-ligero'])
-        ->call('choose', 'shoe_size', '8')
-        ->set('quantity', '2');
-
-    // The form is what Livewire submits; the button is only joined to it.
-    $component->assertSeeHtml('id="add-to-cart-form"')->assertSeeHtml('form="add-to-cart-form"');
-
-    expect(addButton($component->html()))->toBe(['disabled' => false, 'label' => 'Add to cart']);
-
-    $component->call('addToCart')->assertSet('added', true);
-
-    expect(addButton($component->html())['label'])->toBe('Add to cart');
-});
-
-it('entering a quantity first still needs a size', function (): void {
-    $component = Livewire::test(ProductPage::class, ['slug' => 'safety-jogger-ligero'])->set('quantity', '2');
-
-    expect(addButton($component->html()))->toBe(['disabled' => true, 'label' => 'Add to cart']);
-
-    $component->call('addToCart')->assertSet('added', false)->assertSet('missingOption', 'shoe_size');
-});
-
-it('rejects a quantity that is not a whole number of 1 or more', function (string $quantity): void {
-    $component = Livewire::test(ProductPage::class, ['slug' => 'safety-jogger-ligero'])
-        ->call('choose', 'shoe_size', '8')
-        ->set('quantity', $quantity);
-
-    expect(addButton($component->html())['disabled'])->toBeTrue();
+        ->set('sizeQuantities.8', $quantity)
+        ->call('addToCart');
 
     $component
+        ->assertSet('added', false)
         ->assertSee('Enter a whole number, 1 or more.')
-        ->assertSeeHtml('aria-invalid="true"')
-        ->call('addToCart')
-        ->assertSet('added', false);
+        ->assertSeeHtml('aria-invalid="true"');
 })->with(['0', '-2', '1.5', 'abc', '9999999']);
 
-it('does not allow more than the stock of the chosen size', function (): void {
-    // FS65 in size 6 has 3 in stock.
+it('does not allow more than the stock of a size, but still adds whatever else was entered', function (): void {
+    // FS65 in size 6 has 3 in stock; size 5 has 1.
     $component = Livewire::test(ProductPage::class, ['slug' => 'amblers-safety-fs65'])
-        ->call('choose', 'shoe_size', '6')
-        ->set('quantity', '4');
-
-    expect(addButton($component->html())['disabled'])->toBeTrue();
+        ->set('sizeQuantities.6', '4')
+        ->set('sizeQuantities.5', '1')
+        ->call('addToCart');
 
     $component
+        ->assertSet('added', true)
+        ->assertSet('addedQuantity', 1)
         ->assertSee('Only 3 available in this size.')
-        ->assertSeeHtml('max="3"')
-        ->call('addToCart')
-        ->assertSet('added', false)
-        ->set('quantity', '3');
+        ->assertSeeHtml('data-max="3"');
 
-    expect(addButton($component->html()))->toBe(['disabled' => false, 'label' => 'Add to cart']);
+    // Size 5 went in, and now shows what is in the cart; size 6 is left as typed, for the customer to correct.
+    expect($component->get('sizeQuantities'))->toBe(['6' => '4', '5' => '1']);
 
-    $component->assertDontSee('available in this size')->call('addToCart')->assertSet('added', true);
+    // Size 5 is resubmitted unchanged alongside it (it already matches the cart, so this is a no-op), so the total added this time is 3 (size 6) + 1 (size 5, unchanged).
+    $component->set('sizeQuantities.6', '3')->call('addToCart')->assertSet('addedQuantity', 4);
 });
 
-it('shows the stock of the chosen variant next to the quantity field once every option is chosen, and uses it as the max', function (): void {
-    $component = Livewire::test(ProductPage::class, ['slug' => 'amblers-safety-fs65']);
+it("shows each row's own stock figure, red when low or out, navy otherwise, and uses it as that row's max", function (): void {
+    $html = $this->get(route('product', 'amblers-safety-fs65'))->getContent();
 
-    // No size yet: no stock figure, and no max.
-    expect($component->html())->not->toContain('data-stock-available')
-        ->and($component->html())->not->toMatch('/<input[^>]*data-quantity[^>]*max=/s');
+    preg_match('#<tr[^>]*data-size-row="6"[^>]*>.*?</tr>#s', $html, $sixRow);
+    preg_match('#<tr[^>]*data-size-row="5"[^>]*>.*?</tr>#s', $html, $fiveRow);
 
-    $component->call('choose', 'shoe_size', '6'); // 3 in stock
-
-    preg_match('#(<p[^>]*data-stock-available[^>]*>)(.*?)</p>#s', $component->html(), $stock);
-
-    // The figure alone, red because 3 is low stock, with no border or fill.
-    expect(trim(strip_tags($stock[2] ?? '')))->toBe('3 available')
-        ->and($stock[1])->toContain('text-danger')
-        ->and($stock[1])->not->toContain('border')->not->toContain('bg-');
-    $component->assertSeeHtml('max="3"');
-
-    // The figure follows the selection.
-    $component->call('choose', 'shoe_size', '5'); // 1 in stock
-
-    preg_match('#<p[^>]*data-stock-available[^>]*>(.*?)</p>#s', $component->html(), $stock);
-
-    expect(trim(strip_tags($stock[1] ?? '')))->toBe('1 available');
-    $component->assertSeeHtml('max="1"');
+    // Size 6: 3 in stock, low stock, red; its input's max is 3.
+    expect($sixRow[0] ?? '')->toContain('3 available')->toContain('text-danger')->toContain('data-max="3"')
+        // Size 5: 1 in stock, also low and red.
+        ->and($fiveRow[0] ?? '')->toContain('1 available')->toContain('text-danger')->toContain('data-max="1"');
 });
 
-it('shows the stock figure alone, with no icon, border or fill, when there is plenty in stock', function (): void {
-    // LIGERO in size 8 is "In stock", above the low-stock line.
-    $component = Livewire::test(ProductPage::class, ['slug' => 'safety-jogger-ligero'])->call('choose', 'shoe_size', '8');
+it("shows a row's stock figure in navy, with no red, when there is plenty in stock", function (): void {
+    // LIGERO size 8 is well above the low-stock line.
+    $html = $this->get(route('product', 'safety-jogger-ligero'))->getContent();
 
-    preg_match('#(<p[^>]*data-stock-available[^>]*>)(.*?)</p>#s', $component->html(), $stock);
+    preg_match('#<tr[^>]*data-size-row="8"[^>]*>.*?</tr>#s', $html, $row);
 
-    expect($stock[1])->toContain('text-brand-navy')->not->toContain('border')->not->toContain('bg-')
-        ->and($stock[1])->not->toContain('text-danger')
-        // Just the figure: no icon and no dot before it.
-        ->and($stock[2])->not->toContain('<svg')->not->toContain('bg-current')
-        ->and(trim(strip_tags($stock[2])))->toMatch('/^\d+ available$/');
+    expect($row[0] ?? '')->toContain('text-brand-navy')->not->toContain('text-danger')
+        ->and($row[0])->toMatch('/\d+ available/');
 });
 
-it('says out of stock next to the quantity field for a variant with no stock', function (): void {
-    $component = Livewire::test(ProductPage::class, ['slug' => 'safety-jogger-ligero'])
-        ->call('choose', 'colour', 'black')
-        ->call('choose', 'shoe_size', '10');
+it('says out of stock in a row with none, and disables its input with no data-max', function (): void {
+    $html = $this->get(route('product', 'safety-jogger-ligero').'?colour=black')->getContent();
 
-    preg_match('#<p[^>]*data-stock-available[^>]*>(.*?)</p>#s', $component->html(), $stock);
+    preg_match('#<tr[^>]*data-size-row="10"[^>]*>.*?</tr>#s', $html, $row);
 
-    expect(trim(strip_tags($stock[1] ?? '')))->toBe('Out of stock')
-        ->and($component->html())->not->toMatch('/<input[^>]*data-quantity[^>]*max=/s');
+    expect($row[0] ?? '')->toContain('Out of stock')
+        ->and($row[0])->not->toMatch('/<input[^>]*data-size-quantity[^>]*data-max=/s')
+        ->and($row[0])->toMatch('#<input[^>]*data-size-quantity="10"[^>]*\sdisabled#s');
 });
 
-it('shows a labelled quantity field that starts empty', function (): void {
-    $html = $this->get(route('product', 'safety-jogger-ligero'))->assertOk()->getContent();
+it('shows a labelled quantity field that starts empty, on a product with no size option', function (): void {
+    CatalogueFactory::product('Plain', [['stock' => 4]]);
+
+    $html = $this->get(route('product', 'test-brand-plain'))->assertOk()->getContent();
 
     preg_match('#<input[^>]*data-quantity[^>]*>#s', $html, $input);
 
@@ -987,22 +956,27 @@ it('shows a labelled quantity field that starts empty', function (): void {
         ->and($input[0])->not->toContain('aria-invalid');
 });
 
-it('says out of stock in the stock line, and leaves Add to cart disabled, when nothing is in stock', function (): void {
+it('says out of stock in the stock line when nothing is in stock, and still rejects a row entered by hand', function (): void {
     $html = $this->get(route('product', 'maxguard-sx310'))->getContent();
 
     preg_match('#<p[^>]*data-testid="stock"[^>]*>(.*?)</p>#s', $html, $stock);
 
-    expect(trim($stock[1] ?? ''))->toBe('Out of stock')
-        ->and(addButton($html))->toBe(['disabled' => true, 'label' => 'Add to cart']);
+    expect(trim($stock[1] ?? ''))->toBe('Out of stock');
+
+    Livewire::test(ProductPage::class, ['slug' => 'maxguard-sx310'])
+        ->set('sizeQuantities.8', '1')
+        ->call('addToCart')
+        ->assertSet('added', false)
+        ->assertSee('Out of stock.');
 });
 
-it('links to the size guide next to the size selector', function (): void {
+it('links to the size guide above the size table', function (): void {
     $html = $this->get(route('product', 'safety-jogger-ligero'))->assertOk()->getContent();
 
-    preg_match('#<fieldset[^>]*data-option="shoe_size".*?</fieldset>#s', $html, $fieldset);
+    preg_match('#<div[^>]*data-size-table-wrap[^>]*>.*?</table>#s', $html, $wrap);
 
-    expect($fieldset[0] ?? '')->toContain('href="'.route('size-guide').'"')
-        ->and($fieldset[0])->toContain('data-size-guide-link');
+    expect($wrap[0] ?? '')->toContain('href="'.route('size-guide').'"')
+        ->and($wrap[0])->toContain('data-size-guide-link');
 });
 
 /**

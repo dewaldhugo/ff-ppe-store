@@ -64,6 +64,65 @@ final class CustomerCart
     }
 
     /**
+     * Create or update the line for a variant so its quantity matches exactly, replacing
+     * whatever was there, rather than adding on top. Used by the quantity-per-size form, whose
+     * fields already show what is in the cart, so resubmitting a row unchanged does nothing.
+     *
+     * @throws CartRejected
+     */
+    public function set(ProductVariant $variant, int $quantity): Cart
+    {
+        if (! $variant->isPurchasable()) {
+            throw new CartRejected($this->reason($variant, 0, $quantity));
+        }
+
+        $cart = CartSession::manager();
+
+        // Lines for the same variant are one line: the storefront adds no line meta.
+        $existing = $cart->lines()
+            ->where('purchasable_type', $variant->getMorphClass())
+            ->where('purchasable_id', $variant->id)
+            ->first();
+
+        $inCart = (int) $existing?->quantity;
+
+        try {
+            return $existing === null
+                ? $cart->add($variant, $quantity)
+                : $cart->updateLine($existing->id, $quantity);
+        } catch (CartException) {
+            throw new CartRejected($this->reason($variant, $inCart, $quantity - $inCart));
+        }
+    }
+
+    /**
+     * Current quantities already in the customer's cart, by variant id, for the given ids only.
+     * Empty for a guest, who has no cart.
+     *
+     * @param  list<int>  $variantIds
+     * @return array<int, int>
+     */
+    public function quantitiesFor(array $variantIds): array
+    {
+        if ($variantIds === []) {
+            return [];
+        }
+
+        $cart = CartSession::current(calculate: false);
+
+        if ($cart === null) {
+            return [];
+        }
+
+        return $cart->lines
+            ->where('purchasable_type', (new ProductVariant)->getMorphClass())
+            ->whereIn('purchasable_id', $variantIds)
+            ->pluck('quantity', 'purchasable_id')
+            ->map(fn (mixed $quantity): int => (int) $quantity)
+            ->all();
+    }
+
+    /**
      * Set a line's quantity.
      *
      * @throws CartRejected

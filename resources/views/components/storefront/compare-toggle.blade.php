@@ -56,6 +56,17 @@
             <svg aria-hidden="true" class="size-[1.15rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 21 3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5"/></svg>
             <span class="sr-only">Compare {{ $name }}</span>
         </label>
+    @elseif ($variant === 'button')
+        {{-- The product page: the card's icon and a visible label inside one solid button, the same look as Search (x-ui.button). --}}
+        <label
+            class="compare-button inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-brand-teal px-[0.825rem] py-[0.55rem] text-[0.9625rem] font-semibold text-white transition-colors hover:bg-brand-navy"
+            data-on="{{ $compare->has((int) $product->id) ? 'true' : 'false' }}"
+            x-bind:data-on="on.toString()"
+        >
+            <input type="checkbox" class="peer sr-only" x-bind:checked="on" x-on:change.prevent="toggle()" @checked($compare->has((int) $product->id)) data-compare-checkbox>
+            <svg aria-hidden="true" class="size-[1.15rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 21 3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5"/></svg>
+            <span>Compare<span class="sr-only"> {{ $name }}</span></span>
+        </label>
     @else
         <label class="inline-flex cursor-pointer items-center gap-2 text-sm text-ink-muted hover:text-brand-blue">
             <input type="checkbox" class="size-4 cursor-pointer rounded border-border-strong accent-brand-teal" x-bind:checked="on" x-on:change.prevent="toggle()" @checked($compare->has((int) $product->id)) data-compare-checkbox>

@@ -34,7 +34,7 @@
 >
     {{-- Top bar --}}
     <div class="surface-dark bg-brand-charcoal text-xs text-white sm:text-sm">
-        <x-ui.container class="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-2">
+        <x-ui.container class="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-2.5">
             @php
                 // Small buttons on the dark grey bar: outline for the main action, teal fill for Register.
                 $barButton = 'inline-flex items-center rounded-md border px-3 py-1 font-semibold transition-colors';
@@ -184,7 +184,7 @@
                         x-on:keydown.enter="if (active >= 0) { $event.preventDefault(); window.location = results[active].url }"
                         value="{{ request()->routeIs('search') ? request('q') : '' }}"
                         placeholder="Search by name, brand or safety class"
-                        class="w-full rounded-md border border-border-strong bg-surface-muted px-3 py-2.5 text-sm"
+                        class="h-11 w-full rounded-md border border-border-strong bg-surface-muted px-3 text-sm"
                     >
 
                     <ul id="site-search-suggestions" role="listbox" x-show="open" x-cloak class="absolute left-0 right-0 top-full z-40 mt-1 overflow-hidden rounded-md border border-border bg-white shadow-lg" data-search-suggestions>
@@ -204,7 +204,10 @@
                         </li>
                     </ul>
                 </div>
-                <x-ui.button type="submit" class="px-5 py-2.5 text-sm">Search</x-ui.button>
+                <x-ui.button type="submit" class="h-11 gap-2 px-5! text-sm!">
+                    <svg aria-hidden="true" class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/></svg>
+                    Search
+                </x-ui.button>
             </form>
 
             {{--

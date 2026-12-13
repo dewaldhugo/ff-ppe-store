@@ -153,6 +153,11 @@ it('has the quote page and links to it from the product page', function (): void
 
     $this->get(route('quote'))->assertOk()->assertSee('Request a quote')->assertSee('data-quote-form', false)->assertSee('<meta name="robots" content="noindex">', false);
 
+    // Guests see no prices, so they see no quote link either: it sits beside the Add to cart button.
+    $this->get(route('product', 'safety-jogger-ligero'))->assertOk()->assertDontSee('data-quote-link', false);
+
+    $this->actingAs(User::factory()->create(), 'web');
+
     $this->get(route('product', 'safety-jogger-ligero'))->assertOk()->assertSee('data-quote-link', false);
 });
 

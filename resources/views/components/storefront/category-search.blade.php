@@ -7,7 +7,7 @@
 @php
     $categories = app(\App\Domain\Catalogue\Menu\CategoryMenu::class)->tree();
     // The look the box and the drop-down share: the same border and height, a teal border on hover and a teal ring on focus.
-    $field = 'w-full rounded-md border border-border-strong bg-white py-2.5 text-sm text-ink hover:border-brand-teal focus:border-brand-teal focus:outline-none focus:ring-2 focus:ring-brand-teal/40';
+    $field = 'h-11 w-full rounded-md border border-border-strong bg-white text-sm text-ink hover:border-brand-teal focus:border-brand-teal focus:outline-none focus:ring-2 focus:ring-brand-teal/40';
 @endphp
 
 <form action="{{ route('search') }}" method="get" role="search" {{ $attributes->class('flex flex-col gap-2 sm:flex-row') }} data-category-search>
@@ -36,5 +36,8 @@
         <svg aria-hidden="true" class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-brand-navy" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" data-category-search-chevron><path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg>
     </div>
 
-    <x-ui.button type="submit" class="px-5 py-2.5 text-sm">Search</x-ui.button>
+    <x-ui.button type="submit" class="h-11 gap-2 px-5! text-sm!">
+        <svg aria-hidden="true" class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/></svg>
+        Search
+    </x-ui.button>
 </form>

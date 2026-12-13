@@ -25,7 +25,6 @@ it('shows a guest no favourites button anywhere, and saves nothing', function ()
 
     expect($html)->not->toContain('data-favourite-form')
         ->and($html)->not->toContain('data-favourite-button')
-        ->and($html)->not->toContain('data-favourite-wrap')
         ->and($html)->not->toContain('Add to favourites');
 
     $this->post(route('favourites.toggle', $product->id))->assertRedirect(route('login'));

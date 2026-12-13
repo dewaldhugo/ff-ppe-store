@@ -57,7 +57,7 @@ it('shows a guest no price, quantity field or add to cart button on a product pa
         ->and($html)->toContain('data-option=');
 })->with(['safety-jogger-ligero', 'amblers-safety-fs9']);
 
-it('shows a guest every size, in stock or not, and none of them clickable', function (string $slug): void {
+it('shows a guest no size table at all, since they cannot order', function (string $slug): void {
     $product = Product::query()->findOrFail(
         LunarUrl::query()->where('element_type', Product::morphName())->where('slug', $slug)->firstOrFail()->element_id,
     );
@@ -67,25 +67,23 @@ it('shows a guest every size, in stock or not, and none of them clickable', func
 
     $guest = $this->get(route('product', $slug))->assertOk()->getContent();
 
-    expect(substr_count($guest, 'data-size-readonly'))->toBe(count($sizes))
-        ->and($guest)->not->toContain("choose('shoe_size'")
-        ->and($guest)->not->toContain('line-through')
-        ->and($guest)->not->toContain('(out of stock)')
-        ->and($guest)->not->toContain('title="Out of stock"');
+    expect($guest)->not->toContain('data-size-table')
+        ->and($guest)->not->toContain('data-size-quantity')
+        ->and($guest)->not->toContain('data-size-guide-link');
 
-    // A customer gets buttons, so the same sizes are clickable for them.
+    // A customer gets the table, with a row for every size.
     $this->actingAs(User::factory()->create(), 'web');
 
     $customer = $this->get(route('product', $slug))->assertOk()->getContent();
 
-    expect($customer)->toContain("choose('shoe_size'")
-        ->and($customer)->not->toContain('data-size-readonly');
+    expect($customer)->toContain('data-size-table')
+        ->and(substr_count($customer, 'data-size-quantity='))->toBeGreaterThan(0);
 })->with(['safety-jogger-ligero', 'maxguard-sx310']);
 
-it('does not let a guest pick a size through a Livewire update, but still lets them pick a colour', function (): void {
+it('does not let a guest add to cart through a hand-made update, but still lets them pick a colour', function (): void {
     $component = Livewire::test(ProductPage::class, ['slug' => 'safety-jogger-ligero']);
 
-    $component->call('choose', 'shoe_size', '8')->assertSet('choices', []);
+    $component->set('sizeQuantities.8', '2')->call('addToCart')->assertSet('added', false);
 
     $component->call('choose', 'colour', 'black')->assertSet('colour', 'black');
 });
@@ -174,7 +172,7 @@ it('shows a signed-in customer prices, the price filter and the price sorts', fu
         ->and($listing)->toContain('Price (ex VAT)')
         ->and($listing)->toContain('value="price-asc"')
         ->and($product)->toContain('£68.90')
-        ->and($product)->toContain('data-quantity')
+        ->and($product)->toContain('data-size-table')
         ->and($product)->toContain('data-add-to-cart')
         ->and(guestGridNames($filtered))->toBe(['LIGERO']);
 });

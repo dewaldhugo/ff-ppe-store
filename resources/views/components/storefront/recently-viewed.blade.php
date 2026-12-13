@@ -1,4 +1,4 @@
-@props(['exclude' => null, 'limit' => 6, 'band' => false])
+@props(['exclude' => null, 'limit' => 6, 'band' => false, 'flush' => false])
 
 {{--
     "Recently viewed": the products this visitor has opened lately (App\Domain\Catalogue\Recent\RecentlyViewed, in the session),
@@ -10,9 +10,18 @@
 @endphp
 
 @if ($recent->isNotEmpty())
-    {{-- `band` (the home page): a full-width tinted band with the section centred in it, as the other tinted sections of the home page. --}}
+    {{--
+        `band`: a full-width tinted band with the section centred in it, as the other tinted sections of the home page. It breaks
+        out of whatever container holds it (the product page's content sits in one; the home page, passed `full`, has none to
+        break out of, and the breakout classes are then simply a no-op), so the caller only has to centre the section itself.
+        `flush`: when this is the last thing on the page (the product page), cancels the page container's own bottom padding
+        (py-8, so -mb-8), so the band's border sits flush against the footer instead of leaving a stray gap of plain background.
+    --}}
     @if ($band)
-        <div class="border-y border-border bg-surface-muted py-12 sm:py-16" data-recent-band>
+        <div class="relative left-1/2 mt-10 w-screen -translate-x-1/2 border-y border-border bg-surface-muted py-12 sm:py-16 {{ $flush ? '-mb-8' : '' }}" data-recent-band>
+    @else
+        {{-- A full-width rule marks this as a separate, site-wide feature, not more of whatever page content came above it. --}}
+        <hr class="relative left-1/2 mt-10 w-screen -translate-x-1/2 border-border">
     @endif
     <section aria-labelledby="recently-viewed-heading" {{ $band ? $attributes : $attributes->class('mt-10') }} data-recently-viewed>
         <h2 id="recently-viewed-heading" class="text-xl font-bold">Recently viewed</h2>

@@ -82,7 +82,9 @@ it('puts the chosen variant and quantity in the customer\'s cart', function (): 
     addFromProductPage($variant, '2')
         ->assertSet('added', true)
         ->assertSet('cartError', null)
-        ->assertSee('2 added to your cart.')
+        // The field itself keeps the quantity: it now reflects what is in the cart, not just what was typed.
+        ->assertSet('quantity', '2')
+        ->assertSee('2 items in your cart.')
         ->assertSee('View cart')
         ->assertDispatched('cart-updated', count: 2);
 
@@ -105,6 +107,21 @@ it('adds to the existing line when the same variant is added again', function ()
         ->and(CartLine::query()->count())->toBe(1)
         ->and(CartLine::query()->sole()->quantity)->toBe(3)
         ->and(CartCount::get())->toBe(3);
+});
+
+it('pre-fills the quantity field from the cart on a fresh page load, and the cart note grows with it', function (): void {
+    $variant = cartBoot();
+
+    addFromProductPage($variant, '2')->assertSee('2 items in your cart.');
+
+    // A brand new component instance, as a fresh page load would be: the field already shows what is in the cart.
+    Livewire::test(ProductPage::class, ['slug' => slugOf($variant)])
+        ->assertSet('quantity', '2')
+        ->assertSee('2 items in your cart.');
+
+    addFromProductPage($variant, '3')->assertSee('5 items in your cart.');
+
+    expect(CartLine::query()->sole()->quantity)->toBe(5);
 });
 
 it('refuses an add that, with what is already in the cart, is more than the stock', function (): void {
