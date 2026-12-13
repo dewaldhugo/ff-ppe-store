@@ -6,6 +6,7 @@ namespace App\Domain\Content;
 
 use App\Models\AboutPageContent;
 use App\Support\Store;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
@@ -90,10 +91,22 @@ MD;
     public static function html(string $text): string
     {
         $html = self::isHtml($text)
-            ? $text
+            ? self::withoutBladeSyntax($text)
             : (string) Str::markdown($text, ['html_input' => 'allow', 'allow_unsafe_links' => false]);
 
         return self::clean($html);
+    }
+
+    /** Markup pasted from a Blade view: its comments are dropped and {{ route('name') }} becomes that page's path. */
+    private static function withoutBladeSyntax(string $html): string
+    {
+        $html = (string) preg_replace('/\{\{--.*?--\}\}/s', '', $html);
+
+        return (string) preg_replace_callback(
+            '/\{\{\s*route\(\s*[\'"]([\w.\-]+)[\'"]\s*\)\s*\}\}/',
+            fn (array $match): string => Route::has($match[1]) ? route($match[1], absolute: false) : '#',
+            $html,
+        );
     }
 
     private static function clean(string $html): string
