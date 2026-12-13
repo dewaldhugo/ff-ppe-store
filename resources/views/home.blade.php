@@ -7,7 +7,7 @@
     :full="true"
 >
     <x-slot:head>
-        <script type="application/ld+json">{{ (new App\Domain\Catalogue\Seo\SiteStructuredData)->toJson() }}</script>
+        <script type="application/ld+json">{!! (new App\Domain\Catalogue\Seo\SiteStructuredData)->toJson() !!}</script>
     </x-slot:head>
 
     <x-home.hero />
