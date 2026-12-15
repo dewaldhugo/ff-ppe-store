@@ -790,6 +790,20 @@ it('does not embed a video from an unexpected host', function (): void {
     $this->get(route('product', 'gbs-eva'))->assertOk()->assertDontSee('<iframe', false);
 });
 
+it('plays a vendor video that is a direct MP4 file in a player, not a frame', function (): void {
+    $product = Product::query()->whereHas('urls', fn ($query) => $query->where('slug', 'gbs-eva'))->sole();
+    $data = $product->attribute_data;
+    $data['video_url'] = new Text('https://blackrockworkwear.com/storage/app/uploads/public/601/816/276/clip.mp4');
+    $product->update(['attribute_data' => $data]);
+
+    $html = $this->get(route('product', 'gbs-eva'))->assertOk()->getContent();
+
+    expect($html)->toContain('data-video-vendor')
+        ->and($html)->toContain('<source src="https://blackrockworkwear.com/storage/app/uploads/public/601/816/276/clip.mp4#t=1" type="video/mp4">')
+        ->and($html)->toContain('>Product video</h2>')
+        ->and($html)->not->toContain('<iframe');
+});
+
 it('lets the customer choose a thumbnail to show in the main frame', function (): void {
     $product = Url::query()->where('slug', 'safety-jogger-ligero')->sole()->element;
     $directory = storage_path('app/private/fixture-placeholders');

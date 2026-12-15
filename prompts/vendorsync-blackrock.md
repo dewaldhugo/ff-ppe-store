@@ -150,6 +150,14 @@ I looked at six of the website's photos (the Carson trainer, a hi-vis vest, a cu
 
 Tests: `BlackrockMapperTest.php` (the `pictures` group), written, not run by me.
 
+## Phase 5: specification PDF and video link (built)
+
+- **Datasheet.** `vendorsync:product-sheets BR [--product=ID] [--refresh]` stores each product's Download Specification PDF (the page's `spec_url`, a file on the brand's own host) in the product's `documents` collection as `type` = `product_sheet`, `language` = `en`, no colour (it covers every colour), `source_url`, `sha256`, exactly as Safety Jogger's sheets are, and the product page's existing "Download Product Sheet" button links it. The PDF is only downloaded and stored: its text is never read for enrichment. `ProductSheetSync` picks the list by vendor (`blackrockPlan()` for `BR`: one `.pdf` URL from the stored payload's page, none when there is no page); the download, the `%PDF` check, keep-when-unchanged, `--refresh`, removal of a sheet the page stopped offering and the protection of hand-added sheets are the shared code. Not queued and not scheduled, like Safety Jogger's.
+- **Video.** The mapper writes the page's video to the vendor-owned `video_url` when it is a direct https link to an MP4 or WebM file (no query); nothing is downloaded or mirrored. The product page (`ProductPage::vendorVideoFile`) shows such a link in a video player (poster frame one second in) in the vendor's slot, before any uploaded or linked videos, while the YouTube embed frame is unchanged. Data contract `video_url` row updated.
+- **Run on the 55 matched products:** 55 specification PDFs offered, 19 product videos linked, none dropped. Not run: the PDF downloads (the sheets command needs the products imported first).
+
+Tests, written and not run: `BlackrockSheetsTest.php` (sheets, command, video link on import), the `video link` group in `BlackrockMapperTest.php`, and a product page test for the player in `ProductPageTest.php`. The Blackrock file helpers moved from `BlackrockSourceTest.php` to `tests/Support/blackrock-files.php` so the new test file can share them.
+
 ## Phase 2 result (15 December 2026, real files)
 
 `BlackrockMapper` (`app/Domain/VendorSync/Blackrock`, bound as `vendorsync.mapper.BR`, categories in `vendorsync.blackrock.categories`) run on the two real files: 226 products, 1,985 variants (the 1,987 SKUs less the two duplicate colour and size pairs, reported and skipped), 0 errors, 0 draft reasons (no unmapped section, no unreadable size, no missing price), no two products with the same name. The category counts are the table above (62 gloves are the 60 in the glove sections and the two woolly gloves from Thermal Clothing).

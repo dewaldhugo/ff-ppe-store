@@ -16,6 +16,7 @@ use App\Domain\Catalogue\Media\VideoLink;
 use App\Domain\Catalogue\Recent\RecentlyViewed;
 use App\Domain\Catalogue\Related\RelatedProductIds;
 use App\Domain\Catalogue\Seo\BreadcrumbStructuredData;
+use App\Domain\Catalogue\Seo\OgImageComposer;
 use App\Domain\Catalogue\Seo\ProductStructuredData;
 use App\Domain\Catalogue\Urls\ProductBreadcrumbs;
 use App\Domain\Catalogue\Variants\VariantSelection;
@@ -519,6 +520,7 @@ final class ProductPage extends Component
             'productSheet' => $this->productSheet($product, $selection),
             'paragraphs' => preg_split('/\R{2,}|\R/', PlainText::from($product->translateAttribute('description')), flags: PREG_SPLIT_NO_EMPTY) ?: [],
             'videoUrl' => $this->videoUrl($product),
+            'vendorVideoFile' => $this->vendorVideoFile($product),
             'uploadedVideos' => $this->uploadedVideos($product),
             'linkedVideos' => $this->linkedVideos($product),
             'related' => $this->related(),
@@ -528,7 +530,7 @@ final class ProductPage extends Component
             'description' => $this->metaDescription($product),
             'canonical' => $canonical,
             'ogType' => 'product',
-            'ogImage' => app(\App\Domain\Catalogue\Seo\OgImageComposer::class)->urlFor($product) ?? ($images === [] ? null : $images[0]->getUrl('large')),
+            'ogImage' => app(OgImageComposer::class)->urlFor($product) ?? ($images === [] ? null : $images[0]->getUrl('large')),
             'head' => new HtmlString(
                 '<script type="application/ld+json">'.$structuredData->toJson($product, $canonical).'</script>'
                 .'<script type="application/ld+json">'.$breadcrumbStructuredData->toJson($crumbs, $canonical).'</script>'
@@ -773,6 +775,20 @@ final class ProductPage extends Component
         $url = (string) $product->attr('video_url');
 
         return preg_match('#^https://www\.youtube(-nocookie)?\.com/embed/[\w-]+$#', $url) === 1 ? $url : null;
+    }
+
+    /**
+     * The vendor's own video when it is a direct https link to an MP4 or WebM file (Blackrock's): shown in a player, never copied.
+     *
+     * @return ?array{src: string, type: string}
+     */
+    private function vendorVideoFile(Product $product): ?array
+    {
+        $video = VideoLink::parse((string) $product->attr('video_url'));
+
+        return $video !== null && $video['kind'] === VideoLink::FILE
+            ? ['src' => VideoLink::withPreviewFrame($video['src']), 'type' => (string) $video['type']]
+            : null;
     }
 
     /**

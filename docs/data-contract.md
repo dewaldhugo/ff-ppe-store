@@ -66,7 +66,7 @@ Lunar has no handle column on tax classes, product types, tax zones or collectio
 | `key_points` | ListField | all | Short benefit bullets, 3 to 10 items |
 | `fastening` | Text | safety-footwear | e.g. `Laces`, `Slip On`, `Touch Fastening`, `Zip` |
 | `country_of_origin` | Text | all | ISO 3166-1 alpha-2, e.g. `RO`, `ES` |
-| `video_url` | Text | all | Optional YouTube embed URL |
+| `video_url` | Text | all | Optional vendor video: a YouTube embed URL, or a direct https link to an MP4 or WebM file on the vendor's own site (Blackrock), played in a video player and never copied |
 | `certificates` | ListField | all | Optional, URLs of local copies of conformity certificate PDFs |
 | `pictograms` | ListField | all | Optional. The vendor's pictograms (CE, Safety toecap, Puncture resistant...) as `name\|Label` entries in display order, e.g. `safetytoecap\|Safety toecap`. `name` is lower case letters, digits, `_` and `-`; its icon is the file `public/images/pictograms/{name}.png`, and an entry with no file is not shown. Exactly the icons the vendor lists for the product, in its order, shown on the product page under the safety standard. Nothing is worked out from other attributes: the vendor chooses the icons per product (an S3 boot shows Puncture resistant without a `P` feature). 14 icon files are committed in `public/images/pictograms`; a name with no file is not shown. Filled by the ingestion phase in prompts/vendorsync-pictograms-product-sheet.md, so a product shows none until then. |
 

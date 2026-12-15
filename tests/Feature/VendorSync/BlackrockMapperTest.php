@@ -463,3 +463,20 @@ describe('pictures', function (): void {
         expect(config('vendorsync.images.align.vendors'))->toContain('BR');
     });
 });
+
+describe('the video link', function (): void {
+    it('carries the page video as a link when it is a direct https MP4 or WebM file', function (string $url, ?string $expected): void {
+        expect(brmMap([brmRow()], ['page' => ['video' => $url], 'pageBy' => 'code'])->product->videoUrl)->toBe($expected);
+    })->with([
+        'mp4' => ['https://blackrockworkwear.com/storage/app/uploads/public/601/816/276/601816276de5f527007961.mp4', 'https://blackrockworkwear.com/storage/app/uploads/public/601/816/276/601816276de5f527007961.mp4'],
+        'webm' => ['https://blackrockworkwear.com/clip.WEBM', 'https://blackrockworkwear.com/clip.WEBM'],
+        'not a file' => ['https://blackrockworkwear.com/watch?v=1', null],
+        'plain http' => ['http://blackrockworkwear.com/clip.mp4', null],
+        'a query' => ['https://blackrockworkwear.com/clip.mp4?token=1', null],
+    ]);
+
+    it('has no video link without a page or when the page has none', function (): void {
+        expect(brmMap([brmRow()])->product->videoUrl)->toBeNull()
+            ->and(brmMap([brmRow()], ['page' => ['video' => null], 'pageBy' => 'code'])->product->videoUrl)->toBeNull();
+    });
+});

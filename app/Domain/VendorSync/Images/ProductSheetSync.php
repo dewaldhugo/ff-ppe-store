@@ -13,7 +13,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 use Throwable;
 
 /**
- * Brings one Safety Jogger product's English product sheets in line with the vendor's list: one PDF per colour, stored in the
+ * Brings one product's English product sheets in line with the vendor's list (Safety Jogger and Blackrock): one PDF per colour, stored in the
  * product's media collection `documents` (disk `products`) with custom properties `type` = product_sheet, `language` = en and
  * `colour` (the colour option value name, as the product's images carry it). The product page links the sheet of the colour the
  * customer has chosen (data contract, Media). Only English product sheets: no certificates, declarations of conformity or other
@@ -57,7 +57,8 @@ final readonly class ProductSheetSync
             return $result;
         }
 
-        $plan = $this->plan((array) $raw->payload, $result);
+        $payload = (array) $raw->payload;
+        $plan = $link->vendor?->code === 'BR' ? $this->blackrockPlan($payload) : $this->plan($payload, $result);
 
         // Product sheets can be larger than Media Library's default of 10 MB; there is no limit here.
         config(['media-library.max_file_size' => max((int) config('media-library.max_file_size'), 1024 ** 3)]);
@@ -135,6 +136,20 @@ final readonly class ProductSheetSync
         }
 
         return $result;
+    }
+
+    /**
+     * Blackrock: the one Download Specification PDF of the product's website page (`page.spec_url`, a file on the brand's own host,
+     * English), which covers every colour of the product. A product with no matched page has none.
+     *
+     * @param  array<string, mixed>  $payload
+     * @return array<string, ?string>
+     */
+    private function blackrockPlan(array $payload): array
+    {
+        $url = trim((string) ($payload['page']['spec_url'] ?? ''));
+
+        return preg_match('#^https://[^\s]+\.pdf$#i', $url) === 1 ? [$url => null] : [];
     }
 
     /**

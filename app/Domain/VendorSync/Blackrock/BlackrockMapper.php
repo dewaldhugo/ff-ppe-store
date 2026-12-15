@@ -142,7 +142,7 @@ final readonly class BlackrockMapper implements VendorMapper
             industries: [],
             gender: preg_match('/\b(ladies|womens?|women\'s)\b/i', $stem) === 1 ? 'Women' : 'Unisex',
             countryOfOrigin: null,
-            videoUrl: null,
+            videoUrl: $this->video($page),
             certificates: [],
             pictograms: [],
             collections: $collection === null ? [] : [$collection],
@@ -290,6 +290,19 @@ final readonly class BlackrockMapper implements VendorMapper
         }
 
         return $images;
+    }
+
+    /**
+     * The page's product video: a direct https link to an MP4 or WebM file on the brand's own site, linked and never copied. The
+     * storefront plays it (`VideoLink`); anything else the page might hold is left out.
+     *
+     * @param  ?array<string, mixed>  $page
+     */
+    private function video(?array $page): ?string
+    {
+        $url = $this->text($page['video'] ?? null);
+
+        return $url !== null && preg_match('#^https://[^\s?\#]+\.(?:mp4|webm)$#i', $url) === 1 ? $url : null;
     }
 
     /**

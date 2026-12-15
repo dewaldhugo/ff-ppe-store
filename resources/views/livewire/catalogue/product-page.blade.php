@@ -450,9 +450,9 @@
     @endif
 
     {{-- The videos, the full width of the page container, under the product details: the vendor's own first, then any uploaded in the admin, then those added by web address, each in their order. --}}
-    @if ($videoUrl || $uploadedVideos !== [] || $linkedVideos !== [])
+    @if ($videoUrl || $vendorVideoFile || $uploadedVideos !== [] || $linkedVideos !== [])
         <section aria-labelledby="video-heading" class="mt-10" data-video>
-            <h2 id="video-heading" class="text-xl font-bold">{{ ($videoUrl ? 1 : 0) + count($uploadedVideos) + count($linkedVideos) > 1 ? 'Product videos' : 'Product video' }}</h2>
+            <h2 id="video-heading" class="text-xl font-bold">{{ ($videoUrl || $vendorVideoFile ? 1 : 0) + count($uploadedVideos) + count($linkedVideos) > 1 ? 'Product videos' : 'Product video' }}</h2>
 
             @if ($videoUrl)
                 <div class="mt-4 aspect-video" data-video-vendor>
@@ -464,6 +464,14 @@
                         allowfullscreen
                         class="h-full w-full rounded border border-border"
                     ></iframe>
+                </div>
+            @endif
+
+            @if ($vendorVideoFile)
+                <div class="mt-4 aspect-video" data-video-vendor>
+                    <video controls preload="metadata" playsinline class="h-full w-full rounded border border-border bg-brand-navy" aria-label="{{ $product->translateAttribute('name') }} video">
+                        <source src="{{ $vendorVideoFile['src'] }}" type="{{ $vendorVideoFile['type'] }}">
+                    </video>
                 </div>
             @endif
 
