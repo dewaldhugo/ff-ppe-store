@@ -209,7 +209,7 @@ it('has brand logos on a transparent background, so the card shows behind them',
     expect($opaque)->toBe([]);
 });
 
-it('has a Blackrock brand record that covers the Lunar brand the importer creates, with no logo until a usable file is added', function (): void {
+it('has a Blackrock brand record that covers the Lunar brand the importer creates, with its logo', function (): void {
     Brand::query()->firstOrCreate(['name' => 'Blackrock']);
 
     (new StorefrontBrandSeeder)->run();
@@ -217,6 +217,8 @@ it('has a Blackrock brand record that covers the Lunar brand the importer create
     $brand = StorefrontBrand::query()->where('slug', 'blackrock')->sole();
 
     expect($brand->name)->toBe('Blackrock')
-        ->and($brand->logo_path)->toBeNull()
+        ->and($brand->logo_path)->toBe('images/brands/blackrock.png')
+        ->and(public_path($brand->logo_path))->toBeFile()
+        ->and(public_path('images/brands/trimmed/blackrock.png'))->toBeFile()
         ->and($brand->members->pluck('name')->all())->toBe(['Blackrock']);
 });
