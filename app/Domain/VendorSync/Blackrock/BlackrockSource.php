@@ -85,12 +85,15 @@ final class BlackrockSource implements VendorSource
      */
     private function records(array $groups, array $stockOnly, array $duplicates): Generator
     {
+        // The same product sold packed several ways is several products with one name: the mapper tells them apart by packing.
+        $names = array_count_values(array_map(fn (array $group): string => mb_strtolower($group['stem']), $groups));
+
         foreach ($groups as $group) {
             $sections = array_values(array_unique(array_map(fn (array $row): string => (string) $row['section'], $group['rows'])));
 
             yield new RawRecord(
                 externalId: Str::slug($group['stem'].' '.($group['packaging'] ?? '')),
-                payload: ['stem' => $group['stem'], 'packaging' => $group['packaging'], 'sections' => $sections, 'rows' => $group['rows']],
+                payload: ['stem' => $group['stem'], 'packaging' => $group['packaging'], 'sharedName' => $names[mb_strtolower($group['stem'])] > 1, 'sections' => $sections, 'rows' => $group['rows']],
                 name: $group['stem'],
             );
         }

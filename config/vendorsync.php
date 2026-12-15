@@ -649,6 +649,63 @@ return [
 
         // A file dated further ahead than this is unreadable, not fresh.
         'max_future_minutes' => 60,
+
+        // Price list section => collection handle. A section that mixes kinds is a list of `pattern => handle`, tried in order
+        // against the product's name, with `*` for the rest (no `*` leaves an unmatched product unplaced). A section that is not
+        // here drafts its products as `unmapped_category`. The new leaves (tactical-footwear, hygiene-footwear, knee-protection)
+        // are Blackrock's own ranges; nothing is forced into a near category (prompts/vendorsync-blackrock.md, Phase 2).
+        'categories' => [
+            'Safety Trainers' => 'safety-trainers',
+            'Safety Shoes' => 'safety-shoes',
+            'Traditional Safety Footwear' => ['/\bShoe\b/i' => 'safety-shoes', '*' => 'safety-boots'],
+            'Waterproof Safety Footwear' => ['/Metatarsal|Composite/i' => 'metal-free-metatarsal', '*' => 'safety-boots'],
+            'Composite (metal-free) Safety Footwear' => 'metal-free-metatarsal',
+            'Wellingtons' => 'safety-wellingtons',
+            'Tactical Footwear' => 'tactical-footwear',
+            'Hygiene Safety Footwear' => 'hygiene-footwear',
+
+            // The tree has one gloves leaf; the other vendors use it the same way.
+            'Latex Grip Gloves' => 'gloves',
+            'PU Grip Gloves' => 'gloves',
+            'Nitrile Grip Gloves' => 'gloves',
+            'Cut Resistant Grip Gloves' => 'gloves',
+            'Waterproof Grip Gloves' => 'gloves',
+            'Precision Handling Gloves' => 'gloves',
+            'Other Blackrock Gloves' => 'gloves',
+            'Traditional Gloves' => 'gloves',
+            'Disposable Gloves' => 'gloves',
+
+            // Every one is a hi-vis garment, and a hi-vis jacket is in High Visibility, not in Jackets (docs/data-contract.md).
+            'Waistcoats/Vests' => 'high-visibility',
+            'Coats & Bodywarmers' => 'high-visibility',
+            'Knitwear' => 'high-visibility',
+            'Trousers' => 'high-visibility',
+
+            'Trousers & Shorts' => 'trousers-shorts',
+            'Disposable Coveralls' => 'coveralls',
+            'Respiratory Protection' => 'respiratory-protection',
+            'Eye Protection' => 'eye-face-protection',
+            'Ear Protection' => 'hearing-protection',
+            'Head Protection' => ['/Helmet|Bump Cap/i' => 'hard-hats-helmets', '/Hat|Beanie/i' => 'hats-beanies-scarves'],
+            'Thermal Clothing' => [
+                '/Vest|Leggings/i' => 'base-layers',
+                '/Microfleece/i' => 'jackets-fleeces',
+                '/Woolly Hat|Neckwarmer/i' => 'hats-beanies-scarves',
+                '/Gloves/i' => 'gloves',
+                '/Socks/i' => 'socks',
+                '/Insoles/i' => 'insoles-laces-shoe-care',
+            ],
+            'Other Protective Equipment' => [
+                '/Knee Pads/i' => 'knee-protection',
+                '/First Aid/i' => 'first-aid-medical',
+                '/Overshoes/i' => 'overshoes',
+            ],
+            'Other Workwear' => [
+                '/Waterproof/i' => 'waterproof-weather-protection',
+                '/Socks/i' => 'socks',
+                '/Belt/i' => 'other-accessories',
+            ],
+        ],
     ],
 
     // Stanley (ST), supplied by Work In Progress Ltd (the UK Stanley Black & Decker licensee), imported once from a wholesale

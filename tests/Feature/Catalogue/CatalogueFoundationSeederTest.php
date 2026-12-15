@@ -112,6 +112,8 @@ it('resolves every collection handle in the contract', function (string $handle,
     ['safety-wellingtons', 'categories', 'safety-footwear'],
     ['occupational-footwear', 'categories', 'safety-footwear'],
     ['metal-free-metatarsal', 'categories', 'safety-footwear'],
+    ['tactical-footwear', 'categories', 'safety-footwear'],
+    ['hygiene-footwear', 'categories', 'safety-footwear'],
     ['non-safety-footwear', 'categories', null],
     ['casual-footwear', 'categories', 'non-safety-footwear'],
     ['boots', 'categories', 'non-safety-footwear'],
@@ -141,6 +143,7 @@ it('resolves every collection handle in the contract', function (string $handle,
     ['knives-cutting-tools', 'categories', 'ppe-gear'],
     ['safety-signs', 'categories', 'ppe-gear'],
     ['hygiene-skin-care-spill-control', 'categories', 'ppe-gear'],
+    ['knee-protection', 'categories', 'ppe-gear'],
     ['other-ppe', 'categories', 'ppe-gear'],
     ['accessories', 'categories', null],
     ['socks', 'categories', 'accessories'],
@@ -152,7 +155,7 @@ it('resolves every collection handle in the contract', function (string $handle,
     ['clearance', 'ranges', null],
 ]);
 
-it('seeds the five top-level categories and 39 leaves in menu order', function (): void {
+it('seeds the five top-level categories and 42 leaves in menu order', function (): void {
     $tree = Collection::query()
         ->where('collection_group_id', CollectionGroup::query()->where('handle', 'categories')->sole()->id)
         ->defaultOrder()
@@ -164,6 +167,7 @@ it('seeds the five top-level categories and 39 leaves in menu order', function (
     expect($tree->map($handle)->all())->toBe(['safety-footwear', 'non-safety-footwear', 'apparel', 'ppe-gear', 'accessories'])
         ->and($tree->first()->children->map($handle)->all())->toBe([
             'safety-boots', 'safety-shoes', 'safety-trainers', 'safety-wellingtons', 'occupational-footwear', 'metal-free-metatarsal',
+            'tactical-footwear', 'hygiene-footwear',
         ])
         ->and($tree->get(1)->children->map($handle)->all())->toBe([
             'casual-footwear', 'boots', 'sports-trainers', 'hiking-outdoor', 'wellingtons',
@@ -174,9 +178,10 @@ it('seeds the five top-level categories and 39 leaves in menu order', function (
         ])
         ->and($tree->get(3)->children->map($handle)->all())->toBe([
             'gloves', 'eye-face-protection', 'fall-protection', 'overshoes', 'hard-hats-helmets', 'hearing-protection',
-            'respiratory-protection', 'first-aid-medical', 'knives-cutting-tools', 'safety-signs', 'hygiene-skin-care-spill-control', 'other-ppe',
+            'respiratory-protection', 'first-aid-medical', 'knives-cutting-tools', 'safety-signs', 'hygiene-skin-care-spill-control', 'knee-protection',
+            'other-ppe',
         ])
-        ->and($tree->sum(fn (Collection $top): int => $top->children->count()))->toBe(39);
+        ->and($tree->sum(fn (Collection $top): int => $top->children->count()))->toBe(42);
 });
 
 it('creates both collection groups', function (): void {

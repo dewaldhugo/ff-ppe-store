@@ -82,6 +82,64 @@ Reading the PDF contents, the declaration of conformity, the user information sh
 
 None are blocking. The daily stock CSV is the newest `.csv` in the incoming folder, whatever it is called, and how it arrives is decided after the first import.
 
+## Phase 2: categories and mapper (approved and built)
+
+Built from the 226 products of the real price list. A product's leaf comes from its price list section, and where a section mixes kinds it is split by the product's own name (a strict word match, never a guess). Anything the rules do not place is drafted `unmapped_category`. The counts add up to all 226.
+
+| Price list section (products) | Leaf | Products | Rule |
+|---|---|---|---|
+| Safety Trainers (21) | `safety-trainers` | 21 | the section (composite trainers stay here: the shape wins over the material) |
+| Safety Shoes (4) | `safety-shoes` | 4 | the section |
+| Traditional Safety Footwear (15) | `safety-boots`, `safety-shoes` | 14, 1 | `Shoe` in the name goes to shoes (Madison Ladies Shoe), the rest are boots, hikers, chukkas, dealer and rigger boots |
+| Waterproof Safety Footwear (12) | `safety-boots`, `metal-free-metatarsal` | 7, 5 | `Metatarsal` or `Composite` in the name goes to metal-free and metatarsal |
+| Composite (metal-free) Safety Footwear (11) | `metal-free-metatarsal` | 11 | the section |
+| Wellingtons (3) | `safety-wellingtons` | 3 | the section |
+| Tactical Footwear (9) | **new** `tactical-footwear` | 9 | police, emergency service and ranger boots, shoes and trainers (mostly EN ISO 20347 occupational, some S3) |
+| Hygiene Safety Footwear (5) | **new** `hygiene-footwear` | 5 | food and hygiene clogs, slip-ons, lace-ups and a wellington |
+| Latex, PU, Nitrile, Cut Resistant, Waterproof, Precision, Other, Traditional and Disposable gloves (60) | `gloves` | 60 | every glove section: the tree has one `gloves` leaf and the other vendors use it the same way |
+| Waistcoats/Vests (6), Coats & Bodywarmers (12), Knitwear (10), Trousers (4) | `high-visibility` | 32 | every one is a hi-vis garment, and the contract puts a hi-vis jacket in High Visibility, not in Jackets |
+| Trousers & Shorts (2) | `trousers-shorts` | 2 | the section |
+| Disposable Coveralls (2) | `coveralls` | 2 | the section |
+| Respiratory Protection (10) | `respiratory-protection` | 10 | the section |
+| Eye Protection (10) | `eye-face-protection` | 10 | the section |
+| Ear Protection (7) | `hearing-protection` | 7 | the section |
+| Head Protection (4) | `hard-hats-helmets`, `hats-beanies-scarves` | 2, 2 | helmet and bump cap are hard hats and helmets; the woolly hat and the hi-vis beanie are hats |
+| Thermal Clothing (9) | `base-layers` 2, `jackets-fleeces` 1, `hats-beanies-scarves` 2, `gloves` 2, `socks` 1, `insoles-laces-shoe-care` 1 | 9 | by name: vest and leggings, microfleece, woolly hat and neckwarmer, the two woolly gloves, socks, foil insoles |
+| Other Protective Equipment (6) | `first-aid-medical` 2, `overshoes` 1, **new** `knee-protection` 3 | 6 | first aid kits, disposable overshoes, knee pads |
+| Other Workwear (4) | `waterproof-weather-protection` 2, `socks` 1, `other-accessories` 1 | 4 | the Cotswold waterproof jacket and trouser, the boot socks, the work belt |
+
+**Three new leaves**, created in the tree and not forced into a near one (decided):
+
+| Handle | Name | Under | Product type | Why |
+|---|---|---|---|---|
+| `tactical-footwear` | Tactical & Emergency Services Footwear | Safety Footwear | `safety-footwear` (every footwear leaf) | a separate range on Blackrock's own site (tactical, police and paramedic boots); `occupational-footwear` is too wide and holds other vendors' products |
+| `hygiene-footwear` | Hygiene Footwear | Safety Footwear | `safety-footwear` | food, healthcare and hygiene footwear is bought by a different customer than a work boot |
+| `knee-protection` | Knee Pads & Kneeling Protection | PPE & Gear | `ppe` | three Blackrock products today, and no leaf for them (`other-ppe` is the catch-all, so they would get lost in it) |
+
+Adding them touches `CategoryTree` (the tree, the order of the leaves in the menu, `LEAF_PRODUCT_TYPE` for the knee leaf), `docs/data-contract.md` ("39 leaves" becomes 42), `CatalogueFoundationSeederTest` (it asserts 39 leaves) and `catalogue:restructure-categories` (it creates a missing leaf in an existing database, as it did for the Beeswift leaves). No existing product moves.
+
+**Not done, on purpose:** splitting `gloves` into types (cut resistant, disposable, grip). That turns a leaf into a parent and every Safety Jogger and Beeswift glove would have to move. Glove type is better as a filter later.
+
+**Questions on this table**
+1. Are the three new names and positions right?
+2. Hi-vis rain jackets and trousers go to `high-visibility`, not `waterproof-weather-protection`. Agreed?
+3. 19 product names are shared by 46 products, because the same product is sold packed several ways, each packing a separate SKU with its own code: Breeze, Drift and Flow Trainer (boxed or drawstring bag), Red Sole Safety Wellington (boxed or polybag), the four Latex Gripper Glove packings (carded, polybag, box of 30 pairs, 6 pair pack) and the other grip glove ranges the same way, Dextra Touch gloves (box of 100 or carded bag of 10), the FFP2 and FFP3 respirators (single or a pack of 5, 10 or 20), and the spectacles, goggles and ear defenders (carded or polybag). The plan shows the packing in the name when two products would otherwise share one (`Breeze Trainer (boxed)`, `Latex Gripper Glove (6 pair pack)`). Is that right, or should the packings be one product with a pack option (a larger change: a new product option)?
+4. For a respirator pack (`20pk`) or a box of 100 gloves, is the price per pack or per item? You said gloves are priced per pair; the respirator packs have a purchase multiple of 1, so I assume the price is for the whole pack.
+
+## Phase 2 result (15 December 2026, real files)
+
+`BlackrockMapper` (`app/Domain/VendorSync/Blackrock`, bound as `vendorsync.mapper.BR`, categories in `vendorsync.blackrock.categories`) run on the two real files: 226 products, 1,985 variants (the 1,987 SKUs less the two duplicate colour and size pairs, reported and skipped), 0 errors, 0 draft reasons (no unmapped section, no unreadable size, no missing price), no two products with the same name. The category counts are the table above (62 gloves are the 60 in the glove sections and the two woolly gloves from Thermal Clothing).
+
+Decisions that went into it:
+- The three new leaves (`tactical-footwear`, `hygiene-footwear`, `knee-protection`) are in `CategoryTree`, `docs/data-contract.md` (42 leaves), the foundation seeder test and the cart complement rules (`knee-protection` goes with trousers, gloves and boots; footwear leaves need none). An existing database gets them from `CatalogueFoundationSeeder` and their menu position from `catalogue:restructure-categories`, as for the Beeswift leaves.
+- Open questions 3 and 4 above were left at the stated defaults: the packing is shown in the name only when the source finds two products with one name (`Breeze Trainer (boxed)`, payload key `sharedName`), and a pack or box is priced per pack as the price list gives it. The purchase multiple is not used.
+- Every variant is `standard` rated (flat 20%); there is no RRP, so no compare price and no `cost_at_or_above_rrp`.
+- Trousers join the leg to the waist (`32 Regular`), sorted by waist then leg. Glove sizes lose their leading zero (`08` is `8`), the same as the other vendors' gloves. A row with no size is One Size.
+- Colour is written with capitals (`black/grey` is `Black/Grey`); no colour is `Standard`.
+- No description, safety class, feature, image or video yet: those are phases 3 to 5. An imported product is drafted `no_image` by the writer until phase 4.
+
+Tests are in `tests/Feature/VendorSync/BlackrockMapperTest.php` (written, not run by me).
+
 ## Phase 1 result (15 December 2026, real files)
 
 `BlackrockSource` run on the two real files: 460 records. 226 products with 1,987 SKUs, 196 `not_priced` and 38 `repack_of_priced` stock rows (out of scope), 0 errors, 23 priced SKUs with no stock row, 57 SKUs with no size (one size items: respirators, ear defenders, traditional gloves). No product spans two price list sections and no two products share an external ID.

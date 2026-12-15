@@ -28,6 +28,8 @@ final class CategoryTree
                 'safety-wellingtons' => ['Safety Wellingtons', []],
                 'occupational-footwear' => ['Occupational Footwear', []],
                 'metal-free-metatarsal' => ['Metal-Free & Metatarsal', []],
+                'tactical-footwear' => ['Tactical & Emergency Services Footwear', []],
+                'hygiene-footwear' => ['Hygiene Footwear', []],
             ]],
             'non-safety-footwear' => ['Non-Safety Footwear', [
                 'casual-footwear' => ['Casual, Formal & Work Shoes', []],
@@ -60,6 +62,7 @@ final class CategoryTree
                 'knives-cutting-tools' => ['Knives & Cutting Tools', []],
                 'safety-signs' => ['Safety Signs', []],
                 'hygiene-skin-care-spill-control' => ['Hygiene, Skin Care & Spill Control', []],
+                'knee-protection' => ['Knee Pads & Kneeling Protection', []],
                 'other-ppe' => ['Other PPE', []],
             ]],
             'accessories' => ['Accessories', [
@@ -210,6 +213,7 @@ final class CategoryTree
         'knives-cutting-tools' => 'ppe',
         'safety-signs' => 'ppe',
         'hygiene-skin-care-spill-control' => 'ppe',
+        'knee-protection' => 'ppe',
         'other-ppe' => 'ppe',
         'socks' => 'accessories',
         'hats-beanies-scarves' => 'accessories',

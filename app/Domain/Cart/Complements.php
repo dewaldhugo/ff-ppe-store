@@ -40,6 +40,7 @@ final class Complements
         'fall-protection' => ['hard-hats-helmets', 'gloves', 'safety-boots'],
         'overshoes' => ['safety-boots', 'socks'],
         'first-aid-medical' => ['gloves', 'eye-face-protection'],
+        'knee-protection' => ['trousers-shorts', 'gloves', 'safety-boots'],
         'other-ppe' => ['gloves', 'eye-face-protection'],
         'socks' => ['insoles-laces-shoe-care', 'safety-boots', 'safety-shoes'],
         'hats-beanies-scarves' => ['gloves', 'jackets-fleeces', 'socks'],

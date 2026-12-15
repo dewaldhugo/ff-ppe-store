@@ -236,6 +236,20 @@ describe('the description parser', function (): void {
 });
 
 describe('the Blackrock source', function (): void {
+    it('flags a product whose name another product shares, so the mapper can show how it is packed', function (): void {
+        $directory = brFolder();
+        brFiles($directory, [
+            'Safety Trainers',
+            brPriceRow(['Description' => 'Breeze Trainer - Size 03 (Euro 36) - boxed', 'Product code' => 'BZ1']),
+            brPriceRow(['Description' => 'Breeze Trainer - Size 03 (Euro 36) - drawstring bag', 'Product code' => 'BZ2']),
+            brPriceRow(['Description' => 'Carson Composite Trainer - Size 08 (Euro 42)', 'Product code' => 'CF1008']),
+        ], [brStockRow()]);
+
+        $flags = collect(brRecords())->mapWithKeys(fn ($record): array => [$record->externalId => $record->payload['sharedName'] ?? null])->all();
+
+        expect($flags)->toBe(['breeze-trainer-boxed' => true, 'breeze-trainer-drawstring-bag' => true, 'carson-composite-trainer' => false]);
+    });
+
     it('groups the Blackrock rows into products, each SKU with its parsed parts, its section and its stock row', function (): void {
         $directory = brFolder();
         brFiles($directory, [

@@ -13,12 +13,12 @@ namespace App\Domain\VendorSync\Blackrock;
  *
  * A source record is one product: the price list rows that share a product name (and packaging). Its payload is
  *
- *     ['stem' => 'Carson Composite Trainer', 'packaging' => null, 'sections' => ['Composite (metal-free) Safety Footwear'],
+ *     ['stem' => 'Carson Composite Trainer', 'packaging' => null, 'sharedName' => false, 'sections' => ['Composite (metal-free) Safety Footwear'],
  *      'rows' => [ ['item' => 'CF1008', 'description' => 'Carson Composite Trainer - Size 08 (Euro 42)', 'barcode' => '5019200283781',
  *                   'multiple' => '1', 'price' => '23.05', 'section' => '...', 'colour' => null, 'leg' => null, 'size' => '08 (Euro 42)',
  *                   'uk' => '08', 'eu' => '42', 'unparsed' => [], 'stock' => ['qty' => '1222', 'due' => 'Mid Dec', 'category' => 'Footwear'] or null], ... ]]
  *
- * Everything is a string, as it was read.
+ * `sharedName` is true when another product has the same stem (the same item packed another way). Everything else is a string, as it was read.
  */
 final class BlackrockColumns
 {
