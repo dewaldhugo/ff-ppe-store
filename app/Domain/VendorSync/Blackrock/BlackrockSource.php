@@ -69,7 +69,37 @@ final class BlackrockSource implements VendorSource
 
         $total = count($groups) + count($stockOnly) + count($priced['duplicates']);
 
-        return new SourceBatch($total, $this->records($groups, $stockOnly, $priced['duplicates']));
+        $matcher = new BlackrockPageMatcher($this->pages(), $this->config['page_overrides'] ?? []);
+
+        return new SourceBatch($total, $this->records($groups, $stockOnly, $priced['duplicates'], $matcher));
+    }
+
+    /**
+     * The saved website pages (`vendorsync:blackrock-pages`) by slug. No folder, or a file that is not a page, gives none: the
+     * website only adds detail, so a run never depends on it.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    private function pages(): array
+    {
+        $directory = $this->config['web']['path'] ?? null;
+        $pages = [];
+
+        if (! is_string($directory) || ! is_dir($directory)) {
+            return $pages;
+        }
+
+        foreach (glob($directory.DIRECTORY_SEPARATOR.'*.json') ?: [] as $file) {
+            $page = json_decode((string) file_get_contents($file), true);
+
+            if (is_array($page) && is_string($page['slug'] ?? null) && $page['slug'] !== '') {
+                $pages[$page['slug']] = $page;
+            }
+        }
+
+        ksort($pages);
+
+        return $pages;
     }
 
     /**
@@ -83,7 +113,7 @@ final class BlackrockSource implements VendorSource
      * @param  list<string>  $duplicates
      * @return Generator<int, RawRecord>
      */
-    private function records(array $groups, array $stockOnly, array $duplicates): Generator
+    private function records(array $groups, array $stockOnly, array $duplicates, BlackrockPageMatcher $matcher): Generator
     {
         // The same product sold packed several ways is several products with one name: the mapper tells them apart by packing.
         $names = array_count_values(array_map(fn (array $group): string => mb_strtolower($group['stem']), $groups));
@@ -91,9 +121,21 @@ final class BlackrockSource implements VendorSource
         foreach ($groups as $group) {
             $sections = array_values(array_unique(array_map(fn (array $row): string => (string) $row['section'], $group['rows'])));
 
+            $externalId = Str::slug($group['stem'].' '.($group['packaging'] ?? ''));
+            $page = $matcher->match($externalId, $group['stem'], array_map(fn (array $row): string => (string) $row['item'], $group['rows']));
+
             yield new RawRecord(
-                externalId: Str::slug($group['stem'].' '.($group['packaging'] ?? '')),
-                payload: ['stem' => $group['stem'], 'packaging' => $group['packaging'], 'sharedName' => $names[mb_strtolower($group['stem'])] > 1, 'sections' => $sections, 'rows' => $group['rows']],
+                externalId: $externalId,
+                payload: [
+                    'stem' => $group['stem'],
+                    'packaging' => $group['packaging'],
+                    'sharedName' => $names[mb_strtolower($group['stem'])] > 1,
+                    'sections' => $sections,
+                    'rows' => $group['rows'],
+                    'page' => $page['page'],
+                    'pageBy' => $page['by'],
+                    'pageIssue' => $page['issue'],
+                ],
                 name: $group['stem'],
             );
         }

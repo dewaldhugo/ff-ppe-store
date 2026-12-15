@@ -13,6 +13,7 @@ use App\Domain\VendorSync\Data\NormalisedProduct;
 use App\Domain\VendorSync\Data\NormalisedVariant;
 use App\Domain\VendorSync\Data\RawRecord;
 use App\Domain\VendorSync\Import\DraftReason;
+use App\Domain\VendorSync\Normalisers\Features;
 use App\Domain\VendorSync\Normalisers\Money;
 use App\Domain\VendorSync\Normalisers\PriceCalculator;
 use App\Domain\VendorSync\Support\SkuIssues;
@@ -21,8 +22,9 @@ use App\Domain\VendorSync\Support\SkuIssues;
  * Maps one Blackrock source record (BlackrockColumns describes its payload) to a normalised product. The record is the rows of
  * the price list that share a product name and packing; each row is a colour and size variant.
  *
- * What it does, from the price list alone (the website enrichment is a later phase, so there is no description, safety class,
- * feature, image or video yet):
+ * What it does. The price list gives the product, its variants and its price; the website page, when the source found one for the
+ * product (BlackrockPageMatcher), adds the description, the key points and, on footwear, the safety class, features, standards and
+ * toe cap (no image or video yet):
  * - The category is the price list section, split by the product's name where a section mixes kinds (`vendorsync.blackrock.categories`).
  *   A section the config does not place drafts the product (`unmapped_category`).
  * - Footwear is sized on the shoe scale (UK size, with the EU size the description states). Everything else is a garment size, kept as
@@ -48,6 +50,7 @@ final readonly class BlackrockMapper implements VendorMapper
      */
     public function __construct(
         private array $config,
+        private Features $features,
         private PriceCalculator $prices,
     ) {}
 
@@ -82,6 +85,15 @@ final readonly class BlackrockMapper implements VendorMapper
             $messages[] = "{$label}: section '{$section}' does not place this product in a collection (draft reason unmapped_category).";
         }
 
+        $page = is_array($record->payload['page'] ?? null) ? $record->payload['page'] : null;
+        $isSafetyFootwear = $collection !== null && (CategoryTree::parents()[$collection] ?? null) === 'safety-footwear';
+        $facts[] = ['website_page', $page === null ? 'none' : (string) ($record->payload['pageBy'] ?? 'matched')];
+
+        if (is_string($record->payload['pageIssue'] ?? null)) {
+            $messages[] = "{$label}: not enriched from the website, {$record->payload['pageIssue']}.";
+            $facts[] = ['page_issue', $record->payload['pageIssue']];
+        }
+
         $stats = ['unknown_sizes' => 0];
         $variants = [];
 
@@ -103,6 +115,8 @@ final readonly class BlackrockMapper implements VendorMapper
             $messages[] = "{$label}: nothing can be sold at a price (draft reason ".end($draftReasons).').';
         }
 
+        $enrichment = $this->enrichment($page, $isSafetyFootwear, $facts);
+
         return MappingResult::product(new NormalisedProduct(
             vendorCode: self::VENDOR_CODE,
             vendorProductId: $record->externalId,
@@ -112,12 +126,12 @@ final readonly class BlackrockMapper implements VendorMapper
             name: $name,
             title: null,
             shortDescription: null,
-            description: null,
-            keyPoints: [],
-            safetyClass: null,
-            features: [],
-            standards: [],
-            toecap: null,
+            description: $enrichment['description'],
+            keyPoints: $enrichment['keyPoints'],
+            safetyClass: $enrichment['safetyClass'],
+            features: $enrichment['features'],
+            standards: $enrichment['standards'],
+            toecap: $enrichment['toecap'],
             midsole: null,
             outsole: null,
             upper: null,
@@ -138,6 +152,85 @@ final readonly class BlackrockMapper implements VendorMapper
             variants: $variants,
             images: [],
         ), $messages, $facts);
+    }
+
+    /**
+     * What the website page adds. Nothing without a page. The description and key points are the page's own words; the safety class,
+     * features, standards and toe cap are read from its rating line and feature labels, on safety footwear only (as for the other
+     * vendors), and only what the page states. A feature label with no contract code is kept as a key point and reported.
+     *
+     * @param  ?array<string, mixed>  $page
+     * @param  list<array{0: string, 1: string}>  $facts
+     * @return array{description: ?string, keyPoints: list<string>, safetyClass: ?string, features: list<string>, standards: list<string>, toecap: ?string}
+     */
+    private function enrichment(?array $page, bool $isSafetyFootwear, array &$facts): array
+    {
+        $none = ['description' => null, 'keyPoints' => [], 'safetyClass' => null, 'features' => [], 'standards' => [], 'toecap' => null];
+
+        if ($page === null) {
+            return $none;
+        }
+
+        $rating = $this->text($page['rating'] ?? null);
+        $rating = $rating !== null && preg_match('/^n\/?a$/i', $rating) === 1 ? null : $rating;
+
+        // The "Safety rating ..." bullet is the rating line again, which has its own block on the product page.
+        $keyPoints = array_values(array_filter(
+            array_map(strval(...), (array) ($page['bullets'] ?? [])),
+            fn (string $bullet): bool => preg_match('/^safety rating/i', $bullet) !== 1,
+        ));
+
+        $codes = $isSafetyFootwear ? BlackrockFootwear::features($rating) : [];
+        $structural = array_map('mb_strtolower', $this->config['structural_labels'] ?? []);
+        $ignored = array_map('mb_strtolower', $this->config['ignored_labels'] ?? []);
+        $hasToeCap = false;
+
+        foreach ((array) ($page['features'] ?? []) as $feature) {
+            $label = $this->text($feature['label'] ?? null);
+
+            if ($label === null || in_array(mb_strtolower($label), $ignored, true)) {
+                continue;
+            }
+
+            if (mb_strtolower($label) === 'toe cap') {
+                $hasToeCap = true;
+            }
+
+            if (in_array(mb_strtolower($label), $structural, true)) {
+                continue;
+            }
+
+            $code = $this->config['feature_labels'][$label] ?? null;
+
+            if ($isSafetyFootwear && is_string($code)) {
+                $codes[] = $code;
+
+                continue;
+            }
+
+            $facts[] = ['unmapped_feature_label', $label];
+
+            if (! in_array(mb_strtolower($label), array_map('mb_strtolower', $keyPoints), true)) {
+                $keyPoints[] = $label;
+            }
+        }
+
+        [$features, $unknown] = $this->features->normalise(BlackrockFootwear::withoutRedundantSlip($codes));
+
+        foreach ($unknown as $code) {
+            $facts[] = ['unknown_feature', $code];
+        }
+
+        $text = implode(' ', [...array_map(strval(...), (array) ($page['bullets'] ?? [])), (string) ($page['description'] ?? '')]);
+
+        return [
+            'description' => $this->text($page['description'] ?? null),
+            'keyPoints' => array_slice($keyPoints, 0, 10),
+            'safetyClass' => $isSafetyFootwear ? BlackrockFootwear::safetyClass($rating) : null,
+            'features' => $features,
+            'standards' => $isSafetyFootwear ? BlackrockFootwear::standards($rating) : [],
+            'toecap' => $isSafetyFootwear && $hasToeCap ? BlackrockFootwear::toecap($text) : null,
+        ];
     }
 
     /**

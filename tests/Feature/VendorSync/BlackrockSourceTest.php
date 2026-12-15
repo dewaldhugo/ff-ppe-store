@@ -145,6 +145,8 @@ function brFolder(): string
     File::ensureDirectoryExists($directory);
     config()->set('vendorsync.blackrock.incoming_path', $directory);
     config()->set('vendorsync.blackrock.max_age_hours', 0);
+    config()->set('vendorsync.blackrock.web.path', $directory.DIRECTORY_SEPARATOR.'web');
+    config()->set('vendorsync.blackrock.page_overrides', []);
 
     return $directory;
 }
@@ -248,6 +250,27 @@ describe('the Blackrock source', function (): void {
         $flags = collect(brRecords())->mapWithKeys(fn ($record): array => [$record->externalId => $record->payload['sharedName'] ?? null])->all();
 
         expect($flags)->toBe(['breeze-trainer-boxed' => true, 'breeze-trainer-drawstring-bag' => true, 'carson-composite-trainer' => false]);
+    });
+
+    it('attaches the saved website page whose code fits the product, and none when there is no snapshot', function (): void {
+        $directory = brFolder();
+        brFiles($directory, [
+            'Composite (metal-free) Safety Footwear',
+            brPriceRow(['Description' => 'Carson Composite Trainer - Size 02 (Euro 35)', 'Product code' => 'CF1002']),
+            brPriceRow(['Description' => 'Carson Composite Trainer - Size 03 (Euro 36)', 'Product code' => 'CF1003']),
+        ], [brStockRow()]);
+
+        expect(brRecords()[0]->payload['page'])->toBeNull()->and(brRecords()[0]->payload['pageBy'])->toBeNull();
+
+        File::ensureDirectoryExists($directory.DIRECTORY_SEPARATOR.'web');
+        file_put_contents($directory.DIRECTORY_SEPARATOR.'web'.DIRECTORY_SEPARATOR.'carson-composite-safety-trainer.json', json_encode(['slug' => 'carson-composite-safety-trainer', 'title' => 'Carson Composite Trainer', 'code' => 'CF10']));
+        file_put_contents($directory.DIRECTORY_SEPARATOR.'web'.DIRECTORY_SEPARATOR.'notes.json', 'not a page');
+
+        $record = brRecords()[0];
+
+        expect($record->payload['page']['slug'])->toBe('carson-composite-safety-trainer')
+            ->and($record->payload['pageBy'])->toBe('code')
+            ->and($record->payload['pageIssue'])->toBeNull();
     });
 
     it('groups the Blackrock rows into products, each SKU with its parsed parts, its section and its stock row', function (): void {

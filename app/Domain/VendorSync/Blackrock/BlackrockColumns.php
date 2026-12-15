@@ -18,7 +18,9 @@ namespace App\Domain\VendorSync\Blackrock;
  *                   'multiple' => '1', 'price' => '23.05', 'section' => '...', 'colour' => null, 'leg' => null, 'size' => '08 (Euro 42)',
  *                   'uk' => '08', 'eu' => '42', 'unparsed' => [], 'stock' => ['qty' => '1222', 'due' => 'Mid Dec', 'category' => 'Footwear'] or null], ... ]]
  *
- * `sharedName` is true when another product has the same stem (the same item packed another way). Everything else is a string, as it was read.
+ * `sharedName` is true when another product has the same stem (the same item packed another way). `page` is the product's website page
+ * from the snapshot (BlackrockPage), found by BlackrockPageMatcher; `pageBy` says how (`code`, `name`, `override`) and `pageIssue` why a page
+ * was not trusted. Everything else is a string, as it was read.
  */
 final class BlackrockColumns
 {

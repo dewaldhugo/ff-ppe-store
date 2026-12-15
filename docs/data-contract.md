@@ -52,7 +52,7 @@ Lunar has no handle column on tax classes, product types, tax zones or collectio
 | `title` | TranslatedText | all | Descriptive title, e.g. "Lightweight ESD Safety Shoes" |
 | `short_description` | TranslatedText | all | One or two sentences |
 | `description` | TranslatedText | all | Long description, plain text with paragraphs |
-| `safety_class` | Text | safety-footwear | Normalised, no spaces: `SB`, `SBP`, `S1`, `S1P`, `S2`, `S3`, `S7`, `OB`, `O1`, `O2`... The EN ISO 20345:2022 classes `S1PS`, `S3S` and `S7S`, the occupational class `O6`, and the EN ISO 20346 protective class `PB` are valid values. Null on a non-footwear product. |
+| `safety_class` | Text | safety-footwear | Normalised, no spaces: `SB`, `SBP`, `S1`, `S1P`, `S2`, `S3`, `S7`, `OB`, `O1`, `O2`... The EN ISO 20345:2022 classes `S1PL`, `S1PS`, `S3L`, `S3S`, `S7L` and `S7S` (the letter says a leather or a synthetic upper), the occupational class `O6`, and the EN ISO 20346 protective class `PB` are valid values. Null on a non-footwear product. |
 | `features` | ListField | safety-footwear | Normalised codes: `SRA`, `SRB`, `SRC`, `SR`, `ESD`, `CI`, `HI`, `HRO`, `WR`, `FO`, `M`, `AN`, `E`, `A`, `P`, `LG` (ladder grip), `SC` (scuff cap), `WRU` (water resistant upper), `METAL_FREE`. Empty on a non-footwear product: neither vendor's feed gives features for clothing, gloves or PPE. |
 | `standards` | ListField | all | e.g. `EN ISO 20345:2011`, `EN ISO 20345:2022`, `ASTM F2413:2024`. Empty outside footwear, for the same reason. |
 | `toecap` | Text | safety-footwear | e.g. `Nano Carbon`, `Steel`, `Composite`, `None` |

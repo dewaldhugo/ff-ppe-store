@@ -650,6 +650,44 @@ return [
         // A file dated further ahead than this is unreadable, not fresh.
         'max_future_minutes' => 60,
 
+        // The website blackrockworkwear.com adds what the two files lack (description, key points, rating, features, images, the
+        // specification PDF, a product video). `vendorsync:blackrock-pages` saves each product page as a JSON file in `path`; the
+        // catalogue run reads those files and never the website. The sitemap lists the product pages; robots.txt is respected.
+        'web' => [
+            'base_url' => 'https://blackrockworkwear.com',
+            'path' => env('VENDORSYNC_BR_WEB_PATH', storage_path('app/vendorsync/blackrock/web')),
+            // A plain, honest name for the client, with no personal details.
+            'user_agent' => 'CatalogueSync/1.0',
+            // At most one request this often, in milliseconds.
+            'throttle_ms' => 250,
+            'timeout_seconds' => 20,
+        ],
+
+        // Product external ID => page slug, to pair a product with a page the product codes and names cannot (or `false` to keep
+        // a product from being paired). Empty until a run shows a product that needs it (the run report lists the pages it did not trust).
+        'page_overrides' => [],
+
+        // Feature labels on a product page => contract feature codes (docs/data-contract.md). Footwear only. `Slip Resistant` is left
+        // out when the rating line already says SRA, SRB or SRC. A label that is not here, nor in `structural_labels` or
+        // `ignored_labels`, becomes a key point and is reported.
+        'feature_labels' => [
+            'Slip Resistant' => 'SR',
+            'Fuel Oil Resistant' => 'FO',
+            'Energy Absorbing Heel' => 'E',
+            'Metal Free' => 'METAL_FREE',
+            'Anti-static' => 'A',
+            'Water Resistant' => 'WRU',
+            'Waterproof' => 'WR',
+            'HRO Sole' => 'HRO',
+            'ESD' => 'ESD',
+        ],
+
+        // Labels that describe a part rather than a feature: the toe cap and the midsole are read from the wording instead.
+        'structural_labels' => ['Toe Cap', 'Protective Midsole'],
+
+        // Labels that say nothing about the product (the site's own tag for how a lot is packed).
+        'ignored_labels' => ['Retail Packaged'],
+
         // Price list section => collection handle. A section that mixes kinds is a list of `pattern => handle`, tried in order
         // against the product's name, with `*` for the rest (no `*` leaves an unmatched product unplaced). A section that is not
         // here drafts its products as `unmapped_category`. The new leaves (tactical-footwear, hygiene-footwear, knee-protection)

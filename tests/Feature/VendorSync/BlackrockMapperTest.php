@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 use App\Domain\Catalogue\Collections\CategoryTree;
 use App\Domain\VendorSync\Blackrock\BlackrockMapper;
+use App\Domain\VendorSync\Blackrock\BlackrockPage;
 use App\Domain\VendorSync\Data\MappingResult;
 use App\Domain\VendorSync\Data\RawRecord;
 use App\Domain\VendorSync\Import\DraftReason;
+use Tests\Support\VendorSync;
 
 /*
  * The Blackrock mapper (code BR). The rows are synthetic, in the shape BlackrockSource gives (BlackrockColumns); the real files are
@@ -293,5 +295,99 @@ describe('a record', function (): void {
 
     it('reports the section and the place it was given as a fact', function (): void {
         expect(brmMap([brmRow()])->facts)->toContain(['category', 'Safety Trainers => safety-trainers']);
+    });
+});
+
+/**
+ * @param  array<string, mixed>  $set  Page keys to change.
+ * @return array<string, mixed>
+ */
+function brmPage(string $slug, array $set = []): array
+{
+    $page = BlackrockPage::parse((string) file_get_contents(VendorSync::fixture("Blackrock/pages/{$slug}.html")), "https://blackrockworkwear.com/product/{$slug}");
+
+    return array_replace($page, $set);
+}
+
+/**
+ * @param  array<string, mixed>  $page
+ */
+function brmEnriched(array $page, string $section, string $stem, array $rowSet = [], array $payload = []): MappingResult
+{
+    return brmMap([brmRow(['section' => $section, ...$rowSet])], ['stem' => $stem, 'page' => $page, 'pageBy' => 'code', ...$payload]);
+}
+
+describe('website enrichment', function (): void {
+    it('adds the description, the key points, the class, the features, the standard and the toe cap of a footwear page', function (): void {
+        $product = brmEnriched(brmPage('carson-composite-safety-trainer'), 'Safety Trainers', 'Carson Composite Trainer')->product;
+
+        expect($product->description)->toStartWith('The Carson composite safety trainer features')
+            ->and($product->keyPoints)->toBe([
+                'Water resistant leather upper',
+                'Lightweight metal-free toe cap and protective midsole',
+                'Dual density shock absorbent, anti-slip, anti-static and fuel oil resistant PU sole',
+                'Energy absorbing heel reduces foot fatigue',
+            ])
+            ->and($product->safetyClass)->toBe('S3')
+            ->and($product->features)->toBe(['SRC', 'FO', 'E', 'METAL_FREE', 'WRU', 'A'])
+            ->and($product->standards)->toBe(['EN ISO 20345'])
+            ->and($product->toecap)->toBe('Composite');
+    });
+
+    it('keeps the class and features of an occupational boot, and a label with no code as a key point and a fact', function (): void {
+        $result = brmEnriched(brmPage('tactical-ranger-hiker'), 'Tactical Footwear', 'Tactical Ranger Hiker');
+        $product = $result->product;
+
+        expect($product->collections)->toBe(['tactical-footwear'])
+            ->and($product->safetyClass)->toBe('O3')
+            ->and($product->features)->toBe(['WR', 'FO', 'HRO', 'SRC', 'E', 'METAL_FREE', 'A'])
+            ->and($product->standards)->toBe(['EN ISO 20347'])
+            ->and($product->toecap)->toBeNull()
+            ->and($product->keyPoints)->toContain('HSL Grip Rated')
+            ->and($result->facts)->toContain(['unmapped_feature_label', 'HSL Grip Rated']);
+    });
+
+    it('reads the description and key points of a page that is not footwear, and nothing of the footwear fields', function (): void {
+        $product = brmEnriched(brmPage('long-sleeve-hi-vis-vest'), 'Waistcoats/Vests', 'Hi-Vis Long Sleeve Waistcoat', ['size' => 'M', 'uk' => null, 'eu' => null, 'colour' => 'Yellow'])->product;
+
+        expect($product->description)->toStartWith("Blackrock's Long Sleeve Hi Vis Vest")
+            ->and($product->safetyClass)->toBeNull()
+            ->and($product->features)->toBe([])
+            ->and($product->standards)->toBe([])
+            ->and($product->toecap)->toBeNull()
+            ->and($product->keyPoints)->toContain('Rail Industry Standard');
+    });
+
+    it('leaves out a label that says nothing about the product', function (): void {
+        $product = brmEnriched(brmPage('folding-ear-defender---packaged'), 'Ear Protection', 'Folding Ear Defender', ['size' => null, 'uk' => null, 'eu' => null])->product;
+
+        expect($product->keyPoints)->not->toContain('Retail Packaged');
+    });
+
+    it('takes no class from a rating that says n/a, and no more than ten key points', function (): void {
+        $page = brmPage('carson-composite-safety-trainer', ['rating' => 'n/a', 'bullets' => array_map(fn (int $i): string => "Point {$i}", range(1, 14))]);
+        $product = brmEnriched($page, 'Safety Trainers', 'Carson Composite Trainer')->product;
+
+        expect($product->safetyClass)->toBeNull()
+            ->and($product->standards)->toBe([])
+            ->and($product->keyPoints)->toHaveCount(10);
+    });
+
+    it('enriches nothing without a page, and says so', function (): void {
+        $result = brmMap([brmRow()]);
+
+        expect($result->product->description)->toBeNull()
+            ->and($result->product->keyPoints)->toBe([])
+            ->and($result->product->safetyClass)->toBeNull()
+            ->and($result->facts)->toContain(['website_page', 'none']);
+    });
+
+    it('reports a page it did not trust, and imports the product as normal', function (): void {
+        $result = brmMap([brmRow()], ['page' => null, 'pageBy' => null, 'pageIssue' => 'the product code CF41 fits two pages']);
+
+        expect($result->product->variants)->toHaveCount(1)
+            ->and($result->product->description)->toBeNull()
+            ->and(implode(' ', $result->messages))->toContain('not enriched from the website, the product code CF41 fits two pages')
+            ->and($result->facts)->toContain(['page_issue', 'the product code CF41 fits two pages']);
     });
 });
