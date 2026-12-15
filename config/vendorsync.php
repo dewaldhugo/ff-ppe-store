@@ -123,6 +123,14 @@ return [
             // flat placeholder quantity below, not a real feed, so the buffer is 0.
             'stock_authority' => 'placeholder',
         ],
+        'BR' => [
+            'name' => 'Blackrock',
+            'markup' => null,
+            'stock_buffer' => 1,
+            // Stock comes with the files the catalogue run reads. When the daily stock report gets its own command
+            // (`vendorsync:stock BR`, prompts/vendorsync-blackrock.md) this becomes `feed`.
+            'stock_authority' => 'catalogue',
+        ],
     ],
 
     // The feature codes of the data contract. Anything else is dropped and
@@ -624,6 +632,23 @@ return [
             'EN', 'ISO', 'PPE', 'PVC', 'PU', 'TPU', 'FR', 'AS', 'ARC', 'HV', 'ESD', 'FFP1', 'FFP2', 'FFP3', 'UV', 'LED', 'AED',
             'CPR', 'JCB', 'ANSI', 'CE', 'RIS', 'UK', 'EU', 'USB', 'PP', 'PE', 'PK', 'XL', 'XXL', 'S1', 'S1P', 'S2', 'S3', 'SB',
         ],
+    ],
+
+    // Blackrock (BR), the workwear brand of Rodo Ltd. Two files describe the range and are joined on the item number: the
+    // customer price list (Excel, every Rodo brand in one sheet, only Blackrock is read) and the stock report (CSV). The public
+    // website adds product detail later (prompts/vendorsync-blackrock.md); the files are all this source reads.
+    'blackrock' => [
+        // Where the two files are read from: the newest .xlsx (price list) and the newest .csv (stock report). They stay where
+        // they are after a run; whatever puts them here replaces them. How they arrive is decided after the first import.
+        'incoming_path' => env('VENDORSYNC_BR_INCOMING_PATH', storage_path('app/vendorsync/blackrock/incoming')),
+
+        // A stock report whose modified time is older than this many hours aborts the run. 0 switches the check off (the
+        // default, because a copied file's time says nothing until the step that delivers the files sets it). The price list
+        // is not checked: it is sent when Rodo reprices, not daily.
+        'max_age_hours' => (int) env('VENDORSYNC_BR_MAX_AGE_HOURS', 0),
+
+        // A file dated further ahead than this is unreadable, not fresh.
+        'max_future_minutes' => 60,
     ],
 
     // Stanley (ST), supplied by Work In Progress Ltd (the UK Stanley Black & Decker licensee), imported once from a wholesale

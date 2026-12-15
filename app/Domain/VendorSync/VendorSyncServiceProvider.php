@@ -6,6 +6,7 @@ namespace App\Domain\VendorSync;
 
 use App\Domain\VendorSync\Beeswift\BeeswiftMapper;
 use App\Domain\VendorSync\Beeswift\BeeswiftSource;
+use App\Domain\VendorSync\Blackrock\BlackrockSource;
 use App\Domain\VendorSync\Console\CatalogueCommand;
 use App\Domain\VendorSync\Console\ImagesCommand;
 use App\Domain\VendorSync\Console\MergeSplitsCommand;
@@ -109,6 +110,9 @@ final class VendorSyncServiceProvider extends ServiceProvider
             $app->make(Features::class),
             PricingRules::calculator('BS'),
         ));
+
+        // Blackrock. The source reads the two files from a local folder. Its mapper is bound with the next phase.
+        $this->app->bind('vendorsync.source.BR', fn (): BlackrockSource => new BlackrockSource(config('vendorsync.blackrock')));
 
         // Stanley. One workbook, read once for a one-off import; the source reads it from a local folder like Beeswift's.
         $this->app->bind('vendorsync.source.ST', fn (): StanleySource => new StanleySource(config('vendorsync.stanley')));
