@@ -1057,7 +1057,7 @@ return [
         // object-bottom): the margins are CSS, not part of the stored file, and a change to them needs no new import. The subject
         // is found by SubjectAligner (the non-transparent area, or what differs from the corner colour on an opaque photo).
         'align' => [
-            'vendors' => ['SJ', 'FS', 'BS', 'ST'],
+            'vendors' => ['SJ', 'FS', 'BS', 'ST', 'BR'],
             // Only products in these categories (contract handles); an empty list is every category, which is what is wanted: the
             // main image of every product of every listed vendor is cropped and has its plain background cut out. A top level category
             // means all the categories under it (products are in the leaves), so ['safety-footwear'] limits it to safety footwear.

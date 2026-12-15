@@ -129,12 +129,18 @@ final readonly class BlackrockPageMatcher
         $count = 0;
 
         foreach ($items as $item) {
-            if ($item === $code || (str_starts_with($item, $code) && preg_match(self::SIZE_SUFFIX, substr($item, strlen($code))) === 1)) {
+            if (self::belongsTo($code, $item)) {
                 $count++;
             }
         }
 
         return $count;
+    }
+
+    /** Whether a SKU is a code, or a code and a size. */
+    public static function belongsTo(string $code, string $sku): bool
+    {
+        return $code !== '' && ($sku === $code || (str_starts_with($sku, $code) && preg_match(self::SIZE_SUFFIX, substr($sku, strlen($code))) === 1));
     }
 
     private function sharesAWord(string $a, string $b): bool

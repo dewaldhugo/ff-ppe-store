@@ -391,3 +391,75 @@ describe('website enrichment', function (): void {
             ->and($result->facts)->toContain(['page_issue', 'the product code CF41 fits two pages']);
     });
 });
+
+describe('pictures', function (): void {
+    /**
+     * @param  list<array{0: string, 1: ?string}>  $pictures  `[file name or alt text, ...]` as `[url path, name]`.
+     * @return array<string, mixed>
+     */
+    function brmPictures(array $pictures): array
+    {
+        return ['images' => array_map(fn (array $picture): array => ['url' => 'https://blackrockworkwear.com/storage/app/uploads/public/'.$picture[0], 'name' => $picture[1], 'fallback' => null], $pictures)];
+    }
+
+    it('gives every picture of a one colour product to that colour, the first as the main picture', function (): void {
+        $images = brmEnriched(brmPage('carson-composite-safety-trainer'), 'Safety Trainers', 'Carson Composite Trainer')->product->images;
+
+        expect($images)->toHaveCount(14)
+            ->and($images[0]->colour)->toBe('Standard')
+            ->and($images[0]->role)->toBe('main')
+            ->and($images[1]->role)->toBe('detail')
+            ->and(array_unique(array_map(fn ($image): string => $image->colour, $images)))->toBe(['Standard'])
+            ->and($images[0]->url)->toStartWith('https://blackrockworkwear.com/storage/app/uploads/public/')
+            ->and($images[0]->fallbackUrl)->toStartWith('https://blackrockworkwear.com/storage/temp/');
+    });
+
+    it('places the pictures of a product in several colours by the colour in the alt text, then by the code in the file name', function (): void {
+        $rows = [
+            brmRow(['item' => 'CF3202', 'colour' => 'Black/Grey']),
+            brmRow(['item' => 'CF3302', 'colour' => 'Black/Yellow']),
+        ];
+        $page = brmPictures([['a.jpg', 'Black/Grey'], ['b.jpg', 'CF32_01.jpg'], ['c.jpg', 'CF33_01.jpg'], ['d.jpg', 'CF32_02.jpg'], ['e.jpg', 'black/yellow']]);
+        $images = brmMap($rows, ['stem' => 'Austin Composite Trainer', 'page' => $page, 'pageBy' => 'code'])->product->images;
+
+        expect(array_map(fn ($image): string => basename($image->url).' '.$image->colour.' '.$image->role, $images))->toBe([
+            'a.jpg Black/Grey main',
+            'b.jpg Black/Grey detail',
+            'c.jpg Black/Yellow main',
+            'd.jpg Black/Grey detail',
+            'e.jpg Black/Yellow detail',
+        ]);
+    });
+
+    it('leaves out a picture it cannot place and reports it, and a small thumb crop without a word', function (): void {
+        $rows = [brmRow(['item' => 'CF3202', 'colour' => 'Black/Grey']), brmRow(['item' => 'CF3302', 'colour' => 'Black/Yellow'])];
+        $page = brmPictures([['a.jpg', 'Black/Grey'], ['x.jpg', null], ['y.jpg', 'XX99_01.jpg'], ['t.jpg', 'thumb_17970_100_100_0_0_crop.jpg']]);
+        $result = brmMap($rows, ['stem' => 'Austin Composite Trainer', 'page' => $page, 'pageBy' => 'code']);
+
+        expect($result->product->images)->toHaveCount(1)
+            ->and($result->facts)->toContain(['unplaced_image', 'XX99_01.jpg'])
+            ->and($result->facts)->toContain(['unplaced_image', 'https://blackrockworkwear.com/storage/app/uploads/public/x.jpg'])
+            ->and(array_filter($result->facts, fn (array $fact): bool => str_contains($fact[1], 'thumb_')))->toBe([]);
+    });
+
+    it('does not place a picture whose code fits SKUs of two colours', function (): void {
+        $rows = [brmRow(['item' => 'CF3202', 'colour' => 'Black/Grey']), brmRow(['item' => 'CF3203', 'colour' => 'Black/Yellow'])];
+        $page = brmPictures([['a.jpg', 'CF32_01.jpg']]);
+
+        expect(brmMap($rows, ['stem' => 'Austin Composite Trainer', 'page' => $page, 'pageBy' => 'code'])->product->images)->toBe([]);
+    });
+
+    it('lists a picture once', function (): void {
+        $page = brmPictures([['a.jpg', 'CF10_01.jpg'], ['a.jpg', 'CF10_01.jpg']]);
+
+        expect(brmMap([brmRow()], ['page' => $page, 'pageBy' => 'code'])->product->images)->toHaveCount(1);
+    });
+
+    it('has no pictures without a page', function (): void {
+        expect(brmMap([brmRow()])->product->images)->toBe([]);
+    });
+
+    it('is one of the vendors whose main pictures are cropped to their subject', function (): void {
+        expect(config('vendorsync.images.align.vendors'))->toContain('BR');
+    });
+});

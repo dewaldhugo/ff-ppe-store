@@ -9,6 +9,7 @@ use App\Domain\Catalogue\Options\GarmentSizes;
 use App\Domain\Catalogue\Options\ShoeSizes;
 use App\Domain\VendorSync\Contracts\VendorMapper;
 use App\Domain\VendorSync\Data\MappingResult;
+use App\Domain\VendorSync\Data\NormalisedImage;
 use App\Domain\VendorSync\Data\NormalisedProduct;
 use App\Domain\VendorSync\Data\NormalisedVariant;
 use App\Domain\VendorSync\Data\RawRecord;
@@ -150,7 +151,7 @@ final readonly class BlackrockMapper implements VendorMapper
             commodityCode: null,
             relatedVendorProductIds: [],
             variants: $variants,
-            images: [],
+            images: $this->images($page, $variants, $facts),
         ), $messages, $facts);
     }
 
@@ -231,6 +232,92 @@ final readonly class BlackrockMapper implements VendorMapper
             'standards' => $isSafetyFootwear ? BlackrockFootwear::standards($rating) : [],
             'toecap' => $isSafetyFootwear && $hasToeCap ? BlackrockFootwear::toecap($text) : null,
         ];
+    }
+
+    /**
+     * The page's pictures, each given to the colour it shows, the first of each colour as its main picture and the rest as detail.
+     *
+     * A product of one colour owns every picture. For several colours a picture is placed by (1) its alt text when that is a colour of
+     * the product (the page's main picture is named after its colour), then (2) the front of its file name (`CF33_02.jpg` is the code
+     * `CF33`, the front of that colour's SKUs). A picture that neither places, such as a 100 px `thumb_` crop, is left out and reported:
+     * it is never given to a colour on a guess.
+     *
+     * @param  ?array<string, mixed>  $page
+     * @param  list<NormalisedVariant>  $variants
+     * @param  list<array{0: string, 1: string}>  $facts
+     * @return list<NormalisedImage>
+     */
+    private function images(?array $page, array $variants, array &$facts): array
+    {
+        if ($page === null || $variants === []) {
+            return [];
+        }
+
+        $colours = array_values(array_unique(array_map(fn (NormalisedVariant $variant): string => $variant->colour, $variants)));
+        $images = [];
+        $seen = [];
+        $hasMain = [];
+
+        foreach ((array) ($page['images'] ?? []) as $image) {
+            $url = $this->text($image['url'] ?? null);
+            $name = $this->text($image['name'] ?? null);
+
+            if ($url === null || ($name !== null && preg_match('/^thumb_/i', $name) === 1)) {
+                continue;
+            }
+
+            $colour = count($colours) === 1 ? $colours[0] : $this->pictureColour($name, $colours, $variants);
+
+            if ($colour === null) {
+                $facts[] = ['unplaced_image', $name ?? $url];
+
+                continue;
+            }
+
+            if (isset($seen[$url.'|'.$colour])) {
+                continue;
+            }
+
+            $seen[$url.'|'.$colour] = true;
+            $fallback = $this->text($image['fallback'] ?? null);
+            $images[] = new NormalisedImage(
+                $url,
+                $colour,
+                isset($hasMain[$colour]) ? 'detail' : 'main',
+                $fallback !== $url ? $fallback : null,
+            );
+            $hasMain[$colour] = true;
+        }
+
+        return $images;
+    }
+
+    /**
+     * @param  list<string>  $colours
+     * @param  list<NormalisedVariant>  $variants
+     */
+    private function pictureColour(?string $name, array $colours, array $variants): ?string
+    {
+        if ($name === null) {
+            return null;
+        }
+
+        foreach ($colours as $colour) {
+            if (strcasecmp($colour, $name) === 0) {
+                return $colour;
+            }
+        }
+
+        $code = (string) strstr($name, '_', true);
+        $shown = [];
+
+        foreach ($variants as $variant) {
+            if (BlackrockPageMatcher::belongsTo($code, $variant->vendorSku)) {
+                $shown[$variant->colour] = true;
+            }
+        }
+
+        return count($shown) === 1 ? (string) array_key_first($shown) : null;
     }
 
     /**
