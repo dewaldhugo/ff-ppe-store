@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use App\Models\StorefrontBrand;
+use Database\Seeders\StorefrontBrandSeeder;
+use Lunar\Models\Brand;
 use Tests\Support\SearchIndex;
 
 beforeEach(function (): void {
@@ -205,4 +207,16 @@ it('has brand logos on a transparent background, so the card shows behind them',
     }
 
     expect($opaque)->toBe([]);
+});
+
+it('has a Blackrock brand record that covers the Lunar brand the importer creates, with no logo until a usable file is added', function (): void {
+    Brand::query()->firstOrCreate(['name' => 'Blackrock']);
+
+    (new StorefrontBrandSeeder)->run();
+
+    $brand = StorefrontBrand::query()->where('slug', 'blackrock')->sole();
+
+    expect($brand->name)->toBe('Blackrock')
+        ->and($brand->logo_path)->toBeNull()
+        ->and($brand->members->pluck('name')->all())->toBe(['Blackrock']);
 });

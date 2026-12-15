@@ -87,6 +87,8 @@ return [
             'SJ' => ['uk', 'eu'],
             'BS' => ['uk', 'eu'],
             'FS' => ['uk'],
+            // Blackrock: UK only (Rodo's decision for this import).
+            'BR' => ['uk'],
         ],
         'default' => ['uk'],
     ],

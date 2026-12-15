@@ -21,7 +21,8 @@ it('puts Safety Jogger and Beeswift in the UK and the EU, and Footsure in the UK
 
     expect($markets->forSku('SJ-1492552'))->toBe(['uk', 'eu'])
         ->and($markets->forSku('BS-SFTGRABL46T'))->toBe(['uk', 'eu'])
-        ->and($markets->forSku('FS-00052-00095-09'))->toBe(['uk']);
+        ->and($markets->forSku('FS-00052-00095-09'))->toBe(['uk'])
+        ->and($markets->forSku('BR-CF1008'))->toBe(['uk']);
 });
 
 it('is UK only for anything it does not recognise: an unknown vendor, no vendor code, a blank SKU', function (string $sku): void {

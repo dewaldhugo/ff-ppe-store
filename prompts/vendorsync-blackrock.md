@@ -150,6 +150,12 @@ I looked at six of the website's photos (the Carson trainer, a hi-vis vest, a cu
 
 Tests: `BlackrockMapperTest.php` (the `pictures` group), written, not run by me.
 
+## Phase 7: docs and touchpoints (built)
+
+- `docs/vendorsync.md` has a Blackrock section (files, records, price and VAT, stock, categories, sizes, snapshot, images, sheet and video, brand); `docs/launch-checklist.md` has a "Release: Blackrock (BR) import" run order; `docs/cart.md` says Blackrock ships to the UK only; `CLAUDE.md` points at the Blackrock docs; `config/store.php` markets has `'BR' => ['uk']` (`ShipsToTest`); the data contract was updated in phases 2 and 5.
+- **Brand record.** `StorefrontBrandSeeder` has `blackrock` ('Blackrock', covering the Lunar brand of the same name, the one the importer creates), with no logo, so its tile shows a monogram (test in `BrandsPageTest`).
+- **The logo is not added (decided: monogram for now).** I looked at the two logo files on blackrockworkwear.com. The header logo (`storage/temp/public/3fe/274/148/6a9e97af60708446531055__4000.png`, 4000 x 2857) is a crimson hexagon and a **white** BLACKROCK wordmark on a transparent background: it is made for the site's dark header and is invisible on a white tile or on the product page. The footer file (236 x 188) is the hexagon with a white B inside. Neither can be used as it is, and recolouring the wordmark would alter the brand's logo, which was ruled out (taken from the site, never drawn or invented). Decision: the tile keeps its monogram. To add a logo later: a dark or full colour file from Rodo in `public/images/brands`, its path in the `blackrock` row of `StorefrontBrandSeeder`, then `php artisan catalogue:trim-brand-logos` and the seeder; or the white version on a dark tile, which needs the tiles to render `logo_background` first (a storefront change).
+
 ## Phase 6: stock feed (built)
 
 `php artisan vendorsync:stock BR` updates quantities from the newest `.csv` in the incoming folder, without reading the price list (`BlackrockStockFeed`, bound as `vendorsync.stock.BR`, run by the existing `StockSync`).

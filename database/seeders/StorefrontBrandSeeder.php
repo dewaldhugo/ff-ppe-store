@@ -127,6 +127,9 @@ final class StorefrontBrandSeeder extends Seeder
         ['b-safe', 'B-Safe', ['B-Safe'], 'images/brands/b-safe.png', null],
         ['click-medical', 'Click Medical', ['Click Medical'], 'images/brands/click-medical.png', null],
         ['beeswift', 'Beeswift', ['Beeswift'], 'images/brands/beeswift.png', null],
+        // No logo yet: the brand's own site only has a white wordmark for a dark header (prompts/vendorsync-blackrock.md). The tile
+        // shows a monogram until a usable file is added.
+        ['blackrock', 'Blackrock', ['Blackrock'], null, null],
         ['hydrowear', 'Hydrowear', ['Hydrowear'], 'images/brands/hydrowear.png', null],
         ['peltor', 'Peltor', ['Peltor'], 'images/brands/peltor.png', null],
         ['burnfree', 'BurnFree', ['BurnFree'], 'images/brands/burnfree.png', null],

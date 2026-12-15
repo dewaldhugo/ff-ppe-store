@@ -59,7 +59,7 @@ One option, `standard-delivery`, from `App\Domain\Cart\Delivery\DeliveryPolicy`:
 
 ## Where products ship
 
-Safety Jogger and Beeswift products can be delivered in the UK and the EU, Footsure products in the UK only. The store delivers to the UK only today: the delivery address is UK only, VAT and delivery are UK rules, and EU delivery is **not built**. What is built is the record of where each product can go, as the first phase of `prompts/ships-to-market.md`.
+Safety Jogger and Beeswift products can be delivered in the UK and the EU, Footsure and Blackrock products in the UK only. The store delivers to the UK only today: the delivery address is UK only, VAT and delivery are UK rules, and EU delivery is **not built**. What is built is the record of where each product can go, as the first phase of `prompts/ships-to-market.md`.
 
 - **Where it comes from.** The vendor code at the start of a product's variant SKUs (`SJ-...`, `FS-...`, fixed by the data contract), read by `App\Domain\Catalogue\Markets\ShipsTo` through the map in `config/store.php` (`markets`): `SJ` is `uk` and `eu`, `FS` is `uk`. A vendor not in the map, a SKU with no vendor code and a product with no variants are UK only, the safe default. A product whose SKUs mix vendors (it should not happen) goes only where all of them can. The storefront never reads the vendor tables for this. If one product ever needs to differ from its vendor, the map is replaced by a product attribute written by the import, and nothing downstream changes.
 - **Where it goes.** Every product document in the search index carries `ships_to` (`["uk", "eu"]` or `["uk"]`), filterable (docs/search.md, settings version 3).
