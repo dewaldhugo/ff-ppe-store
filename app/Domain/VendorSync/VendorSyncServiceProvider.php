@@ -9,6 +9,7 @@ use App\Domain\VendorSync\Beeswift\BeeswiftSource;
 use App\Domain\VendorSync\Blackrock\BlackrockMapper;
 use App\Domain\VendorSync\Blackrock\BlackrockPageFetcher;
 use App\Domain\VendorSync\Blackrock\BlackrockSource;
+use App\Domain\VendorSync\Blackrock\BlackrockStockFeed;
 use App\Domain\VendorSync\Console\BlackrockPagesCommand;
 use App\Domain\VendorSync\Console\CatalogueCommand;
 use App\Domain\VendorSync\Console\ImagesCommand;
@@ -35,6 +36,7 @@ use App\Domain\VendorSync\Support\RequestTimer;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Http\Client\Factory as Http;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -116,6 +118,15 @@ final class VendorSyncServiceProvider extends ServiceProvider
 
         // Blackrock. The source reads the two files from a local folder.
         $this->app->bind('vendorsync.source.BR', fn (): BlackrockSource => new BlackrockSource(config('vendorsync.blackrock')));
+        $this->app->bind('vendorsync.stock.BR', fn (): BlackrockStockFeed => new BlackrockStockFeed(
+            config('vendorsync.blackrock'),
+            fn (): array => DB::table('vendor_offers')
+                ->join('vendors', 'vendors.id', '=', 'vendor_offers.vendor_id')
+                ->where('vendors.code', 'BR')
+                ->pluck('vendor_offers.vendor_sku')
+                ->map(strval(...))
+                ->all(),
+        ));
         $this->app->bind(BlackrockPageFetcher::class, fn (Application $app): BlackrockPageFetcher => new BlackrockPageFetcher($app->make(Http::class), config('vendorsync.blackrock')));
         $this->app->bind('vendorsync.mapper.BR', fn (Application $app): BlackrockMapper => new BlackrockMapper(config('vendorsync.blackrock'), $app->make(Features::class), PricingRules::calculator('BR')));
 

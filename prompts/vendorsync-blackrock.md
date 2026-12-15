@@ -150,6 +150,19 @@ I looked at six of the website's photos (the Carson trainer, a hi-vis vest, a cu
 
 Tests: `BlackrockMapperTest.php` (the `pictures` group), written, not run by me.
 
+## Phase 6: stock feed (built)
+
+`php artisan vendorsync:stock BR` updates quantities from the newest `.csv` in the incoming folder, without reading the price list (`BlackrockStockFeed`, bound as `vendorsync.stock.BR`, run by the existing `StockSync`).
+
+- **What it does.** `Available Stock` by item number goes to `vendor_offers.stock`, and the variant gets it less the buffer (1), 0 for a SKU taken off sale; only variants whose in-stock state changed are reindexed. Rows for SKUs that are not imported (the stock-only and `XBRG` repack rows, other Rodo brands) are ignored. An imported SKU the report no longer lists is given 0, as the catalogue run does for a SKU the report does not have. A report with no Blackrock row at all is refused (nothing changes), so a wrong or empty file never takes the range off sale. A report older than `VENDORSYNC_BR_MAX_AGE_HOURS` (off by default), dated in the future, or without the expected columns aborts the run, as for the catalogue run.
+- **One reader.** The stock report logic moved out of `BlackrockSource` into `BlackrockStockReport` (which file, freshness, the Blackrock rows, the quantity rule), so the catalogue source and the feed read it the same way. The source's behaviour and error messages are unchanged.
+- **Stock authority.** `vendorsync.vendors.BR.stock_authority` is now `feed`: after a variant exists the daily report owns its quantity (a catalogue run keeps it), and the catalogue run still gives a new variant its first figure from the same report.
+- **Not scheduled.** How the CSV reaches the server is decided after the first import (see Open questions); the command is run by hand until then. The daily job and its delivery are phase 7 / operator work.
+
+**On the real report:** 2,199 Blackrock SKUs, every priced SKU's figure agrees with the figure the catalogue run uses (1,964 match, the 23 priced SKUs without a row are the ones the feed zeroes once imported). Not run: the command itself (no Blackrock products are imported locally).
+
+Tests, written and not run: `BlackrockStockTest.php`.
+
 ## Phase 5: specification PDF and video link (built)
 
 - **Datasheet.** `vendorsync:product-sheets BR [--product=ID] [--refresh]` stores each product's Download Specification PDF (the page's `spec_url`, a file on the brand's own host) in the product's `documents` collection as `type` = `product_sheet`, `language` = `en`, no colour (it covers every colour), `source_url`, `sha256`, exactly as Safety Jogger's sheets are, and the product page's existing "Download Product Sheet" button links it. The PDF is only downloaded and stored: its text is never read for enrichment. `ProductSheetSync` picks the list by vendor (`blackrockPlan()` for `BR`: one `.pdf` URL from the stored payload's page, none when there is no page); the download, the `%PDF` check, keep-when-unchanged, `--refresh`, removal of a sheet the page stopped offering and the protection of hand-added sheets are the shared code. Not queued and not scheduled, like Safety Jogger's.

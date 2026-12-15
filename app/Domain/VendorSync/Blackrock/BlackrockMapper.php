@@ -424,7 +424,7 @@ final readonly class BlackrockMapper implements VendorMapper
         }
 
         $stock = is_array($row['stock'] ?? null) ? $row['stock'] : null;
-        $quantity = $stock === null ? 0 : max(0, (int) str_replace(',', '', (string) ($stock['qty'] ?? '0')));
+        $quantity = $stock === null ? 0 : BlackrockStockReport::quantity($stock['qty'] ?? null);
         $rawSize = $this->text($row['size'] ?? null);
 
         return new NormalisedVariant(

@@ -9,7 +9,7 @@ use Illuminate\Console\Command;
 
 final class StockCommand extends Command
 {
-    protected $signature = 'vendorsync:stock {vendor : Vendor code (SJ)}';
+    protected $signature = 'vendorsync:stock {vendor : Vendor code (SJ or BR)}';
 
     protected $description = 'Update stock from a vendor stock feed (fast path)';
 

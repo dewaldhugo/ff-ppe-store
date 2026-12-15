@@ -127,9 +127,9 @@ return [
             'name' => 'Blackrock',
             'markup' => null,
             'stock_buffer' => 1,
-            // Stock comes with the files the catalogue run reads. When the daily stock report gets its own command
-            // (`vendorsync:stock BR`, prompts/vendorsync-blackrock.md) this becomes `feed`.
-            'stock_authority' => 'catalogue',
+            // The daily stock report has its own command (`vendorsync:stock BR`, BlackrockStockFeed): it owns the quantities
+            // of variants that already exist, and the catalogue run only gives a new variant its first figure.
+            'stock_authority' => 'feed',
         ],
     ],
 
