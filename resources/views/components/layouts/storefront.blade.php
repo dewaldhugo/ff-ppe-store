@@ -81,7 +81,8 @@
     @endif
 
     @if (! empty($full))
-        <main id="main" class="flex-1">
+        {{-- overflow-x-clip here too: the home page's full width bands (the Recently viewed band is w-screen, 100vw, scrollbar included) must not add a sideways scrollbar. --}}
+        <main id="main" class="flex-1 overflow-x-clip">
             {{ $slot }}
         </main>
     @else
