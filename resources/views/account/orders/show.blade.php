@@ -22,6 +22,8 @@
 
         <x-orders.detail :order="$order" />
 
+        <x-orders.timeline :days="$timeline" />
+
         <div class="mt-6 flex flex-wrap items-center gap-3">
             <form method="POST" action="{{ route('account.orders.reorder', $order->reference) }}" data-reorder-form>
                 @csrf
