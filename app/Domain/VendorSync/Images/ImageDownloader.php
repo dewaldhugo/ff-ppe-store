@@ -83,7 +83,7 @@ final readonly class ImageDownloader
      */
     public function reserveSlot(string $host): int
     {
-        $gap = $this->throttleMs();
+        $gap = $this->throttleMs($host);
 
         if ($gap <= 0) {
             return $this->nowMs();
@@ -220,9 +220,15 @@ final readonly class ImageDownloader
         return (int) ($this->config['retry_backoff_ms'] ?? 500);
     }
 
-    private function throttleMs(): int
+    /**
+     * Milliseconds between two requests to a host: the default, or the host's own gap when `host_throttle_ms` names it
+     * (a host that generates its files on request, like Portwest's datasheets, refuses a quick run of requests).
+     */
+    private function throttleMs(string $host = ''): int
     {
-        return (int) ($this->config['throttle_ms'] ?? 250);
+        $own = $this->config['host_throttle_ms'][$host] ?? null;
+
+        return (int) ($own ?? $this->config['throttle_ms'] ?? 250);
     }
 
     private function slotLockSeconds(): int

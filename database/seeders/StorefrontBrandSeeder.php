@@ -142,6 +142,7 @@ final class StorefrontBrandSeeder extends Seeder
         ['hexarmor', 'HexArmor', ['HexArmor'], 'images/brands/hexarmor.png', null],
         ['click', 'Click', ['Click'], 'images/brands/click.png', null],
         ['envirowear', 'Envirowear', ['Envirowear'], 'images/brands/envirowear.png', null],
+        ['portwest', 'Portwest', ['Portwest'], 'images/brands/portwest.png', null],
     ];
 
     /**

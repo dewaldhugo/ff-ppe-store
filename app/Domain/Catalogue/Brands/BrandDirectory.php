@@ -41,8 +41,12 @@ final class BrandDirectory
         // all() is already by name, and usort is stable, so equal counts stay alphabetical.
         usort($tiles, fn (BrandTile $a, BrandTile $b): int => $b->productCount <=> $a->productCount);
 
-        // Stanley is shown straight after Safety Jogger, wherever its count would put it.
-        return self::placeAfter($tiles, 'stanley', 'safety-jogger');
+        // Stanley is shown straight after Safety Jogger, and Portwest straight after Stanley (after Safety Jogger while Stanley has
+        // no products), wherever their counts would put them: second and third on the home page strip and on /brands.
+        $tiles = self::placeAfter($tiles, 'stanley', 'safety-jogger');
+        $slugs = array_map(fn (BrandTile $tile): string => $tile->slug, $tiles);
+
+        return self::placeAfter($tiles, 'portwest', in_array('stanley', $slugs, true) ? 'stanley' : 'safety-jogger');
     }
 
     /**
