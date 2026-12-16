@@ -338,9 +338,10 @@
                     <a href="{{ route('shop') }}" class="inline-flex items-center gap-1.5 font-semibold text-brand-blue hover:underline">All products <span aria-hidden="true">&rarr;</span></a>
 
                     @if ($menuPanel['links'] !== [])
-                        <ul class="flex flex-wrap gap-x-5 gap-y-1" data-menu-links>
+                        <ul class="flex flex-wrap gap-2" data-menu-links>
                             @foreach ($menuPanel['links'] as $link)
-                                <li><a href="{{ $link['url'] }}" class="inline-flex items-center gap-1 text-sm font-semibold text-brand-blue hover:underline">{{ $link['label'] }} <span aria-hidden="true">&rarr;</span></a></li>
+                                {{-- The first link is navy and the second teal (both turn to the other on hover); any more are teal. --}}
+                                <li><x-ui.button :href="$link['url']" class="border-2 border-transparent px-4! py-1.5! text-sm! {{ $loop->first ? 'bg-brand-navy! hover:bg-brand-teal!' : '' }}">{{ $link['label'] }}</x-ui.button></li>
                             @endforeach
                         </ul>
                     @endif
@@ -377,7 +378,7 @@
                 </ul>
 
                 @if ($menuPanel['standards'] !== [] || $menuPanel['brands'] !== [])
-                    <div class="mt-6 flex flex-col gap-x-10 gap-y-5 border-t border-border-strong/30 pt-5 lg:flex-row lg:items-end" data-menu-panel>
+                    <div class="mt-6 flex flex-col gap-x-10 gap-y-5 border-t border-border-strong/30 pt-5 lg:flex-row lg:items-start" data-menu-panel>
                         @if ($menuPanel['standards'] !== [])
                             <div data-menu-standards>
                                 <p class="text-xs font-bold uppercase tracking-wide text-ink-muted">{{ config('menu.panel.standards_title') }}</p>
@@ -392,12 +393,15 @@
                         @if ($menuPanel['brands'] !== [])
                             <div data-menu-brands>
                                 <p class="text-xs font-bold uppercase tracking-wide text-ink-muted">{{ config('menu.panel.brands_title') }}</p>
-                                {{-- Logos as they are on the home page strip (no box), a little bigger than a chip, and the same lift on hover. --}}
-                                <ul class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+                                {{-- Every brand takes the same place in the row. A brand in config/menu.php (brand_tiles) is a coloured tile with a logo made for that colour; the others are their plain logo. Each is grey until hovered or focused, and does not move. --}}
+                                <div class="mt-1 flex flex-wrap items-center gap-x-5 gap-y-2">
+                                <ul class="flex flex-wrap items-center gap-x-2">
                                     @foreach ($menuPanel['brands'] as $brand)
                                         <li>
-                                            <a href="{{ $brand['url'] }}" class="brand-logo flex h-14 w-28 items-center justify-center rounded-md text-ink" title="{{ $brand['name'] }}">
-                                                @if ($brand['logo'] !== null)
+                                            <a href="{{ $brand['url'] }}" class="flex items-center justify-center rounded-md text-ink grayscale transition duration-200 hover:grayscale-0 focus-visible:grayscale-0 {{ ($brand['tile'] ?? null) ? 'h-10 w-28' : 'h-14 w-[7.75rem]' }}" title="{{ $brand['name'] }}" @if ($brand['tile'] ?? null) style="background-color: #{{ $brand['tile']['background'] }}" data-menu-brand-tile @endif>
+                                                @if ($brand['tile'] ?? null)
+                                                    <img src="{{ $brand['tile']['logo'] }}" alt="" loading="lazy" decoding="async" class="max-h-[2.45rem] max-w-[6.05rem] object-contain">
+                                                @elseif ($brand['logo'] !== null)
                                                     <img src="{{ $brand['logo'] }}" alt="" loading="lazy" decoding="async" width="360" height="240" class="h-full w-full object-contain">
                                                 @else
                                                     <span aria-hidden="true" class="line-clamp-2 break-words px-2 text-center text-sm font-semibold leading-tight">{{ $brand['name'] }}</span>
@@ -407,6 +411,11 @@
                                         </li>
                                     @endforeach
                                 </ul>
+
+                                @if ($menuPanel['brandTotal'] > 0)
+                                    <a href="{{ route('brands') }}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-blue hover:underline" data-menu-all-brands>View all {{ $menuPanel['brandTotal'] }} brands <span aria-hidden="true">&rarr;</span></a>
+                                @endif
+                                </div>
                             </div>
                         @endif
 

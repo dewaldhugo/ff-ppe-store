@@ -302,18 +302,45 @@ describe('the Products menu columns and panel', function (): void {
     });
 
     it('has the standards and the brands in a panel under the columns, and the links beside All products', function (): void {
-        Cache::put(MenuPanel::BRANDS_KEY, [['slug' => 'acme', 'name' => 'Acme Boots', 'logo' => null, 'url' => route('brands.show', 'acme')]]);
+        Cache::put(MenuPanel::BRANDS_KEY, ['brands' => [['slug' => 'acme', 'name' => 'Acme Boots', 'logo' => null, 'url' => route('brands.show', 'acme'), 'tile' => null]], 'total' => 92]);
 
         $html = $this->get(route('shop'))->getContent();
         preg_match('#data-menu-panel.*?</nav>#s', $html, $panel);
 
         expect($panel[0] ?? '')->toContain('data-menu-standards')->toContain('S1P')
             ->and($panel[0])->toContain('data-menu-brands')->toContain('Acme Boots')->toContain(route('brands.show', 'acme'))
+            ->and($panel[0])->toContain('data-menu-all-brands')->toContain('View all 92 brands')
             ->and($html)->toContain('data-menu-links');
 
         // The links sit beside All products, above the columns.
         preg_match('#data-menu-links.*?</ul>#s', $html, $links);
 
-        expect($links[0] ?? '')->toContain('href="'.route('brands').'"')->toContain('href="'.route('wear-trials').'"');
+        expect($links[0] ?? '')->toContain('href="'.route('wear-trials').'"');
+    });
+
+    it('shows a brand listed in menu.panel.brand_tiles as a coloured tile, and the others as plain logos', function (): void {
+        config(['menu.panel.brand_tiles' => [
+            'acme' => ['background' => '2d2926', 'logo' => 'images/brands/menu/blackrock.png'],
+            'ghost' => ['background' => 'FBD504', 'logo' => 'images/brands/menu/missing.png'],
+            'bad' => ['background' => 'not-a-colour', 'logo' => 'images/brands/menu/blackrock.png'],
+        ]]);
+
+        $brand = fn (string $slug): array => ['slug' => $slug, 'name' => ucfirst($slug), 'logo' => null, 'url' => route('brands.show', $slug), 'tile' => null];
+        $panel = app(MenuPanel::class);
+        $tile = new ReflectionMethod($panel, 'tile');
+
+        expect($tile->invoke($panel, 'acme'))->toMatchArray(['background' => '2D2926'])
+            ->and($tile->invoke($panel, 'acme')['logo'])->toContain('images/brands/menu/blackrock.png')
+            ->and($tile->invoke($panel, 'ghost'))->toBeNull()
+            ->and($tile->invoke($panel, 'bad'))->toBeNull()
+            ->and($tile->invoke($panel, 'other'))->toBeNull();
+
+        Cache::put(MenuPanel::BRANDS_KEY, ['brands' => [['tile' => $tile->invoke($panel, 'acme')] + $brand('acme'), $brand('plain')], 'total' => 2]);
+
+        $html = $this->get(route('shop'))->getContent();
+        preg_match('#data-menu-brands.*?</ul>#s', $html, $brands);
+
+        expect(substr_count($brands[0] ?? '', 'data-menu-brand-tile'))->toBe(1)
+            ->and($brands[0])->toContain('background-color: #2D2926');
     });
 });
