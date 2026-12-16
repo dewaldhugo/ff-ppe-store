@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\View\Components\Storefront;
 
 use App\Domain\Catalogue\Menu\CategoryMenu;
+use App\Domain\Catalogue\Menu\MenuPanel;
 use App\Domain\Favourites\Favourites;
 use App\Support\CartCount;
 use Illuminate\Contracts\View\View;
@@ -13,7 +14,7 @@ use Illuminate\View\Component;
 
 final class Header extends Component
 {
-    public function __construct(private readonly CategoryMenu $menu) {}
+    public function __construct(private readonly CategoryMenu $menu, private readonly MenuPanel $panel) {}
 
     public function render(): View
     {
@@ -23,7 +24,12 @@ final class Header extends Component
 
         return view('components.storefront.header', [
             'categories' => $this->menu->tree(),
-            'categoryCounts' => $this->menu->counts(),
+            'menuColumns' => $this->menu->columns(),
+            'menuPanel' => [
+                'standards' => $this->panel->standards(),
+                'brands' => $this->panel->brands(),
+                'links' => $this->panel->links(),
+            ],
             'cartCount' => CartCount::get(),
             'favouriteCount' => app(Favourites::class)->count(),
             'customer' => $customer,
