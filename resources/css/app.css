@@ -274,6 +274,8 @@ a.hero-cta-scrim:hover {
 
 .industry-row {
     overflow: hidden;
+    /* The track is far wider than the screen. Some browsers let a moving child escape overflow: hidden and add a sideways scrollbar to the page, so the row also paints and lays out inside its own box. */
+    contain: paint;
     /* Fade the cards in and out at both edges. */
     mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
 }
@@ -302,6 +304,7 @@ a.hero-cta-scrim:hover {
 
 .brand-row {
     overflow: hidden;
+    contain: paint;
     mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
 }
 
