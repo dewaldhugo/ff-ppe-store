@@ -28,6 +28,7 @@ final class Header extends Component
             'menuPanel' => [
                 'standards' => $this->panel->standards(),
                 'brands' => $this->panel->brands(),
+                'brandTotal' => $this->panel->brandTotal(),
                 'links' => $this->panel->links(),
             ],
             'cartCount' => CartCount::get(),
