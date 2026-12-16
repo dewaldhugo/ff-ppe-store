@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use App\Domain\Catalogue\Menu\CategoryMenu;
+use App\Domain\Catalogue\Menu\MenuPanel;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Lunar\FieldTypes\Text;
 use Lunar\FieldTypes\TranslatedText;
@@ -23,13 +25,29 @@ function addCategory(string $name, string $slug, ?Collection $parent = null, str
 }
 
 /**
- * The Products menu panel of a rendered page.
+ * The columns of the Products menu of a rendered page (not the panel under them).
  */
 function productsMenu(string $html): string
 {
-    preg_match('#<ul[^>]*data-menu-categories.*?</ul>\s*</x-ui|<ul[^>]*data-menu-categories.*?</ul>\s*</div>#s', $html, $menu);
+    preg_match('#<ul[^>]*data-menu-categories.*?(?=data-menu-panel|</nav>)#s', $html, $menu);
 
     return $menu[0] ?? '';
+}
+
+/**
+ * The menu's top-level category with this URL path, from the cached tree.
+ *
+ * @return array{id: int, children: list<array{id: int, name: string, url: string}>}
+ */
+function menuCategory(string $path): array
+{
+    foreach (app(CategoryMenu::class)->tree() as $category) {
+        if ($category['url'] === route('category', $path)) {
+            return $category;
+        }
+    }
+
+    throw new RuntimeException("No menu category {$path}.");
 }
 
 it('lists the categories collection tree, with children, in the Products menu', function (): void {
@@ -53,7 +71,7 @@ it('lists the categories collection tree, with children, in the Products menu', 
     }
 
     // Children sit under their parent; ranges are not categories.
-    preg_match('#href="'.preg_quote(route('category', 'safety-footwear'), '#').'".*?<ul class="mt-1\.5 space-y-1">(.*?)</ul>#s', $menu, $children);
+    preg_match('#href="'.preg_quote(route('category', 'safety-footwear'), '#').'".*?data-menu-children>(.*?)</ul>#s', $menu, $children);
 
     expect($children[1])->toContain(route('category', 'safety-footwear/safety-boots'))
         ->and($children[1])->toContain('Safety Trainers')
@@ -220,4 +238,82 @@ it('keeps the main menu bar the same height: the underline is close to the text,
     // pt-3 (12px) + text + pb-1.5 (6px) + the 2px underline + the bar's pb-2 (8px) = the old py-3 + the 4px underline.
     expect($nav[0] ?? '')->toContain('border-b-2 pb-1.5 pt-3')->not->toContain('border-b-4')
         ->and(substr_count($nav[0] ?? '', 'pt-3 font-semibold'))->toBeGreaterThan(5);
+});
+
+describe('the Products menu columns and panel', function (): void {
+    beforeEach(function (): void {
+        CategoryMenu::forget();
+        Cache::forget(CategoryMenu::COUNTS_KEY);
+    });
+
+    it('puts the count after each name, and a count on the heading', function (): void {
+        $footwear = menuCategory('safety-footwear');
+        $boots = collect($footwear['children'])->firstWhere('url', route('category', 'safety-footwear/safety-boots'));
+        Cache::put(CategoryMenu::COUNTS_KEY, [$footwear['id'] => 974, $boots['id'] => 429]);
+
+        $menu = productsMenu($this->get(route('shop'))->getContent());
+
+        expect($menu)->toMatch('#data-menu-heading[^>]*>\s*<span>Safety Footwear</span>\s*<span[^>]*data-count>974</span>#')
+            ->and($menu)->toMatch('#<span>Safety Boots</span>\s*<span[^>]*data-count>429</span>#');
+    });
+
+    it('lists the sub-categories with the most products when a column has more than the limit, in the admin order, and links to the rest', function (): void {
+        config()->set('menu.limit', 2);
+        $footwear = menuCategory('safety-footwear');
+        $ids = array_column($footwear['children'], 'id');
+        // The third and fourth have the most products, so they are the two kept, in the admin panel's order.
+        Cache::put(CategoryMenu::COUNTS_KEY, [$ids[0] => 5, $ids[1] => 1, $ids[2] => 30, $ids[3] => 20] + array_fill_keys(array_slice($ids, 4), 2));
+
+        $menu = productsMenu($this->get(route('shop'))->getContent());
+
+        expect($menu)->toContain($footwear['children'][2]['url'])->toContain($footwear['children'][3]['url'])
+            ->and($menu)->not->toContain($footwear['children'][0]['url'].'"')
+            ->and($menu)->not->toContain($footwear['children'][1]['url'].'"')
+            ->and($menu)->toContain('data-menu-view-all')
+            ->and(strpos($menu, $footwear['children'][2]['url']))->toBeLessThan(strpos($menu, $footwear['children'][3]['url']));
+    });
+
+    it('leaves out a sub-category with no published product while the counts are known, and lists the first ones without counts', function (): void {
+        $footwear = menuCategory('safety-footwear');
+        $first = $footwear['children'][0];
+        $second = $footwear['children'][1];
+        Cache::put(CategoryMenu::COUNTS_KEY, [$footwear['id'] => 3, $second['id'] => 3]);
+
+        $menu = productsMenu($this->get(route('shop'))->getContent());
+
+        expect($menu)->toContain($second['url'])->not->toContain($first['url'].'"');
+
+        // No counts (the index is down): the admin order, no numbers, no View all for a column within the limit.
+        Cache::put(CategoryMenu::COUNTS_KEY, []);
+
+        $menu = productsMenu($this->get(route('shop'))->getContent());
+
+        expect($menu)->toContain($first['url'])->and($menu)->toContain($second['url'])->not->toContain('data-count');
+    });
+
+    it('uses the short name of config/menu.php in the menu and the real name everywhere else', function (): void {
+        config()->set('menu.labels', ['safety-boots' => 'Boots Short']);
+        CategoryMenu::forget();
+
+        $html = $this->get(route('shop'))->getContent();
+
+        expect(productsMenu($html))->toContain('Boots Short')
+            ->and(strstr($html, 'data-footer-categories'))->not->toContain('Boots Short');
+    });
+
+    it('has the standards and the brands in a panel under the columns, and the links beside All products', function (): void {
+        Cache::put(MenuPanel::BRANDS_KEY, [['slug' => 'acme', 'name' => 'Acme Boots', 'logo' => null, 'url' => route('brands.show', 'acme')]]);
+
+        $html = $this->get(route('shop'))->getContent();
+        preg_match('#data-menu-panel.*?</nav>#s', $html, $panel);
+
+        expect($panel[0] ?? '')->toContain('data-menu-standards')->toContain('S1P')
+            ->and($panel[0])->toContain('data-menu-brands')->toContain('Acme Boots')->toContain(route('brands.show', 'acme'))
+            ->and($html)->toContain('data-menu-links');
+
+        // The links sit beside All products, above the columns.
+        preg_match('#data-menu-links.*?</ul>#s', $html, $links);
+
+        expect($links[0] ?? '')->toContain('href="'.route('brands').'"')->toContain('href="'.route('wear-trials').'"');
+    });
 });

@@ -25,7 +25,7 @@ use Lunar\Models\CollectionGroup;
 final class CategoryMenu
 {
     /** Bump the suffix whenever the shape of `tree()` changes, so a stale cached copy is never read. */
-    public const string CACHE_KEY = 'storefront.category_menu.v3';
+    public const string CACHE_KEY = 'storefront.category_menu.v4';
 
     public const string COUNTS_KEY = 'storefront.category_counts.v1';
 
@@ -50,7 +50,57 @@ final class CategoryMenu
     }
 
     /**
-     * @return list<array{id: int, name: string, url: string, handle: string|null, children: list<array{id: int, name: string, url: string, handle: string|null}>}>
+     * The Products menu's columns: each top-level category with at most `menu.limit` of its sub-categories, the ones with the most
+     * published products (in the admin panel's order), and whether there are more to see. While the counts are not available the
+     * first ones in the admin panel's order are listed; with counts, a sub-category with no published product is left out.
+     *
+     * @return list<array{id: int, name: string, label: string, url: string, count: int|null, more: bool, children: list<array{id: int, name: string, label: string, url: string, count: int|null}>}>
+     */
+    public function columns(): array
+    {
+        $counts = $this->counts();
+        $known = $counts !== [];
+        $limit = max(1, (int) config('menu.limit', 8));
+        $columns = [];
+
+        foreach ($this->tree() as $category) {
+            $children = array_map(
+                fn (array $child): array => [...$child, 'count' => $known ? ($counts[$child['id']] ?? 0) : null],
+                $category['children'],
+            );
+
+            if ($known) {
+                $children = array_values(array_filter($children, fn (array $child): bool => $child['count'] > 0));
+            }
+
+            $more = count($children) > $limit;
+
+            if ($more) {
+                $ranked = array_keys($children);
+
+                // usort is stable, so equal counts stay in the admin panel's order.
+                usort($ranked, fn (int $a, int $b): int => ($children[$b]['count'] ?? 0) <=> ($children[$a]['count'] ?? 0));
+
+                $keep = $known ? array_flip(array_slice($ranked, 0, $limit)) : array_flip(range(0, $limit - 1));
+                $children = array_values(array_intersect_key($children, $keep));
+            }
+
+            $columns[] = [
+                'id' => $category['id'],
+                'name' => $category['name'],
+                'label' => $category['label'],
+                'url' => $category['url'],
+                'count' => $known ? ($counts[$category['id']] ?? 0) : null,
+                'more' => $more,
+                'children' => $children,
+            ];
+        }
+
+        return $columns;
+    }
+
+    /**
+     * @return list<array{id: int, name: string, label: string, url: string, handle: string|null, children: list<array{id: int, name: string, label: string, url: string, handle: string|null}>}>
      */
     public function tree(): array
     {
@@ -65,7 +115,7 @@ final class CategoryMenu
     }
 
     /**
-     * @return list<array{name: string, url: string, handle: string|null, children: list<array{name: string, url: string, handle: string|null}>}>
+     * @return list<array{id: int, name: string, label: string, url: string, handle: string|null, children: list<array{id: int, name: string, label: string, url: string, handle: string|null}>}>
      */
     private function build(): array
     {
@@ -86,11 +136,20 @@ final class CategoryMenu
         $item = function (Collection $collection): ?array {
             $url = $this->urls->for($collection);
 
-            return $url === null ? null : [
+            if ($url === null) {
+                return null;
+            }
+
+            $name = (string) $collection->translateAttribute('name');
+            $handle = CatalogueKeys::handleFor(KeyType::Collection, $collection);
+
+            return [
                 'id' => $collection->id,
-                'name' => (string) $collection->translateAttribute('name'),
+                'name' => $name,
+                // The menu's own, shorter name where config/menu.php gives one.
+                'label' => (string) (config('menu.labels')[$handle] ?? $name),
                 'url' => $url,
-                'handle' => CatalogueKeys::handleFor(KeyType::Collection, $collection),
+                'handle' => $handle,
             ];
         };
 

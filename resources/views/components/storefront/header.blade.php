@@ -321,7 +321,11 @@
             </ul>
         </x-ui.container>
 
-        {{-- The Products menu: every top-level category with its children. --}}
+        {{--
+            The Products menu: every top-level category as a column (a heading with its count, then the sub-categories with the most
+            products, App\Domain\Catalogue\Menu\CategoryMenu::columns, config/menu.php), and under them a panel with the standards, the
+            brands and a few links (MenuPanel). The count follows each name, so the eye does not cross the column to find it.
+        --}}
         <div
             id="products-menu"
             x-show="mega"
@@ -330,34 +334,84 @@
             class="absolute inset-x-0 top-full border-t-2 border-brand-teal bg-surface-nav shadow-lg"
         >
             <x-ui.container class="py-6">
-                <p class="mb-4"><a href="{{ route('shop') }}" class="font-semibold text-brand-blue hover:underline">All products</a></p>
+                <div class="mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+                    <a href="{{ route('shop') }}" class="inline-flex items-center gap-1.5 font-semibold text-brand-blue hover:underline">All products <span aria-hidden="true">&rarr;</span></a>
 
-                <ul class="grid gap-x-5 gap-y-5 sm:grid-cols-2 lg:grid-cols-5" data-menu-categories>
-                    @foreach ($categories as $category)
-                        <li>
-                            <a href="{{ $category['url'] }}" class="flex items-baseline justify-between gap-3 text-sm font-semibold text-ink hover:text-brand-blue hover:underline">
-                                <span>{{ $category['name'] }}</span>
-                                @if (isset($categoryCounts[$category['id']]))
-                                    <span class="text-xs font-normal text-ink-muted" data-count>{{ $categoryCounts[$category['id']] }}</span>
+                    @if ($menuPanel['links'] !== [])
+                        <ul class="flex flex-wrap gap-x-5 gap-y-1" data-menu-links>
+                            @foreach ($menuPanel['links'] as $link)
+                                <li><a href="{{ $link['url'] }}" class="inline-flex items-center gap-1 text-sm font-semibold text-brand-blue hover:underline">{{ $link['label'] }} <span aria-hidden="true">&rarr;</span></a></li>
+                            @endforeach
+                        </ul>
+                    @endif
+                </div>
+
+                <ul class="grid gap-x-6 gap-y-6 sm:grid-cols-2 lg:grid-cols-5" data-menu-categories>
+                    @foreach ($menuColumns as $category)
+                        <li data-menu-column>
+                            <a href="{{ $category['url'] }}" class="flex items-center justify-between gap-3 border-b-2 border-brand-teal pb-2 font-bold text-brand-navy hover:underline" data-menu-heading>
+                                <span>{{ $category['label'] }}</span>
+                                @if ($category['count'] !== null)
+                                    <span class="rounded-full bg-white px-2 py-0.5 text-xs font-semibold text-ink-muted" data-count>{{ $category['count'] }}</span>
                                 @endif
                             </a>
                             @if ($category['children'] !== [])
-                                <ul class="mt-1.5 space-y-1">
+                                <ul class="mt-2 space-y-0.5" data-menu-children>
                                     @foreach ($category['children'] as $child)
                                         <li>
-                                            <a href="{{ $child['url'] }}" class="flex items-baseline justify-between gap-3 text-sm text-ink-muted hover:text-brand-blue hover:underline">
-                                                <span>{{ $child['name'] }}</span>
-                                                @if (isset($categoryCounts[$child['id']]))
-                                                    <span class="text-xs" data-count>{{ $categoryCounts[$child['id']] }}</span>
+                                            <a href="{{ $child['url'] }}" class="-mx-2 flex items-baseline gap-2 rounded px-2 py-1.5 text-sm text-ink transition-colors hover:bg-brand-teal-light hover:text-brand-navy">
+                                                <span>{{ $child['label'] }}</span>
+                                                @if ($child['count'] !== null)
+                                                    <span class="text-xs text-ink-muted" data-count>{{ $child['count'] }}</span>
                                                 @endif
                                             </a>
                                         </li>
                                     @endforeach
                                 </ul>
                             @endif
+                            @if ($category['more'])
+                                <a href="{{ $category['url'] }}" class="-mx-2 mt-1 inline-flex items-center gap-1 rounded px-2 py-1.5 text-sm font-semibold text-brand-blue hover:underline" data-menu-view-all>View all {{ $category['label'] }} <span aria-hidden="true">&rarr;</span></a>
+                            @endif
                         </li>
                     @endforeach
                 </ul>
+
+                @if ($menuPanel['standards'] !== [] || $menuPanel['brands'] !== [])
+                    <div class="mt-6 flex flex-col gap-x-10 gap-y-5 border-t border-border-strong/30 pt-5 lg:flex-row lg:items-end" data-menu-panel>
+                        @if ($menuPanel['standards'] !== [])
+                            <div data-menu-standards>
+                                <p class="text-xs font-bold uppercase tracking-wide text-ink-muted">{{ config('menu.panel.standards_title') }}</p>
+                                <ul class="mt-2 flex flex-wrap gap-2">
+                                    @foreach ($menuPanel['standards'] as $chip)
+                                        <li><a href="{{ $chip['url'] }}" class="inline-block rounded-full border border-brand-teal bg-white px-3 py-1 text-sm font-semibold text-brand-navy transition-colors hover:bg-brand-teal-light">{{ $chip['label'] }}</a></li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
+
+                        @if ($menuPanel['brands'] !== [])
+                            <div data-menu-brands>
+                                <p class="text-xs font-bold uppercase tracking-wide text-ink-muted">{{ config('menu.panel.brands_title') }}</p>
+                                {{-- Logos as they are on the home page strip (no box), a little bigger than a chip, and the same lift on hover. --}}
+                                <ul class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+                                    @foreach ($menuPanel['brands'] as $brand)
+                                        <li>
+                                            <a href="{{ $brand['url'] }}" class="brand-logo flex h-14 w-28 items-center justify-center rounded-md text-ink" title="{{ $brand['name'] }}">
+                                                @if ($brand['logo'] !== null)
+                                                    <img src="{{ $brand['logo'] }}" alt="" loading="lazy" decoding="async" width="360" height="240" class="h-full w-full object-contain">
+                                                @else
+                                                    <span aria-hidden="true" class="line-clamp-2 break-words px-2 text-center text-sm font-semibold leading-tight">{{ $brand['name'] }}</span>
+                                                @endif
+                                                <span class="sr-only">{{ $brand['name'] }}</span>
+                                            </a>
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
+
+                    </div>
+                @endif
             </x-ui.container>
         </div>
     </nav>
