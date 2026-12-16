@@ -688,6 +688,26 @@ return [
         // Labels that say nothing about the product (the site's own tag for how a lot is packed).
         'ignored_labels' => ['Retail Packaged'],
 
+        // Feature label => the pictogram icon that shows it in the product page's Features grid, the same grid Safety Jogger's
+        // products have (files in public/images/pictograms, one name each; a test checks every file exists). The label's own
+        // wording is the caption. A label with no icon here is not shown as a pictogram: it still gives a feature code where
+        // `feature_labels` maps it, and otherwise a key point, so none is lost. Water Resistant has no icon on purpose: the only
+        // water icon in the set is the WPA test (water penetration and absorption), which is a different claim from a water
+        // resistant upper.
+        'pictogram_labels' => [
+            'Toe Cap' => 'safetytoecap',
+            'Protective Midsole' => 'punctureresistant',
+            'Fuel Oil Resistant' => 'oilandfuelresistantoutsole',
+            'Slip Resistant' => 'slipresistantoutsole',
+            'Energy Absorbing Heel' => 'heelenergyabsorption',
+            'Metal Free' => 'metalfree',
+            'Anti-static' => 'antistaticshoe',
+            'Waterproof' => 'waterproof',
+            'HRO Sole' => 'heatresistantoutsole',
+            'ESD' => 'electrostaticdischarge',
+            'Touch Screen' => 'touchscreen_glove',
+        ],
+
         // Price list section => collection handle. A section that mixes kinds is a list of `pattern => handle`, tried in order
         // against the product's name, with `*` for the rest (no `*` leaves an unmatched product unplaced). A section that is not
         // here drafts its products as `unmapped_category`. The new leaves (tactical-footwear, hygiene-footwear, knee-protection)

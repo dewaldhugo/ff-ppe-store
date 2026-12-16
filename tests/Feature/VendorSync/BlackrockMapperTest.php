@@ -480,3 +480,62 @@ describe('the video link', function (): void {
             ->and(brmMap([brmRow()], ['page' => ['video' => null], 'pageBy' => 'code'])->product->videoUrl)->toBeNull();
     });
 });
+
+describe('feature pictograms', function (): void {
+    it('shows the page\'s features in the Features grid Safety Jogger products have, in the page\'s order and the brand\'s words', function (): void {
+        $product = brmEnriched(brmPage('carson-composite-safety-trainer'), 'Safety Trainers', 'Carson Composite Trainer')->product;
+
+        // Water Resistant has no icon (the only water icon is the WPA test), so it is a code and a tile, not a pictogram.
+        expect($product->pictograms)->toBe([
+            'safetytoecap|Composite toe cap',
+            'punctureresistant|Protective Midsole',
+            'oilandfuelresistantoutsole|Fuel Oil Resistant',
+            'slipresistantoutsole|Slip Resistant',
+            'heelenergyabsorption|Energy Absorbing Heel',
+            'metalfree|Metal Free',
+            'antistaticshoe|Anti-static',
+        ])->and($product->features)->toContain('WRU');
+    });
+
+    it('has no toe cap entry when the page lists none, and shows waterproof and the heat resistant sole', function (): void {
+        $product = brmEnriched(brmPage('tactical-ranger-hiker'), 'Tactical Footwear', 'Tactical Ranger Hiker')->product;
+
+        expect($product->pictograms)->not->toContain('safetytoecap|Toe cap')
+            ->and(implode(' ', $product->pictograms))->not->toContain('safetytoecap')
+            ->and($product->pictograms)->toContain('waterproof|Waterproof')
+            ->and($product->pictograms)->toContain('heatresistantoutsole|HRO Sole');
+    });
+
+    it('lists a label with an icon once, as a pictogram, and not again as a key point', function (): void {
+        $result = brmEnriched(brmPage('blackrock-techguard-pro-cut-d-resistant-gloves'), 'Cut Resistant Grip Gloves', 'Techguard Pro Cut Level D Glove', ['size' => '09', 'uk' => null, 'eu' => null]);
+
+        expect($result->product->pictograms)->toBe(['touchscreen_glove|Touch Screen'])
+            ->and($result->product->keyPoints)->not->toContain('Touch Screen')
+            ->and($result->product->keyPoints)->toContain('Sandy Latex Coated')
+            ->and($result->facts)->toContain(['unmapped_feature_label', 'Sandy Latex Coated'])
+            ->and($result->facts)->not->toContain(['unmapped_feature_label', 'Touch Screen']);
+    });
+
+    it('has none for a product whose labels have no icon, or without a page', function (): void {
+        $vest = brmEnriched(brmPage('long-sleeve-hi-vis-vest'), 'Waistcoats/Vests', 'Hi-Vis Long Sleeve Waistcoat', ['size' => 'M', 'uk' => null, 'eu' => null, 'colour' => 'Yellow'])->product;
+
+        expect($vest->pictograms)->toBe([])
+            ->and(brmMap([brmRow()])->product->pictograms)->toBe([]);
+    });
+
+    it('keeps a feature label that has neither a code nor an icon, even when the bullets fill the ten key points', function (): void {
+        $page = brmPage('carson-composite-safety-trainer', [
+            'bullets' => array_map(fn (int $i): string => "Point {$i}", range(1, 14)),
+            'features' => [['label' => 'Sleeveless', 'icon' => null], ['label' => 'Toe Cap', 'icon' => null]],
+        ]);
+        $points = brmEnriched($page, 'Safety Trainers', 'Carson Composite Trainer')->product->keyPoints;
+
+        expect($points)->toHaveCount(10)->and($points)->toContain('Sleeveless')->and($points[0])->toBe('Point 1');
+    });
+
+    it('uses only icons that are in the pictogram folder', function (): void {
+        foreach (config('vendorsync.blackrock.pictogram_labels') as $label => $icon) {
+            expect(public_path("images/pictograms/{$icon}.png"))->toBeFile("the icon for {$label}");
+        }
+    });
+});

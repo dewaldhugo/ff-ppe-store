@@ -144,7 +144,7 @@ final readonly class BlackrockMapper implements VendorMapper
             countryOfOrigin: null,
             videoUrl: $this->video($page),
             certificates: [],
-            pictograms: [],
+            pictograms: $enrichment['pictograms'],
             collections: $collection === null ? [] : [$collection],
             clearance: false,
             draftReasons: array_values(array_unique($draftReasons)),
@@ -166,7 +166,7 @@ final readonly class BlackrockMapper implements VendorMapper
      */
     private function enrichment(?array $page, bool $isSafetyFootwear, array &$facts): array
     {
-        $none = ['description' => null, 'keyPoints' => [], 'safetyClass' => null, 'features' => [], 'standards' => [], 'toecap' => null];
+        $none = ['description' => null, 'keyPoints' => [], 'safetyClass' => null, 'features' => [], 'standards' => [], 'toecap' => null, 'pictograms' => []];
 
         if ($page === null) {
             return $none;
@@ -184,7 +184,10 @@ final readonly class BlackrockMapper implements VendorMapper
         $codes = $isSafetyFootwear ? BlackrockFootwear::features($rating) : [];
         $structural = array_map('mb_strtolower', $this->config['structural_labels'] ?? []);
         $ignored = array_map('mb_strtolower', $this->config['ignored_labels'] ?? []);
+        $iconLabels = array_map('mb_strtolower', array_keys((array) ($this->config['pictogram_labels'] ?? [])));
         $hasToeCap = false;
+        $labelPoints = [];
+        $labels = [];
 
         foreach ((array) ($page['features'] ?? []) as $feature) {
             $label = $this->text($feature['label'] ?? null);
@@ -192,6 +195,8 @@ final readonly class BlackrockMapper implements VendorMapper
             if ($label === null || in_array(mb_strtolower($label), $ignored, true)) {
                 continue;
             }
+
+            $labels[] = $label;
 
             if (mb_strtolower($label) === 'toe cap') {
                 $hasToeCap = true;
@@ -209,12 +214,21 @@ final readonly class BlackrockMapper implements VendorMapper
                 continue;
             }
 
+            // Shown in the Features grid, so it is listed there and not again as a key point.
+            if (in_array(mb_strtolower($label), $iconLabels, true)) {
+                continue;
+            }
+
             $facts[] = ['unmapped_feature_label', $label];
 
-            if (! in_array(mb_strtolower($label), array_map('mb_strtolower', $keyPoints), true)) {
-                $keyPoints[] = $label;
+            if (! in_array(mb_strtolower($label), array_map('mb_strtolower', [...$keyPoints, ...$labelPoints]), true)) {
+                $labelPoints[] = $label;
             }
         }
+
+        // A feature label that no code or icon carries is only ever a key point, so it must not be cut by the limit of ten: the
+        // page's own bullets give way to it.
+        $keyPoints = [...array_slice($keyPoints, 0, max(0, 10 - count($labelPoints))), ...array_slice($labelPoints, 0, 10)];
 
         [$features, $unknown] = $this->features->normalise(BlackrockFootwear::withoutRedundantSlip($codes));
 
@@ -224,14 +238,49 @@ final readonly class BlackrockMapper implements VendorMapper
 
         $text = implode(' ', [...array_map(strval(...), (array) ($page['bullets'] ?? [])), (string) ($page['description'] ?? '')]);
 
+        $toecap = $isSafetyFootwear && $hasToeCap ? BlackrockFootwear::toecap($text) : null;
+
         return [
             'description' => $this->text($page['description'] ?? null),
-            'keyPoints' => array_slice($keyPoints, 0, 10),
+            'keyPoints' => $keyPoints,
             'safetyClass' => $isSafetyFootwear ? BlackrockFootwear::safetyClass($rating) : null,
             'features' => $features,
             'standards' => $isSafetyFootwear ? BlackrockFootwear::standards($rating) : [],
-            'toecap' => $isSafetyFootwear && $hasToeCap ? BlackrockFootwear::toecap($text) : null,
+            'toecap' => $toecap,
+            'pictograms' => $this->pictograms($labels, $toecap),
         ];
+    }
+
+    /**
+     * The Features grid of the product page (the pictograms Safety Jogger products have): one `name|Label` entry for each feature
+     * label of the page that has an icon in `pictogram_labels`, in the page's order, captioned in Blackrock's own words (the toe
+     * cap says its material when the text does). Only what the brand lists is shown, never worked out from the safety class.
+     *
+     * @param  list<string>  $labels
+     * @return list<string>
+     */
+    private function pictograms(array $labels, ?string $toecap): array
+    {
+        $icons = [];
+
+        foreach ((array) ($this->config['pictogram_labels'] ?? []) as $label => $icon) {
+            $icons[mb_strtolower((string) $label)] = (string) $icon;
+        }
+
+        $entries = [];
+
+        foreach ($labels as $label) {
+            $icon = $icons[mb_strtolower($label)] ?? null;
+
+            if ($icon === null) {
+                continue;
+            }
+
+            $caption = mb_strtolower($label) === 'toe cap' && $toecap !== null ? $toecap.' toe cap' : $label;
+            $entries[$icon] ??= $icon.'|'.$caption;
+        }
+
+        return array_values($entries);
     }
 
     /**

@@ -150,6 +150,10 @@ I looked at six of the website's photos (the Carson trainer, a hi-vis vest, a cu
 
 Tests: `BlackrockMapperTest.php` (the `pictures` group), written, not run by me.
 
+## Follow-up: features as pictograms (built)
+
+The page's feature labels were mapped to feature codes (the Key features tiles) but nothing showed the Safety Jogger style Features grid for Blackrock, and the structural labels (Toe Cap, Protective Midsole) were dropped altogether. Now `vendorsync.blackrock.pictogram_labels` maps 11 labels to icons in `public/images/pictograms` and the mapper writes them to `pictograms` (29 of the 55 matched products get a grid; the others have no icon labels). A label with an icon is not repeated as a key point; one with neither a code nor an icon is kept as a key point even when the bullets fill the ten (the bullets give way). Water Resistant has no icon on purpose (see docs/vendorsync.md). Tests: the `feature pictograms` group in `BlackrockMapperTest.php`, written, not run. Applying it needs `vendorsync:catalogue BR --force` (the payloads are unchanged, so the hash would skip them) after deploy.
+
 ## Phase 7: docs and touchpoints (built)
 
 - `docs/vendorsync.md` has a Blackrock section (files, records, price and VAT, stock, categories, sizes, snapshot, images, sheet and video, brand); `docs/launch-checklist.md` has a "Release: Blackrock (BR) import" run order; `docs/cart.md` says Blackrock ships to the UK only; `CLAUDE.md` points at the Blackrock docs; `config/store.php` markets has `'BR' => ['uk']` (`ShipsToTest`); the data contract was updated in phases 2 and 5.
