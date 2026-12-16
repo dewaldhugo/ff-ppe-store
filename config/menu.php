@@ -32,7 +32,7 @@ return [
     'panel' => [
         'standards_title' => 'Shop by standard',
         'brands_title' => 'Popular brands',
-        'brands' => ['safety-jogger', 'stanley', 'beeswift', 'blackrock'],
+        'brands' => ['safety-jogger', 'stanley', 'portwest', 'beeswift', 'blackrock'],
 
         /*
          * Brands shown as a coloured tile instead of a plain logo: brand slug => the tile's background (six hex digits) and
@@ -44,6 +44,8 @@ return [
             'stanley' => ['background' => 'FBD504', 'logo' => 'images/brands/menu/stanley.png'],
             'beeswift' => ['background' => '191E22', 'logo' => 'images/brands/menu/beeswift.png'],
             'blackrock' => ['background' => '2D2A26', 'logo' => 'images/brands/menu/blackrock.png'],
+            // Portwest's own navy and orange mark on a light grey tile.
+            'portwest' => ['background' => 'E5E7EB', 'logo' => 'images/brands/menu/portwest.png'],
         ],
         'links' => [
             ['route' => 'wear-trials', 'label' => 'Free wear trials'],

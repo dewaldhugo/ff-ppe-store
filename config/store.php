@@ -79,8 +79,8 @@ return [
     ],
 
     // Where each product can be delivered, by the vendor code at the start of its variants' SKUs
-    // ({VENDOR_CODE}-{vendor_sku}, docs/data-contract.md). Safety Jogger and Beeswift deliver in the UK and the EU,
-    // Footsure in the UK only. A vendor not listed, or a SKU with no vendor code, is UK only: the safe default.
+    // ({VENDOR_CODE}-{vendor_sku}, docs/data-contract.md). Safety Jogger, Beeswift and Portwest deliver in the UK and the EU,
+    // Footsure and Blackrock in the UK only. A vendor not listed, or a SKU with no vendor code, is UK only: the safe default.
     // Read by App\Domain\Catalogue\Markets\ShipsTo (docs/cart.md, Where products ship).
     'markets' => [
         'vendors' => [
@@ -89,6 +89,8 @@ return [
             'FS' => ['uk'],
             // Blackrock: UK only (Rodo's decision for this import).
             'BR' => ['uk'],
+            // Portwest: the UK and the EU, like Safety Jogger and Beeswift.
+            'PW' => ['uk', 'eu'],
         ],
         'default' => ['uk'],
     ],

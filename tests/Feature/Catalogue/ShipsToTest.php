@@ -116,3 +116,7 @@ it('has EU delivery switched off by default, and reads the switch through Store'
 
     expect(Store::euDelivery())->toBeTrue();
 });
+
+it('ships Portwest products to the UK and the EU', function (): void {
+    expect(config('store.markets.vendors.PW'))->toBe(['uk', 'eu']);
+});

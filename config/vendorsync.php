@@ -131,6 +131,13 @@ return [
             // of variants that already exist, and the catalogue run only gives a new variant its first figure.
             'stock_authority' => 'feed',
         ],
+        'PW' => [
+            'name' => 'Portwest',
+            'markup' => null,
+            'stock_buffer' => 0,
+            // No stock source at all: the mapper gives each variant a stable quantity from 40 to 100 (`portwest` below).
+            'stock_authority' => 'placeholder',
+        ],
     ],
 
     // The feature codes of the data contract. Anything else is dropped and
@@ -148,6 +155,13 @@ return [
             '49' => '13.5', '50' => '14',
             '35/36' => '3/3.5', '37/38' => '4/5', '39/40' => '6/6.5', '41/42' => '7/8', '43/44' => '9/10',
             '45/46' => '10.5/11', '47/48' => '12/13', '49/50' => '13.5/14',
+        ],
+        // Portwest's own footwear chart (the size chart linked from its product pages, UK men's sizes). It differs from Safety
+        // Jogger's at EU 36 (UK 3, not 3.5) and EU 49 (UK 14, not 13.5), so it is not shared.
+        'PW' => [
+            '34' => '1', '35' => '2', '36' => '3', '37' => '4', '38' => '5', '39' => '6', '40' => '6.5', '41' => '7',
+            '42' => '8', '43' => '9', '44' => '10', '45' => '10.5', '46' => '11', '47' => '12', '48' => '13',
+            '49' => '14', '50' => '15', '51' => '16', '52' => '17',
         ],
     ],
 
@@ -1058,6 +1072,49 @@ return [
         ],
     ],
 
+    // Portwest (PW), imported once from the client's table of ten styles with their distributor prices, enriched from the
+    // product pages of portwest.com (docs/vendorsync.md, Portwest). There is no data file and no feed: no scheduled run, and no
+    // `vendorsync:stock PW`. `vendorsync:portwest-pages` saves each listed page, `vendorsync:catalogue PW` reads the saved pages.
+    'portwest' => [
+        'web' => [
+            'base_url' => 'https://www.portwest.com',
+            'path' => env('VENDORSYNC_PW_WEB_PATH', storage_path('app/vendorsync/portwest/web')),
+            'user_agent' => 'CatalogueSync/1.0',
+            'throttle_ms' => 1000,
+            'timeout_seconds' => 20,
+        ],
+
+        // Portwest publishes no stock figure: every variant gets a quantity from `stock_min` to `stock_max`, worked out from
+        // its SKU so a repeated run gives the same one (a stated placeholder, as for Stanley; the client asked for 40 to 100).
+        'stock_min' => 40,
+        'stock_max' => 100,
+
+        // Boots are zero-rated for individual use (data-contract.md, VAT); a wellington is a boot. Every customer is charged 20%
+        // anyway, so this only keeps the contract's class right. Not confirmed with the accountant.
+        'zero_protective_collections' => ['safety-boots', 'safety-wellingtons'],
+
+        // The client's table. `colours` are the Portwest colour codes sold, every colour and fit the style's page offers (the
+        // client asked for all variants; the first is the colour of the link in the client's table). One page is fetched for each,
+        // so another is one more code here and a run of `vendorsync:portwest-pages`, which warns of any code a page offers that
+        // is not listed. A code that ends in S (`ORS`, `YES`) is the Short fit of the trouser. `cost` is the
+        // distributor price in pounds, taken to be ex VAT. `name` is the client's own label, used only until a page is saved:
+        // the product's name comes from portwest.com. `collection` is the contract leaf. `cut` and `fastening` are for footwear
+        // only, from the product itself (the page does not say). The client's table named ES440 "ES1 Essential Hi-Vis Rain
+        // Trouser" at the price of ES441, the trouser; portwest.com says ES440 is the Rain Jacket, so the price needs checking.
+        'products' => [
+            'ES440' => ['colours' => ['ORR', 'YER'], 'cost' => '4.75', 'name' => 'Orange Hi-vis waterproof jacket', 'collection' => 'high-visibility'],
+            'ES277' => ['colours' => ['ORR', 'YER'], 'cost' => '4.60', 'name' => 'Orange Hi-vis longsleeve polo', 'collection' => 'high-visibility'],
+            'ES441' => ['colours' => ['ORR', 'YER'], 'cost' => '4.75', 'name' => 'Orange Hi-vis over trouser', 'collection' => 'high-visibility'],
+            'AP01' => ['colours' => ['B8R'], 'cost' => '3.45', 'name' => 'Thermal Waterproof glove', 'collection' => 'gloves'],
+            'A174' => ['colours' => ['R8R'], 'cost' => '0.50', 'name' => 'Work Glove', 'collection' => 'gloves'],
+            'ES460' => ['colours' => ['YER', 'ORR'], 'cost' => '11.25', 'name' => 'Yellow Traffic Jacket', 'collection' => 'high-visibility'],
+            'ES304' => ['colours' => ['ORR', 'YER'], 'cost' => '7.50', 'name' => 'Orange Hoodie', 'collection' => 'high-visibility'],
+            'EST46' => ['colours' => ['ORR', 'YER', 'ORS', 'YES'], 'cost' => '10.75', 'name' => 'Orange Cargo Trouser', 'collection' => 'high-visibility'],
+            'FW95' => ['colours' => ['BKR', 'GNR', 'WHR', 'YER'], 'cost' => '10.75', 'name' => 'Portwest Wellington', 'collection' => 'safety-wellingtons', 'cut' => 'High', 'fastening' => 'Slip On'],
+            'FW57' => ['colours' => ['BKR', 'BRR'], 'cost' => '34.75', 'name' => 'Steel Leather Ankle Boot', 'collection' => 'safety-boots', 'cut' => 'Mid', 'fastening' => 'Laces'],
+        ],
+    ],
+
     'images' => [
         // Total attempts per URL. Only connection errors, HTTP 5xx and 429
         // are retried; a 404 or 403 fails at once.
@@ -1076,6 +1133,10 @@ return [
         // Minimum milliseconds between the starts of two requests to one
         // host, across all workers. Every HTTP attempt takes its own slot.
         'throttle_ms' => 250,
+
+        // A host's own gap, where it differs from `throttle_ms`. Portwest's datasheets are PDFs made on request: at 250 ms apart six of
+        // twenty came back as an error page, and at 3 seconds apart they all came back as PDFs.
+        'host_throttle_ms' => ['documents.portwest.com' => 3000],
 
         // Seconds the short lock that hands out those slots may be held, and
         // that a worker waits for it. The lock is never held during a request.
@@ -1111,7 +1172,7 @@ return [
         // object-bottom): the margins are CSS, not part of the stored file, and a change to them needs no new import. The subject
         // is found by SubjectAligner (the non-transparent area, or what differs from the corner colour on an opaque photo).
         'align' => [
-            'vendors' => ['SJ', 'FS', 'BS', 'ST', 'BR'],
+            'vendors' => ['SJ', 'FS', 'BS', 'ST', 'BR', 'PW'],
             // Only products in these categories (contract handles); an empty list is every category, which is what is wanted: the
             // main image of every product of every listed vendor is cropped and has its plain background cut out. A top level category
             // means all the categories under it (products are in the leaves), so ['safety-footwear'] limits it to safety footwear.

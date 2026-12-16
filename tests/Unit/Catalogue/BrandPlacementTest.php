@@ -27,3 +27,11 @@ it('leaves the order alone when Stanley or Safety Jogger is missing or already i
         ->and(brandSlugs(BrandDirectory::placeAfter(brandTiles('a', 'safety-jogger', 'b'), 'stanley', 'safety-jogger')))->toBe(['a', 'safety-jogger', 'b'])
         ->and(brandSlugs(BrandDirectory::placeAfter(brandTiles('safety-jogger', 'stanley', 'b'), 'stanley', 'safety-jogger')))->toBe(['safety-jogger', 'stanley', 'b']);
 });
+
+it('can place Portwest after Stanley, or after Safety Jogger when Stanley has no products', function (): void {
+    $withStanley = BrandDirectory::placeAfter(BrandDirectory::placeAfter(brandTiles('a', 'portwest', 'safety-jogger', 'b', 'stanley'), 'stanley', 'safety-jogger'), 'portwest', 'stanley');
+    $withoutStanley = BrandDirectory::placeAfter(brandTiles('a', 'portwest', 'safety-jogger', 'b'), 'portwest', 'safety-jogger');
+
+    expect(brandSlugs($withStanley))->toBe(['a', 'safety-jogger', 'stanley', 'portwest', 'b'])
+        ->and(brandSlugs($withoutStanley))->toBe(['a', 'safety-jogger', 'portwest', 'b']);
+});

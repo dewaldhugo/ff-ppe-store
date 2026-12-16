@@ -344,3 +344,12 @@ describe('the Products menu columns and panel', function (): void {
             ->and($brands[0])->toContain('background-color: #2D2926');
     });
 });
+
+it('lists Portwest third in the brands panel, on a light grey tile with a logo made for it', function (): void {
+    $tile = config('menu.panel.brand_tiles.portwest');
+
+    expect(array_slice(config('menu.panel.brands'), 0, 3))->toBe(['safety-jogger', 'stanley', 'portwest'])
+        ->and($tile['background'])->toBe('E5E7EB')
+        ->and(is_file(public_path($tile['logo'])))->toBeTrue()
+        ->and(getimagesize(public_path($tile['logo']))['mime'])->toBe('image/png');
+});

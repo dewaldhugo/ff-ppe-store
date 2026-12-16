@@ -13,7 +13,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 use Throwable;
 
 /**
- * Brings one product's English product sheets in line with the vendor's list (Safety Jogger and Blackrock): one PDF per colour, stored in the
+ * Brings one product's English product sheets in line with the vendor's list (Safety Jogger, Blackrock and Portwest): one PDF per colour, stored in the
  * product's media collection `documents` (disk `products`) with custom properties `type` = product_sheet, `language` = en and
  * `colour` (the colour option value name, as the product's images carry it). The product page links the sheet of the colour the
  * customer has chosen (data contract, Media). Only English product sheets: no certificates, declarations of conformity or other
@@ -58,7 +58,11 @@ final readonly class ProductSheetSync
         }
 
         $payload = (array) $raw->payload;
-        $plan = $link->vendor?->code === 'BR' ? $this->blackrockPlan($payload) : $this->plan($payload, $result);
+        $plan = match ($link->vendor?->code) {
+            'BR' => $this->blackrockPlan($payload),
+            'PW' => $this->portwestPlan($payload),
+            default => $this->plan($payload, $result),
+        };
 
         // Product sheets can be larger than Media Library's default of 10 MB; there is no limit here.
         config(['media-library.max_file_size' => max((int) config('media-library.max_file_size'), 1024 ** 3)]);
@@ -150,6 +154,34 @@ final readonly class ProductSheetSync
         $url = trim((string) ($payload['page']['spec_url'] ?? ''));
 
         return preg_match('#^https://[^\s]+\.pdf$#i', $url) === 1 ? [$url => null] : [];
+    }
+
+    /**
+     * Portwest: the datasheet of each colour's page (`documents.portwest.com/datasheet.php?...`, English), stored under the colour's
+     * name. A style sold in two fits (Regular and Short) has a page, and so a datasheet, for each; the first of a colour is kept,
+     * because the product page links one sheet to a colour. A colour whose page has no datasheet link has none.
+     *
+     * @param  array<string, mixed>  $payload
+     * @return array<string, ?string>
+     */
+    private function portwestPlan(array $payload): array
+    {
+        $plan = [];
+        $colours = [];
+
+        foreach ((array) ($payload['pages'] ?? []) as $page) {
+            $url = trim((string) ($page['datasheet_url'] ?? ''));
+            $colour = trim((string) ($page['colour'] ?? ''));
+
+            if ($url === '' || $colour === '' || isset($colours[$colour])) {
+                continue;
+            }
+
+            $colours[$colour] = true;
+            $plan[$url] = $colour;
+        }
+
+        return $plan;
     }
 
     /**

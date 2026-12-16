@@ -17,6 +17,7 @@ use App\Domain\VendorSync\Console\CatalogueCommand;
 use App\Domain\VendorSync\Console\ImagesCommand;
 use App\Domain\VendorSync\Console\MergeSplitsCommand;
 use App\Domain\VendorSync\Console\PictogramsCommand;
+use App\Domain\VendorSync\Console\PortwestPagesCommand;
 use App\Domain\VendorSync\Console\ProductSheetsCommand;
 use App\Domain\VendorSync\Console\RepriceCommand;
 use App\Domain\VendorSync\Console\StatusCommand;
@@ -27,6 +28,9 @@ use App\Domain\VendorSync\Images\ImageDownloader;
 use App\Domain\VendorSync\Normalisers\Features;
 use App\Domain\VendorSync\Normalisers\PricingRules;
 use App\Domain\VendorSync\Normalisers\VendorMarkups;
+use App\Domain\VendorSync\Portwest\PortwestMapper;
+use App\Domain\VendorSync\Portwest\PortwestPageFetcher;
+use App\Domain\VendorSync\Portwest\PortwestSource;
 use App\Domain\VendorSync\SafetyJogger\ApiClient;
 use App\Domain\VendorSync\SafetyJogger\ProductFetcher;
 use App\Domain\VendorSync\SafetyJogger\SafetyJoggerMapper;
@@ -140,6 +144,17 @@ final class VendorSyncServiceProvider extends ServiceProvider
             $app->make(Features::class),
             PricingRules::calculator('ST'),
         ));
+
+        // Portwest. No data file: the client's table lives in config and the portwest.com pages are saved by
+        // `vendorsync:portwest-pages` for the source to read.
+        $this->app->bind('vendorsync.source.PW', fn (): PortwestSource => new PortwestSource(config('vendorsync.portwest')));
+        $this->app->bind(PortwestPageFetcher::class, fn (Application $app): PortwestPageFetcher => new PortwestPageFetcher($app->make(Http::class), config('vendorsync.portwest')));
+        $this->app->bind('vendorsync.mapper.PW', fn (Application $app): PortwestMapper => new PortwestMapper(
+            config('vendorsync.portwest'),
+            $app->make(Features::class),
+            PricingRules::calculator('PW'),
+            config('vendorsync.size_charts.PW'),
+        ));
     }
 
     public function boot(): void
@@ -153,6 +168,7 @@ final class VendorSyncServiceProvider extends ServiceProvider
                 ImagesCommand::class,
                 MergeSplitsCommand::class,
                 PictogramsCommand::class,
+                PortwestPagesCommand::class,
                 ProductSheetsCommand::class,
                 RepriceCommand::class,
                 StatusCommand::class,

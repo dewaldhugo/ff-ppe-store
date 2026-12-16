@@ -12,7 +12,7 @@ use Illuminate\Console\Command;
 final class ProductSheetsCommand extends Command
 {
     protected $signature = 'vendorsync:product-sheets
-        {vendor=SJ : Vendor code (Safety Jogger SJ or Blackrock BR; the others have no product sheets)}
+        {vendor=SJ : Vendor code (Safety Jogger SJ, Blackrock BR or Portwest PW; the others have no product sheets)}
         {--product= : Only this vendor product ID, as shown in reports (for example 284096)}
         {--refresh : Download every sheet again and replace the ones whose file changed}';
 
