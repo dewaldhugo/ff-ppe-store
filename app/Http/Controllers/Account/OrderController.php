@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Account;
 
 use App\Domain\Orders\Reorder;
+use App\Domain\Orders\Timeline\OrderTimeline;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
@@ -28,14 +29,14 @@ final class OrderController extends Controller
         return view('account.orders.index', ['orders' => self::placedOrders($request)->paginate(self::PER_PAGE)->withQueryString()]);
     }
 
-    public function show(Request $request, string $reference): View
+    public function show(Request $request, OrderTimeline $timeline, string $reference): View
     {
         $order = self::placedOrders($request)
             ->where('reference', $reference)
             ->with(['lines', 'shippingAddress', 'billingAddress'])
             ->firstOrFail();
 
-        return view('account.orders.show', ['order' => $order]);
+        return view('account.orders.show', ['order' => $order, 'timeline' => $timeline->days($order)]);
     }
 
     /**
