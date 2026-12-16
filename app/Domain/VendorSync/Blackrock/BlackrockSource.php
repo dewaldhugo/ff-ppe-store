@@ -70,7 +70,7 @@ final class BlackrockSource implements VendorSource
 
         $matcher = new BlackrockPageMatcher($this->pages(), $this->config['page_overrides'] ?? []);
 
-        return new SourceBatch($total, $this->records($groups, $stockOnly, $priced['duplicates'], $matcher));
+        return new SourceBatch($total, $this->records($groups, $stockOnly, $priced['duplicates'], $matcher, $this->shop()));
     }
 
     /**
@@ -102,6 +102,32 @@ final class BlackrockSource implements VendorSource
     }
 
     /**
+     * The saved Rodo web shop records (`vendorsync:blackrock-rodo`) by SKU. No folder, or a file that is not a record, gives none:
+     * like the website pages, the shop only adds detail, so a run never depends on it.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    private function shop(): array
+    {
+        $directory = $this->config['rodo']['path'] ?? null;
+        $records = [];
+
+        if (! is_string($directory) || ! is_dir($directory)) {
+            return $records;
+        }
+
+        foreach (glob($directory.DIRECTORY_SEPARATOR.'*.json') ?: [] as $file) {
+            $record = json_decode((string) file_get_contents($file), true);
+
+            if (is_array($record) && is_string($record['sku'] ?? null) && $record['sku'] !== '') {
+                $records[$record['sku']] = $record;
+            }
+        }
+
+        return $records;
+    }
+
+    /**
      * The files are left where they are: whatever delivers them replaces them.
      */
     public function completed(): void {}
@@ -110,9 +136,10 @@ final class BlackrockSource implements VendorSource
      * @param  array<string, array{stem: string, packaging: ?string, rows: list<array<string, mixed>>}>  $groups
      * @param  array<string, string>  $stockOnly  Item number to the out of scope reason.
      * @param  list<string>  $duplicates
+     * @param  array<string, array<string, mixed>>  $shop  Rodo web shop records by SKU.
      * @return Generator<int, RawRecord>
      */
-    private function records(array $groups, array $stockOnly, array $duplicates, BlackrockPageMatcher $matcher): Generator
+    private function records(array $groups, array $stockOnly, array $duplicates, BlackrockPageMatcher $matcher, array $shop): Generator
     {
         // The same product sold packed several ways is several products with one name: the mapper tells them apart by packing.
         $names = array_count_values(array_map(fn (array $group): string => mb_strtolower($group['stem']), $groups));
@@ -122,6 +149,18 @@ final class BlackrockSource implements VendorSource
 
             $externalId = Str::slug($group['stem'].' '.($group['packaging'] ?? ''));
             $page = $matcher->match($externalId, $group['stem'], array_map(fn (array $row): string => (string) $row['item'], $group['rows']));
+
+            // No page on the brand website: Rodo's web shop, SKU by SKU, takes its place. The brand's page always wins.
+            if ($page['page'] === null && $shop !== []) {
+                $rodo = BlackrockRodoPage::compose($group['rows'], $shop, $this->config);
+
+                if ($rodo['page'] !== null) {
+                    $page['page'] = $rodo['page'];
+                    $page['by'] = 'rodo';
+                } else {
+                    $page['issue'] ??= $rodo['issue'];
+                }
+            }
 
             yield new RawRecord(
                 externalId: $externalId,

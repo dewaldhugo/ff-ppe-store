@@ -663,6 +663,40 @@ return [
             'timeout_seconds' => 20,
         ],
 
+        // Rodo's own web shop (rodo.co.uk) is the second source for the products the brand website has no page for: description, key
+        // points, rating, pictures and the product data sheet of each SKU. `vendorsync:blackrock-rodo` saves each SKU as a JSON file
+        // in `path` from the shop's public GraphQL address (robots.txt allows it); the catalogue run reads those files and never the
+        // shop. Rodo has authorised the use of its website content. The brand website's page always wins where there is one.
+        'rodo' => [
+            'base_url' => 'https://rodo.co.uk',
+            'api_url' => 'https://rodo.co.uk/api/graph',
+            'path' => env('VENDORSYNC_BR_RODO_PATH', storage_path('app/vendorsync/blackrock/rodo')),
+            'user_agent' => 'CatalogueSync/1.0',
+            // SKUs per request (the shop answers 100 in well under a second), and at most one request this often, in milliseconds.
+            'batch_size' => 100,
+            'throttle_ms' => 500,
+            'timeout_seconds' => 30,
+            // Pictures taken from the one SKU chosen for each colour.
+            'max_images_per_colour' => 8,
+
+            // The shop has no feature labels, so a footwear product's key points are read for the same labels a brand page lists
+            // (label => pattern), and they then go the way a page's labels go (`feature_labels`, `pictogram_labels`). The bullets only,
+            // never the description (it says things like "not waterproof"). A label is added when a bullet states it.
+            'feature_words' => [
+                'Toe Cap' => '/\btoe ?cap\b/i',
+                'Protective Midsole' => '/\bprotective midsole\b/i',
+                'Fuel Oil Resistant' => '/fuel oil resistant|oil (?:and|&) fuel resistant/i',
+                'Slip Resistant' => '/anti-?slip|non-?slip|slip[- ]resistan/i',
+                'Energy Absorbing Heel' => '/energy absorbing heel/i',
+                'Metal Free' => '/metal[- ]?free|non-?metallic/i',
+                'Anti-static' => '/anti-?static/i',
+                'Waterproof' => '/\bwaterproof\b/i',
+                'Water Resistant' => '/water[- ]resistant/i',
+                'HRO Sole' => '/heat resistant|\bHRO\b/i',
+                'ESD' => '/\bESD\b|electrostatic dissipative/i',
+            ],
+        ],
+
         // Product external ID => page slug, to pair a product with a page the product codes and names cannot (or `false` to keep
         // a product from being paired). Empty until a run shows a product that needs it (the run report lists the pages it did not trust).
         'page_overrides' => [],

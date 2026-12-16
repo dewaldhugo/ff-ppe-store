@@ -141,6 +141,7 @@ function brFolder(): string
     config()->set('vendorsync.blackrock.incoming_path', $directory);
     config()->set('vendorsync.blackrock.max_age_hours', 0);
     config()->set('vendorsync.blackrock.web.path', $directory.DIRECTORY_SEPARATOR.'web');
+    config()->set('vendorsync.blackrock.rodo.path', $directory.DIRECTORY_SEPARATOR.'rodo');
     config()->set('vendorsync.blackrock.page_overrides', []);
 
     return $directory;

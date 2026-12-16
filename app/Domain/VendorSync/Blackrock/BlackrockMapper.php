@@ -189,7 +189,7 @@ final readonly class BlackrockMapper implements VendorMapper
         $labelPoints = [];
         $labels = [];
 
-        foreach ((array) ($page['features'] ?? []) as $feature) {
+        foreach ($this->featureLabels($page, $keyPoints, $isSafetyFootwear) as $feature) {
             $label = $this->text($feature['label'] ?? null);
 
             if ($label === null || in_array(mb_strtolower($label), $ignored, true)) {
@@ -249,6 +249,33 @@ final readonly class BlackrockMapper implements VendorMapper
             'toecap' => $toecap,
             'pictograms' => $this->pictograms($labels, $toecap),
         ];
+    }
+
+    /**
+     * The feature labels of a page. A brand page lists them. Rodo's shop has none, so for footwear they are read from the key
+     * points by the patterns of `vendorsync.blackrock.rodo.feature_words`, in the order the points state them.
+     *
+     * @param  array<string, mixed>  $page
+     * @param  list<string>  $keyPoints
+     * @return list<array{label: string}>
+     */
+    private function featureLabels(array $page, array $keyPoints, bool $isSafetyFootwear): array
+    {
+        if (($page['source'] ?? null) !== 'rodo') {
+            return (array) ($page['features'] ?? []);
+        }
+
+        $labels = [];
+
+        foreach ($isSafetyFootwear ? $keyPoints : [] as $point) {
+            foreach ((array) ($this->config['rodo']['feature_words'] ?? []) as $label => $pattern) {
+                if (! isset($labels[$label]) && preg_match((string) $pattern, $point) === 1) {
+                    $labels[$label] = ['label' => (string) $label];
+                }
+            }
+        }
+
+        return array_values($labels);
     }
 
     /**

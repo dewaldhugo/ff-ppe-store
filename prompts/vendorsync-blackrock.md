@@ -150,6 +150,12 @@ I looked at six of the website's photos (the Carson trainer, a hi-vis vest, a cu
 
 Tests: `BlackrockMapperTest.php` (the `pictures` group), written, not run by me.
 
+## Phase 8: Rodo web shop as the second source (built)
+
+Why: 171 of 226 products have no page on the brand website, so they had no pictures and stayed draft (`no_image`). Rodo's own shop lists 1,948 of the 1,987 SKUs (the 3 products it lacks all have brand pages) and has the same text and pictures. Decisions: the brand page wins where there is one; the shop only fills the gap; one JSON file per SKU saved by `vendorsync:blackrock-rodo` (the run never calls the shop); the shop's public GraphQL address is the only address read (robots.txt allows it, checked on every run); pictures from one SKU of each colour (up to 8, 1024 px); only the product data sheet PDF of the attachments; no feature labels in the shop, so they are read from the bullets for footwear (`rodo.feature_words`), which also gives the Features grid.
+
+Result (real files, 16 December 2026): 1,552 SKUs asked for, 1,544 saved, 8 not on the shop (reported; none leaves a product without a SKU on the shop). All 171 gap products got a page; 170 have pictures (the one without is a brand page product whose page has none, `drift-trainer-boxed`), 133 have a data sheet, 50 footwear products have a class, features and a toe cap, 51 a Features grid. Tests: `tests/Feature/VendorSync/BlackrockRodoTest.php`, written, not run. Applying it: `vendorsync:blackrock-rodo`, then `vendorsync:catalogue BR --force`, then `vendorsync:images BR` and `vendorsync:product-sheets BR`.
+
 ## Follow-up: features as pictograms (built)
 
 The page's feature labels were mapped to feature codes (the Key features tiles) but nothing showed the Safety Jogger style Features grid for Blackrock, and the structural labels (Toe Cap, Protective Midsole) were dropped altogether. Now `vendorsync.blackrock.pictogram_labels` maps 11 labels to icons in `public/images/pictograms` and the mapper writes them to `pictograms` (29 of the 55 matched products get a grid; the others have no icon labels). A label with an icon is not repeated as a key point; one with neither a code nor an icon is kept as a key point even when the bullets fill the ten (the bullets give way). Water Resistant has no icon on purpose (see docs/vendorsync.md). Tests: the `feature pictograms` group in `BlackrockMapperTest.php`, written, not run. Applying it needs `vendorsync:catalogue BR --force` (the payloads are unchanged, so the hash would skip them) after deploy.

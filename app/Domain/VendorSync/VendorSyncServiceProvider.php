@@ -8,9 +8,11 @@ use App\Domain\VendorSync\Beeswift\BeeswiftMapper;
 use App\Domain\VendorSync\Beeswift\BeeswiftSource;
 use App\Domain\VendorSync\Blackrock\BlackrockMapper;
 use App\Domain\VendorSync\Blackrock\BlackrockPageFetcher;
+use App\Domain\VendorSync\Blackrock\BlackrockRodoFetcher;
 use App\Domain\VendorSync\Blackrock\BlackrockSource;
 use App\Domain\VendorSync\Blackrock\BlackrockStockFeed;
 use App\Domain\VendorSync\Console\BlackrockPagesCommand;
+use App\Domain\VendorSync\Console\BlackrockRodoCommand;
 use App\Domain\VendorSync\Console\CatalogueCommand;
 use App\Domain\VendorSync\Console\ImagesCommand;
 use App\Domain\VendorSync\Console\MergeSplitsCommand;
@@ -128,6 +130,7 @@ final class VendorSyncServiceProvider extends ServiceProvider
                 ->all(),
         ));
         $this->app->bind(BlackrockPageFetcher::class, fn (Application $app): BlackrockPageFetcher => new BlackrockPageFetcher($app->make(Http::class), config('vendorsync.blackrock')));
+        $this->app->bind(BlackrockRodoFetcher::class, fn (Application $app): BlackrockRodoFetcher => new BlackrockRodoFetcher($app->make(Http::class), config('vendorsync.blackrock')));
         $this->app->bind('vendorsync.mapper.BR', fn (Application $app): BlackrockMapper => new BlackrockMapper(config('vendorsync.blackrock'), $app->make(Features::class), PricingRules::calculator('BR')));
 
         // Stanley. One workbook, read once for a one-off import; the source reads it from a local folder like Beeswift's.
@@ -144,6 +147,7 @@ final class VendorSyncServiceProvider extends ServiceProvider
         if ($this->app->runningInConsole()) {
             $this->commands([
                 BlackrockPagesCommand::class,
+                BlackrockRodoCommand::class,
                 CatalogueCommand::class,
                 StockCommand::class,
                 ImagesCommand::class,

@@ -140,61 +140,7 @@ final class BlackrockPageFetcher
 
     private function pathAllowed(string $robots, string $path): bool
     {
-        $agent = mb_strtolower((string) ($this->config['web']['user_agent'] ?? ''));
-        $groups = [];
-        $current = [];
-        $collecting = false;
-
-        foreach (preg_split('/\R/', $robots) ?: [] as $line) {
-            $line = trim((string) preg_replace('/#.*$/', '', $line));
-
-            if (! str_contains($line, ':')) {
-                continue;
-            }
-
-            [$field, $value] = array_map('trim', explode(':', $line, 2));
-            $field = mb_strtolower($field);
-
-            if ($field === 'user-agent') {
-                if (! $collecting) {
-                    $current = [];
-                }
-
-                $current[] = mb_strtolower($value);
-                $collecting = true;
-
-                continue;
-            }
-
-            if ($collecting) {
-                foreach ($current as $name) {
-                    $groups[$name] ??= [];
-                }
-
-                $collecting = false;
-            }
-
-            if (in_array($field, ['allow', 'disallow'], true) && $value !== '') {
-                foreach ($current as $name) {
-                    $groups[$name][] = [$field, $value];
-                }
-            }
-        }
-
-        $rules = $groups[$agent] ?? $groups['*'] ?? [];
-        $best = ['allow', ''];
-
-        foreach ($rules as [$type, $prefix]) {
-            if (! str_starts_with($path, $prefix)) {
-                continue;
-            }
-
-            if (strlen($prefix) > strlen($best[1]) || (strlen($prefix) === strlen($best[1]) && $type === 'allow')) {
-                $best = [$type, $prefix];
-            }
-        }
-
-        return $best[0] === 'allow';
+        return BlackrockRobots::allows($robots, (string) ($this->config['web']['user_agent'] ?? ''), $path);
     }
 
     private function get(string $url): string
