@@ -30,7 +30,6 @@ use Tests\Support\CatalogueFactory;
 // (set by staff in the admin, filled in on the checkout) printed on the invoice.
 
 beforeEach(function (): void {
-    config()->set('store.noindex', true);
     $this->member = User::factory()->withAccountTerms()->create(['name' => 'Jo Builder', 'email' => 'jo@builder.example']);
     $this->actingAs($this->member, 'web');
 });

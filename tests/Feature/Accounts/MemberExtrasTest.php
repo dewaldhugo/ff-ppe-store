@@ -85,7 +85,6 @@ function addressInput(array $overrides = []): array
 }
 
 beforeEach(function (): void {
-    config()->set('store.noindex', true);
     $this->member = User::factory()->withAccountTerms()->create(['name' => 'Jo Builder', 'email' => 'jo@builder.example']);
     $this->actingAs($this->member, 'web');
 });

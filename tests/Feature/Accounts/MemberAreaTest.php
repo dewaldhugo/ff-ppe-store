@@ -49,7 +49,6 @@ function memberOrder(User $user, string $po = ''): Order
 }
 
 beforeEach(function (): void {
-    config()->set('store.noindex', true);
     $this->member = User::factory()->withAccountTerms()->create(['name' => 'Jo Builder', 'email' => 'jo@builder.example']);
     $this->actingAs($this->member, 'web');
 });
@@ -65,7 +64,7 @@ it('sends a guest from every member page to log in', function (string $route): v
 
 it('keeps the member pages out of search engines', function (): void {
     foreach (['account.orders', 'account.invoices', 'account'] as $route) {
-        $this->get(route($route))->assertOk()->assertSee('<meta name="robots" content="noindex">', false);
+        $this->get(route($route))->assertOk()->assertSee('<meta name="robots" content="noindex, nofollow">', false);
     }
 });
 

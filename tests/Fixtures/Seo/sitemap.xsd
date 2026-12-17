@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The urlset part of the Sitemap 0.9 protocol (https://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd), kept here so the
+     tests do not need the network. lastmod is a W3C date or datetime. -->
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+            xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+            targetNamespace="http://www.sitemaps.org/schemas/sitemap/0.9"
+            elementFormDefault="qualified">
+    <xsd:element name="urlset">
+        <xsd:complexType>
+            <xsd:sequence>
+                <xsd:element ref="url" minOccurs="1" maxOccurs="50000"/>
+            </xsd:sequence>
+        </xsd:complexType>
+    </xsd:element>
+
+    <xsd:element name="url">
+        <xsd:complexType>
+            <xsd:sequence>
+                <xsd:element name="loc" type="tLocSimpleType"/>
+                <xsd:element name="lastmod" type="tLastmodSimpleType" minOccurs="0"/>
+                <xsd:element name="changefreq" type="tChangeFreqSimpleType" minOccurs="0"/>
+                <xsd:element name="priority" minOccurs="0">
+                    <xsd:simpleType>
+                        <xsd:restriction base="xsd:decimal">
+                            <xsd:minInclusive value="0.0"/>
+                            <xsd:maxInclusive value="1.0"/>
+                        </xsd:restriction>
+                    </xsd:simpleType>
+                </xsd:element>
+            </xsd:sequence>
+        </xsd:complexType>
+    </xsd:element>
+
+    <xsd:simpleType name="tLocSimpleType">
+        <xsd:restriction base="xsd:anyURI">
+            <xsd:minLength value="12"/>
+            <xsd:maxLength value="2048"/>
+        </xsd:restriction>
+    </xsd:simpleType>
+
+    <xsd:simpleType name="tLastmodSimpleType">
+        <xsd:union memberTypes="xsd:date xsd:dateTime"/>
+    </xsd:simpleType>
+
+    <xsd:simpleType name="tChangeFreqSimpleType">
+        <xsd:restriction base="xsd:string">
+            <xsd:enumeration value="always"/>
+            <xsd:enumeration value="hourly"/>
+            <xsd:enumeration value="daily"/>
+            <xsd:enumeration value="weekly"/>
+            <xsd:enumeration value="monthly"/>
+            <xsd:enumeration value="yearly"/>
+            <xsd:enumeration value="never"/>
+        </xsd:restriction>
+    </xsd:simpleType>
+</xsd:schema>

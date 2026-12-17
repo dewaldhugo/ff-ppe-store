@@ -16,7 +16,6 @@ use Tests\Support\CatalogueFactory;
 // pick, a quantity and an "Add to order" button that puts that variant in the cart.
 
 beforeEach(function (): void {
-    config()->set('store.noindex', true);
     $this->member = User::factory()->create();
     $this->actingAs($this->member, 'web');
 });
@@ -96,7 +95,7 @@ it('serves the page at /favourites/quick-order, noindex, with the favourites pag
     expect(route('favourites.quick-order', absolute: false))->toBe('/favourites/quick-order');
 
     $this->get(route('favourites.quick-order'))->assertOk()
-        ->assertSee('<meta name="robots" content="noindex">', false)
+        ->assertSee('<meta name="robots" content="noindex, nofollow">', false)
         ->assertSee('data-quick-order-page', false)
         ->assertSee('<h1', false);
 

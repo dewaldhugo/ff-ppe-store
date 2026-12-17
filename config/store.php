@@ -100,12 +100,6 @@ return [
     // country at checkout, VAT and delivery charges by destination) is not built; this switch is for it.
     'eu_delivery' => filter_var(env('STORE_EU_DELIVERY', false), FILTER_VALIDATE_BOOL),
 
-    // One switch for search engines. While true, every page of the site carries
-    // <meta name="robots" content="noindex">. Set STORE_NOINDEX=false at launch
-    // (see the Launch checklist in CLAUDE.md). It defaults to true so a new
-    // environment is never indexed by accident.
-    'noindex' => (bool) env('STORE_NOINDEX', true),
-
     // Whether a new customer must verify their email address before using My Account.
     // Defaults to true. Set STORE_REQUIRE_EMAIL_VERIFICATION=false on a server that has no
     // working mailer yet (app:preflight fails when this is on and MAIL_MAILER is log or array).

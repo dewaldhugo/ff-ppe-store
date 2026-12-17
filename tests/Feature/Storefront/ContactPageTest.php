@@ -11,9 +11,9 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
+use Tests\Support\SeoEnvironment;
 
 beforeEach(function (): void {
-    config()->set('store.noindex', true);
     config()->set('store.email', 'info@example.test');
     config()->set('store.enquiry_email', 'enquiries@example.test');
     // No order notification recipients unless a test sets them, whatever this machine's .env says.
@@ -305,12 +305,12 @@ it('tells the customer when the mail server fails and keeps what they typed', fu
         ->assertHasErrors('form');
 });
 
-it('stays out of search engines only while STORE_NOINDEX is true, with no noindex of its own', function (): void {
-    $this->get(route('contact'))->assertOk()->assertSee('<meta name="robots" content="noindex">', false);
+it('is indexable in production, with no noindex of its own', function (): void {
+    $this->get(route('contact'))->assertOk()->assertSee(SeoEnvironment::NOINDEX_NOFOLLOW, false);
 
-    config()->set('store.noindex', false);
+    SeoEnvironment::production();
 
-    $this->get(route('contact'))->assertOk()->assertDontSee('<meta name="robots" content="noindex">', false);
+    $this->get(route('contact'))->assertOk()->assertSee(SeoEnvironment::INDEX, false)->assertDontSee('noindex', false);
 });
 
 it('shows the address on the contact page', function (): void {

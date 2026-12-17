@@ -7,10 +7,6 @@ use Tests\Support\HomeSpotlights;
 // The testimonials on the home page (<x-home.testimonials>), from config/homepage.php: three quotes, each with the person's role
 // and sector, between the featured products and the service strip. Nobody is named, and the copy carries no dashes.
 
-beforeEach(function (): void {
-    config()->set('store.noindex', true);
-});
-
 it('shows the heading and the three customer quotes, each with a role and a sector', function (): void {
     $html = $this->get(route('home'))->assertOk()->getContent();
 

@@ -7,7 +7,7 @@
     $email = is_string($email) ? $email : '';
 @endphp
 
-<x-layouts.storefront title="Unsubscribe" :noindex="true">
+<x-layouts.storefront title="Unsubscribe">
     <x-ui.container class="py-16">
         <div class="text-center" data-unsubscribe>
             @if ($email !== '')

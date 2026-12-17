@@ -15,7 +15,6 @@ use Tests\Support\SearchIndex;
 // today (docs/cart.md, Where products ship).
 
 beforeEach(function (): void {
-    config()->set('store.noindex', true);
     $this->actingAs(User::factory()->create(), 'web');
 });
 

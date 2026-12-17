@@ -16,7 +16,6 @@ use Livewire\Livewire;
 // same people as a new order with the files attached. Nothing is stored.
 
 beforeEach(function (): void {
-    config()->set('store.noindex', true);
     config()->set('store.order_notification_emails', 'staff.one@example.test');
     Mail::fake();
     RateLimiter::clear('careers-application:127.0.0.1');

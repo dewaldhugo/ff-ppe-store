@@ -15,7 +15,6 @@ use Lunar\Models\Customer;
 use Lunar\Models\CustomerGroup;
 
 beforeEach(function (): void {
-    config()->set('store.noindex', true);
     config()->set('store.require_email_verification', true);
     Notification::fake();
 });
@@ -90,7 +89,7 @@ it('shows the customer their details, noindex, with a log out button', function 
     $html = $this->actingAs(registeredCustomer(), 'web')->get(route('account'))->assertOk()->getContent();
 
     expect($html)
-        ->toContain('<meta name="robots" content="noindex">')
+        ->toContain('<meta name="robots" content="noindex, nofollow">')
         ->toContain('value="Jo"')
         ->toContain('value="Builder"')
         ->toContain('value="Builder &amp; Sons Ltd"')

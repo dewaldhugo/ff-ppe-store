@@ -22,7 +22,6 @@ use Lunar\Models\Customer;
 // and the activation emails the login details.
 
 beforeEach(function (): void {
-    config()->set('store.noindex', true);
     Notification::fake();
 });
 

@@ -1,13 +1,13 @@
 {{--
     Compare products: up to four side by side, one row per fact (App\Domain\Compare\CompareTable). The products are the session's
     (ticked on the cards), or those in a shared link (/compare?p=12,45,78). "Show differences only" hides the rows where every product
-    says the same. Noindex: it is a personal page.
+    says the same.
 --}}
 @php
     $shared = request()->filled('p');
 @endphp
 
-<x-layouts.storefront title="Compare products" :noindex="true">
+<x-layouts.storefront title="Compare products">
     <x-ui.section-heading title="Compare products" tag="h1">Up to {{ \App\Domain\Compare\Compare::MAX }} products side by side. Tick Compare on a product to add it.</x-ui.section-heading>
 
     @if ($products->isEmpty())

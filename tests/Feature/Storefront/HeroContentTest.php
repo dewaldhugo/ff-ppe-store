@@ -18,10 +18,6 @@ use Lunar\Admin\Models\Staff;
 // The home hero's words (heading, sub-heading, first button) are sets managed in the admin; one active set is picked at random on every
 // page load. The second button is fixed.
 
-beforeEach(function (): void {
-    config()->set('store.noindex', true);
-});
-
 function heroSet(array $overrides = []): HeroContent
 {
     return HeroContent::query()->create([

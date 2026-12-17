@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Middleware\AddRobotsHeader;
 use App\Http\Middleware\EnsureAccountVerified;
 use App\Http\Middleware\EnsureLoginActive;
 use Illuminate\Foundation\Application;
@@ -19,6 +20,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // resources/js/cookie-consent.js as plain document.cookie, not through a Laravel response,
         // so it must stay unencrypted or the framework could never read it back.
         $middleware->encryptCookies(except: ['cookie_consent']);
+
+        // Outside production every response says `X-Robots-Tag: noindex, nofollow` (App\Domain\Seo\SeoRobots).
+        $middleware->append(AddRobotsHeader::class);
 
         // A signed-in customer who opens a guest-only page (login, register) goes to My Account.
         $middleware->redirectUsersTo(fn (): string => route('account'));

@@ -10,8 +10,8 @@
 
     <title>{{ isset($title) ? $title.' | '.\App\Support\Store::name() : \App\Support\Store::name() }}</title>
 
-    {{-- Checkout is never indexed, whatever STORE_NOINDEX says. --}}
-    <meta name="robots" content="noindex">
+    {{-- Checkout is never indexed: the directive comes from App\Domain\Seo (SeoViewComposer). --}}
+    <meta name="robots" content="{{ $seoRobots }}">
 
     <x-storefront.favicons />
 

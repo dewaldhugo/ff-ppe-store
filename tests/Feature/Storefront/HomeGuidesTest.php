@@ -13,10 +13,6 @@ function guidesSection(string $html): string
     return $section[0] ?? '';
 }
 
-beforeEach(function (): void {
-    config()->set('store.noindex', true);
-});
-
 /**
  * The size guide card as a photo behind the card (an `image` item), beside the technical features card as it is: for the tests of the
  * photo and its overlay, which the default cards no longer use.

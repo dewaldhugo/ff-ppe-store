@@ -4,12 +4,9 @@ declare(strict_types=1);
 
 use App\Domain\Catalogue\Menu\CategoryMenu;
 use App\Models\User;
-
-const NOINDEX = '<meta name="robots" content="noindex">';
+use Tests\Support\SeoEnvironment;
 
 beforeEach(function (): void {
-    // The flag is the environment's choice; the tests pick their own.
-    config()->set('store.noindex', true);
     // Placeholders, so the shell has no tel: or mailto: links whatever this machine's .env says.
     config()->set('store.phone', 'TBC');
     config()->set('store.email', 'TBC');
@@ -25,31 +22,26 @@ it('has a named route for every page', function (string $name, string $uri): voi
     array_map(fn (string $name, string $uri): array => [$name, $uri], array_keys(POLICY_PAGES), POLICY_PAGES),
 ));
 
-it('keeps the home page out of search engines while STORE_NOINDEX is true', function (): void {
-    $this->get(route('home'))->assertOk()->assertSee(NOINDEX, false);
-});
-
-it('keeps every page out of search engines while STORE_NOINDEX is true', function (array $route): void {
-    $this->get(route(...$route))->assertOk()->assertSee(NOINDEX, false);
+it('keeps every page out of search engines outside production', function (array $route): void {
+    $this->get(route(...$route))->assertOk()->assertSee(SeoEnvironment::NOINDEX_NOFOLLOW, false);
 })->with([
     [['home']], [['shop']], [['category', 'safety-footwear']], [['product', 'safety-jogger-ligero']],
     [['search', ['q' => 'boots']]], [['about']], [['privacy']],
 ]);
 
-it('lets search engines index the real pages once STORE_NOINDEX is false', function (array $route): void {
-    config()->set('store.noindex', false);
+it('lets search engines index the real pages in production', function (array $route): void {
+    SeoEnvironment::production();
 
-    $this->get(route(...$route))->assertOk()->assertDontSee(NOINDEX, false);
+    $this->get(route(...$route))->assertOk()->assertSee(SeoEnvironment::INDEX, false)->assertDontSee('noindex', false);
 })->with([
-    [['home']], [['shop']], [['category', 'safety-footwear']], [['product', 'safety-jogger-ligero']],
-    [['search', ['q' => 'boots']]],
+    [['home']], [['shop']], [['category', 'safety-footwear']], [['product', 'safety-jogger-ligero']], [['about']], [['privacy']],
 ]);
 
-it('turns noindex on from a single flag that defaults to on', function (): void {
-    expect(config('store.noindex'))->toBeTrue()
-        ->and((string) file_get_contents(config_path('store.php')))->toContain("env('STORE_NOINDEX', true)")
-        ->and((string) file_get_contents(base_path('.env.example')))->toContain('STORE_NOINDEX=true')
-        // The flag, not a page, owns the decision: no view sets noindex for the home page.
+it('decides robots from the environment alone: no setting or view can switch it', function (): void {
+    expect(config('store.noindex'))->toBeNull()
+        ->and((string) file_get_contents(base_path('.env.example')))->not->toContain('NOINDEX')
+        ->and((string) file_get_contents(base_path('.env.production.example')))->not->toContain('NOINDEX')
+        // The home page leaves it to App\Domain\Seo: no view sets noindex for it.
         ->and((string) file_get_contents(resource_path('views/home.blade.php')))->not->toContain('noindex');
 });
 

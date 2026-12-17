@@ -8,10 +8,6 @@ use Illuminate\Auth\Events\Lockout;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Hash;
 
-beforeEach(function (): void {
-    config()->set('store.noindex', true);
-});
-
 function accountCustomer(array $attributes = []): User
 {
     return User::factory()->create(array_merge([
@@ -38,7 +34,7 @@ it('shows the log in form', function (): void {
         ->toContain('name="remember"')
         ->toContain('action="'.route('login').'"')
         ->toContain('href="'.route('register').'"')
-        ->toContain('<meta name="robots" content="noindex">');
+        ->toContain('<meta name="robots" content="noindex, nofollow">');
 });
 
 it('logs a customer in on the web guard only and sends them to the shop', function (): void {

@@ -4,7 +4,7 @@
     A policy page (terms, privacy, cookies, accessibility, delivery, returns): the standard layout, one h1, the date the
     wording was last changed, the text (styled by .legal-prose below) and the sidebar of policy links
     (x-storefront.legal-nav, wide screens only). Pages put plain h2, h3, p, ul
-    and table elements in the slot. It carries no noindex of its own, so the STORE_NOINDEX switch alone decides (docs/launch-checklist.md).
+    and table elements in the slot. Its robots directive comes from App\Domain\Seo, like every page.
 --}}
 <x-layouts.storefront :title="$title" :description="$description" :canonical="$canonical">
     <style>

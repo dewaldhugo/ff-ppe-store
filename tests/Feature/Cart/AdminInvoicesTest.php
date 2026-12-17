@@ -30,7 +30,6 @@ use Lunar\Models\OrderLine;
 // page and on the dashboard's latest orders (App\Admin\Resources\InvoiceResource, App\Domain\Orders\InvoicePdf).
 
 beforeEach(function (): void {
-    config()->set('store.noindex', true);
     Mail::fake();
     Notification::fake();
     Carbon::setTestNow('2026-03-15 12:00:00');

@@ -8,10 +8,6 @@ use Lunar\Admin\Models\Staff;
 // The admin has a top bar: the logo top left, the user menu top right (AppServiceProvider, the panel's topbar()).
 // Lunar switches the bar off and puts both in the sidebar.
 
-beforeEach(function (): void {
-    config()->set('store.noindex', true);
-});
-
 it('turns the admin top bar on', function (): void {
     expect(Filament::getPanel('lunar')->hasTopbar())->toBeTrue();
 });

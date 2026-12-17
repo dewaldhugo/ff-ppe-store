@@ -6,9 +6,9 @@ use App\Models\User;
 use App\Support\Store;
 use Lunar\Models\Url;
 use Tests\Support\SearchIndex;
+use Tests\Support\SeoEnvironment;
 
 beforeEach(function (): void {
-    config()->set('store.noindex', false);
     SearchIndex::use();
     $this->actingAs(User::factory()->create(), 'web');
 });
@@ -83,6 +83,9 @@ it('puts BreadcrumbList and ItemList on an unfiltered category listing, both sta
 });
 
 it('leaves ItemList off a filtered or paged listing, since that is not the canonical page', function (): void {
+    // The fixture catalogue is too small for a second page of 40: one product a page gives it several.
+    config()->set('store.listing_per_page', 1);
+
     $filtered = ldJsonBlocks($this->get(route('category', 'safety-footwear').'?in_stock=1')->getContent());
     $paged = ldJsonBlocks($this->get(route('category', 'safety-footwear').'?page=2')->getContent());
 
@@ -90,11 +93,16 @@ it('leaves ItemList off a filtered or paged listing, since that is not the canon
         ->and(array_column($paged, '@type'))->not->toContain('ItemList');
 });
 
-it('noindexes a filtered, searched or paged listing, but keeps the plain category and search page indexable', function (): void {
-    $this->get(route('category', 'safety-footwear'))->assertDontSee('<meta name="robots" content="noindex">', false);
-    $this->get(route('search'))->assertDontSee('<meta name="robots" content="noindex">', false);
+it('keeps every listing indexable in production except search, whose canonical stays on the listing', function (): void {
+    // The fixture catalogue is too small for a second page of 40: one product a page gives it several.
+    config()->set('store.listing_per_page', 1);
 
-    $this->get(route('category', 'safety-footwear').'?in_stock=1')->assertSee('<meta name="robots" content="noindex">', false);
-    $this->get(route('category', 'safety-footwear').'?page=2')->assertSee('<meta name="robots" content="noindex">', false);
-    $this->get(route('search', ['q' => 'boots']))->assertSee('<meta name="robots" content="noindex">', false);
+    SeoEnvironment::production();
+
+    foreach (['', '?in_stock=1', '?page=2'] as $query) {
+        $this->get(route('category', 'safety-footwear').$query)->assertSee(SeoEnvironment::INDEX, false);
+    }
+
+    $this->get(route('search'))->assertSee(SeoEnvironment::NOINDEX_FOLLOW, false);
+    $this->get(route('search', ['q' => 'boots']))->assertSee(SeoEnvironment::NOINDEX_FOLLOW, false);
 });

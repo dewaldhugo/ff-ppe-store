@@ -109,7 +109,6 @@ final class CartPage extends Component
             'alsoNeed' => $cart === null || $lines === [] ? collect() : app(CartCrossSell::class)->for($cart),
         ])->layout('components.layouts.storefront', [
             'title' => 'Cart',
-            'noindex' => true,
         ]);
     }
 

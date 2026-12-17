@@ -16,10 +16,6 @@ use Illuminate\Support\Facades\Password;
 use Illuminate\Testing\TestResponse;
 use Lunar\Admin\Models\Staff;
 
-beforeEach(function (): void {
-    config()->set('store.noindex', true);
-});
-
 function requestResetFor(string $email): TestResponse
 {
     return test()->from(route('password.request'))->post(route('password.email'), ['email' => $email]);
@@ -50,12 +46,12 @@ it('shows the forgot password and reset forms, noindex', function (): void {
     $reset = $this->get(route('password.reset', ['token' => 'abc123', 'email' => 'jo@builder.example']))->assertOk()->getContent();
 
     expect($forgot)->toContain('action="'.route('password.email').'"')->toContain('name="email"')
-        ->and($forgot)->toContain('<meta name="robots" content="noindex">')
+        ->and($forgot)->toContain('<meta name="robots" content="noindex, nofollow">')
         ->and($reset)->toContain('action="'.route('password.store').'"')
         ->toContain('name="token" value="abc123"')
         ->toContain('value="jo@builder.example"')
         ->toContain('name="password_confirmation"')
-        ->toContain('<meta name="robots" content="noindex">');
+        ->toContain('<meta name="robots" content="noindex, nofollow">');
 });
 
 it('queues a reset email for a registered address on the default queue', function (): void {

@@ -26,7 +26,6 @@ use Lunar\Models\OrderLine;
 // (App\Admin\Widgets, App\Domain\Orders\DashboardFigures).
 
 beforeEach(function (): void {
-    config()->set('store.noindex', true);
     Carbon::setTestNow('2026-03-15 12:00:00');
 
     // The rand rate comes from an outside API (ZarRate): no test reaches it. A test that needs a rate fakes the answer; any

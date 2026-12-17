@@ -20,7 +20,7 @@ it('opens the cart for a signed-in customer, out of search engines, with the emp
 
     $this->get(route('cart'))
         ->assertOk()
-        ->assertSee('<meta name="robots" content="noindex">', false)
+        ->assertSee('<meta name="robots" content="noindex, nofollow">', false)
         ->assertSee('<h1', false)
         ->assertSee('Your cart is empty.')
         ->assertSee('data-cart-empty', false)

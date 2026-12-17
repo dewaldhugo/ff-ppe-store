@@ -185,6 +185,11 @@ final class CategoryListing extends Component
         $query = ListingQuery::fromArray($this->state(), $this->collectionId, $this->brandScope);
         $result = $search->search($query);
 
+        // A page past the last one has nothing on it. Served as 200 it would be an empty page with its own canonical,
+        // a soft 404 for search engines to index, so a real page request for it is a 404. (A Livewire update is
+        // the visitor's own click, so it is left alone.)
+        abort_if($this->page > $result->lastPage && $this->isPageRequest(), 404);
+
         $collection = $this->collectionId === null ? null : Collection::query()->find($this->collectionId);
 
         $heading = match (true) {
@@ -204,8 +209,9 @@ final class CategoryListing extends Component
         $canonical = $this->canonical($collection, $categoryUrl);
         $products = $this->products($result->productIds);
 
-        // Filtered, searched or paged past the first page: thin or duplicate-prone, so it stays out of the
-        // index but is still followed, so a crawler can still reach every product and filter combination from it.
+        // Filtered, searched or paged past the first page: not the page search engines are meant to land on, so it
+        // carries no ItemList. Its robots directive is not decided here (App\Domain\Seo\SeoRobots); a filtered or
+        // sorted URL points its canonical at the unfiltered listing instead.
         $hasFilters = $query->facets !== [] || $query->hasPriceRange() || $query->inStockOnly;
         $thin = $hasFilters || $query->term !== '' || $this->page > 1;
 
@@ -240,9 +246,20 @@ final class CategoryListing extends Component
             'title' => $title,
             'description' => MetaText::truncate($this->metaDescription($heading, $query->term), 160),
             'canonical' => $canonical,
-            'noindex' => $thin,
             'head' => new HtmlString($head),
         ]);
+    }
+
+    /**
+     * Whether this is the browser (or a crawler) asking for the listing's own URL, not a Livewire update or a test.
+     */
+    private function isPageRequest(): bool
+    {
+        $request = request();
+
+        return $request->isMethod('GET')
+            && ! $request->hasHeader('X-Livewire')
+            && in_array($request->route()?->getName(), ['category', 'brands.show', 'search'], true);
     }
 
     /**
@@ -316,8 +333,9 @@ final class CategoryListing extends Component
 
     /**
      * A category's canonical is always the unfiltered category URL: filters and
-     * sorting never create a new canonical page. Only paging does, so page 2
-     * points at itself. Search keeps its filters in the canonical.
+     * sorting never create a new canonical page. Only `page` is kept, so page 2
+     * points at itself (and never at page 1); `?page=1` is the plain URL.
+     * Search keeps its filters in the canonical.
      */
     private function canonical(?Collection $collection, CategoryUrl $categoryUrl): string
     {
@@ -325,16 +343,14 @@ final class CategoryListing extends Component
         if ($this->brandSlugs !== []) {
             $url = route('brands.show', implode(',', $this->brandSlugs));
 
-            return $this->page > 1 && $this->onlyPaging() ? $url.'?page='.$this->page : $url;
+            return $this->page > 1 ? $url.'?page='.$this->page : $url;
         }
 
         if ($collection !== null) {
             $url = $categoryUrl->for($collection);
 
             if ($url !== null) {
-                $paged = $this->page > 1 && $this->onlyPaging();
-
-                return $paged ? $url.'?page='.$this->page : $url;
+                return $this->page > 1 ? $url.'?page='.$this->page : $url;
             }
         }
 
@@ -355,23 +371,6 @@ final class CategoryListing extends Component
         }
 
         return route('search', $params);
-    }
-
-    /**
-     * Whether the page is a plain page of the category: nothing in the query
-     * string except `page`, and no filter or sort state.
-     */
-    private function onlyPaging(): bool
-    {
-        $other = array_diff_key(request()->query(), ['page' => true]);
-
-        $filtered = $this->brand !== [] || $this->safety_class !== [] || $this->features !== []
-            || $this->size !== [] || $this->colour !== [] || $this->gender !== []
-            || $this->industry !== []
-            || $this->price_min !== '' || $this->price_max !== '' || $this->in_stock
-            || $this->sort !== 'relevance' || $this->q !== '';
-
-        return $other === [] && ! $filtered;
     }
 
     /**

@@ -28,16 +28,3 @@ it('does not serve the local disk over HTTP in production', function (): void {
     expect(filesystemsConfigFor('production')['disks']['local']['serve'])->toBeFalse()
         ->and(filesystemsConfigFor('local')['disks']['local']['serve'])->toBeTrue();
 });
-
-it('keeps crawlers out of the admin, Horizon, cart, checkout and account, and nothing else', function (): void {
-    $lines = array_map('trim', file(public_path('robots.txt'), FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES));
-
-    expect($lines)->toBe([
-        'User-agent: *',
-        'Disallow: /admin',
-        'Disallow: /horizon',
-        'Disallow: /cart',
-        'Disallow: /checkout',
-        'Disallow: /account',
-    ]);
-});

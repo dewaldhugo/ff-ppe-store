@@ -18,10 +18,6 @@ function brandStripSection(string $html): string
     return $section[0] ?? '';
 }
 
-beforeEach(function (): void {
-    config()->set('store.noindex', true);
-});
-
 it('shows the brands with products as links to their products, under the trust strip', function (): void {
     SearchIndex::use();
 

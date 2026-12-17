@@ -28,7 +28,6 @@ use Tests\Support\CatalogueFactory;
 const NOTIFY_TO = ['staff.one@example.test', 'staff.two@example.test', 'staff.three@example.test'];
 
 beforeEach(function (): void {
-    config()->set('store.noindex', true);
     config()->set('store.order_notification_emails', implode(',', NOTIFY_TO));
     Mail::fake();
     $this->customer = User::factory()->withAccountTerms()->create(['name' => 'Jo Builder', 'email' => 'jo@builder.example']);

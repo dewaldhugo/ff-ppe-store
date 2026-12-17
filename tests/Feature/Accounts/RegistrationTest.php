@@ -18,7 +18,6 @@ use Lunar\Models\Customer;
 use Lunar\Models\CustomerGroup;
 
 beforeEach(function (): void {
-    config()->set('store.noindex', true);
     config()->set('store.require_email_verification', true);
     Notification::fake();
 });
@@ -70,7 +69,7 @@ it('shows the register form with only the trade account fields, the honeypot, th
         ->toContain('Dedicated account management')
         ->toContain('Access to real-time stock availability')
         ->toContain('30-day credit terms, subject to approval')
-        ->toContain('<meta name="robots" content="noindex">')
+        ->toContain('<meta name="robots" content="noindex, nofollow">')
         ->toContain('By registering, you agree to our')
         ->toContain('href="'.route('terms').'"')
         ->toContain('href="'.route('privacy').'"')

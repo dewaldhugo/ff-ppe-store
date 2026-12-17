@@ -13,7 +13,7 @@ it('shows a custom 404 page with a search box and category links for an unknown 
     $html = $this->get('/this-page-does-not-exist')->assertNotFound()->getContent();
 
     expect($html)->toContain("We can't find that page")
-        ->toContain('<meta name="robots" content="noindex">')
+        ->toContain('<meta name="robots" content="noindex, nofollow">')
         // The shared header's search box.
         ->toContain('role="search"')
         // A way back into the catalogue.

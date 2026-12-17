@@ -6,10 +6,6 @@ use Illuminate\Support\Facades\Route;
 
 // The PPE Health Check band on the home page (<x-home.health-check>), above "Shop by brand".
 
-beforeEach(function (): void {
-    config()->set('store.noindex', true);
-});
-
 it('shows the health check band above the brand strip and below the trust strip, with its own heading', function (): void {
     $html = $this->get(route('home'))->assertOk()->getContent();
 
