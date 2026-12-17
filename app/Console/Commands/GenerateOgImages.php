@@ -58,7 +58,7 @@ final class GenerateOgImages extends Command
             $this->line($product->id.' | '.$composer->urlFor($product));
         }
 
-        $this->info("Wrote {$written}, skipped {$skipped} that already had one, ".count($noImage)." with no usable image.");
+        $this->info("Wrote {$written}, skipped {$skipped} that already had one, ".count($noImage).' with no usable image.');
 
         return self::SUCCESS;
     }
