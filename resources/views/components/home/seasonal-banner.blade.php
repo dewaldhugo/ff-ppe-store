@@ -6,7 +6,7 @@
         width="756"
         height="1344"
         alt="Season's Greetings from the Team. Thank you for keeping your people safe this year. Wishing you a safe and joyful festive season. Father Christmas in a hard hat, safety glasses and hi-vis vest, giving a thumbs up in a warehouse."
-        class="mx-auto h-auto w-full max-w-md sm:max-w-none"
+        class="block h-auto w-full"
         decoding="async"
     >
 </picture>
