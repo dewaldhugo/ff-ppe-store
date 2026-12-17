@@ -17,6 +17,8 @@
     {{-- Industries slider. --}}
     <div class="bg-surface-muted border-y border-border py-12 sm:py-16" data-home-industries>
         <x-ui.container>
+            <x-home.seasonal-banner />
+
             @php($intro = app(\App\Domain\Catalogue\Home\HomeIntroContent::class)->get())
             {{-- The shared heading style, 20% larger (1.5rem to 1.8rem, 1.875rem to 2.25rem). The words are edited in the admin (Website Content, Home intro). --}}
             @if ($intro['heading'] !== '')
