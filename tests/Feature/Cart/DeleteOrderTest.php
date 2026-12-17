@@ -31,7 +31,6 @@ use Tests\Support\CatalogueFactory;
 // order).
 
 beforeEach(function (): void {
-    config()->set('store.noindex', true);
     config()->set('store.order_notification_emails', '');
     Mail::fake();
     $this->customer = User::factory()->withAccountTerms()->create(['name' => 'Jo Builder', 'email' => 'jo@builder.example']);

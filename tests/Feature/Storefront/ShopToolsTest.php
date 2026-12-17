@@ -21,7 +21,6 @@ use Tests\Support\SearchIndex;
 // Recently viewed, search suggestions, "You may also need" in the cart and Request a quote.
 
 beforeEach(function (): void {
-    config()->set('store.noindex', true);
     config()->set('store.order_notification_emails', 'orders@example.test');
     RateLimiter::clear('quote:127.0.0.1');
     Mail::fake();
@@ -151,7 +150,7 @@ it('suggests nothing for an empty cart', function (): void {
 it('has the quote page and links to it from the product page', function (): void {
     expect(route('quote', absolute: false))->toBe('/request-a-quote');
 
-    $this->get(route('quote'))->assertOk()->assertSee('Request a quote')->assertSee('data-quote-form', false)->assertSee('<meta name="robots" content="noindex">', false);
+    $this->get(route('quote'))->assertOk()->assertSee('Request a quote')->assertSee('data-quote-form', false)->assertSee('<meta name="robots" content="noindex, nofollow">', false);
 
     // Guests see no prices, so they see no quote link either: it sits beside the Add to cart button.
     $this->get(route('product', 'safety-jogger-ligero'))->assertOk()->assertDontSee('data-quote-link', false);

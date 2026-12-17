@@ -87,6 +87,8 @@ final readonly class ListingQuery
             inStockOnly: filter_var($input['in_stock'] ?? false, FILTER_VALIDATE_BOOLEAN),
             sort: ListingSort::tryFrom(is_string($input['sort'] ?? null) ? $input['sort'] : '') ?? ListingSort::Relevance,
             page: max(1, (int) (is_numeric($input['page'] ?? null) ? $input['page'] : 1)),
+            // Not set anywhere: a seam for tests, whose fixture catalogue is too small to have a second page.
+            perPage: max(1, (int) config('store.listing_per_page', self::PER_PAGE)),
         );
     }
 

@@ -30,10 +30,6 @@ use Tests\Support\CatalogueFactory;
 // that customer, higher or lower, ex VAT. It shows on the storefront (PriceDisplay) and is what the cart and the order charge
 // (the cart line step ApplyCustomerPrice). Nobody else is affected.
 
-beforeEach(function (): void {
-    config()->set('store.noindex', true);
-});
-
 /** A signed-in customer with a Lunar customer behind them. */
 function clientBuyer(string $email): array
 {

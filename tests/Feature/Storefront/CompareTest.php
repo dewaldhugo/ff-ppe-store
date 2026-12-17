@@ -11,7 +11,6 @@ use Tests\Support\SearchIndex;
 // Compare up to four products side by side (App\Domain\Compare, CompareController, the tick on a card, the bar and /compare).
 
 beforeEach(function (): void {
-    config()->set('store.noindex', true);
     SearchIndex::use();
 });
 
@@ -131,7 +130,7 @@ it('shows the chosen products as columns, with a row for each fact and the diffe
         ->and($html)->toContain('data-compare-differences')->toContain('Show differences only')
         ->and($html)->toContain('>Brand</th>')->toContain('>Availability</th>')->toContain('>Colours</th>')
         ->and($html)->toContain('data-compare-clear-all')
-        ->and($html)->toContain('<meta name="robots" content="noindex">');
+        ->and($html)->toContain('<meta name="robots" content="noindex, nofollow">');
 
     // The products keep the order they were ticked in.
     preg_match_all('#data-compare-product="(\d+)"#', $html, $found);

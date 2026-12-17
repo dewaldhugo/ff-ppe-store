@@ -157,7 +157,7 @@ it('lists the saved products, newest first, out of search engines, with the empt
     $this->actingAs($user, 'web');
 
     $this->get(route('favourites'))->assertOk()
-        ->assertSee('<meta name="robots" content="noindex">', false)
+        ->assertSee('<meta name="robots" content="noindex, nofollow">', false)
         ->assertSee('data-favourites-empty', false);
 
     $first = favouriteProduct('First Boot');

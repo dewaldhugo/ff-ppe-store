@@ -6,10 +6,6 @@ use App\Models\User;
 use Lunar\Models\Customer;
 use Lunar\Models\CustomerGroup;
 
-beforeEach(function (): void {
-    config()->set('store.noindex', true);
-});
-
 /**
  * The top bar of the header: the dark grey strip above the logo.
  */

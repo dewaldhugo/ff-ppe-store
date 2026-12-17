@@ -12,7 +12,7 @@ use Lunar\Models\Product;
 /**
  * "You may also need" on the cart page: what goes with the products in the cart. For each of the first few products in the cart
  * that is first what goes with its category (socks and insoles with footwear, Complements), then the product page's related products
- * (the vendors' cross-sell links, then peers from the same category, RelatedProductIds), less what is already in the cart, a few from each so one product does not take every place.
+ * (the vendors' cross-sell links, then the products that share the most features, RelatedProductIds), less what is already in the cart, a few from each so one product does not take every place.
  */
 final class CartCrossSell
 {

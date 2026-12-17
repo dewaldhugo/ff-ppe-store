@@ -2,7 +2,7 @@
     $priceDisplay = app(\App\Domain\Pricing\PriceDisplay::class);
 @endphp
 
-<x-layouts.storefront title="Favourites" :noindex="true">
+<x-layouts.storefront title="Favourites">
     <x-account.company-heading class="mb-6" />
 
     <x-ui.section-heading title="Your favourites" tag="h1">Products you have saved. Use Add to favourites on a product to add or remove it.</x-ui.section-heading>

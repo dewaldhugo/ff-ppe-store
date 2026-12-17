@@ -19,7 +19,6 @@ use Lunar\Models\Product;
 // is picked at random on every page load. While none have been added the campaigns of config/homepage.php are used.
 
 beforeEach(function (): void {
-    config()->set('store.noindex', true);
     Storage::fake(SpotlightBanner::DISK);
 });
 

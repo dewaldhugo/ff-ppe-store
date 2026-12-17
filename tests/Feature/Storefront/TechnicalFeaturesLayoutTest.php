@@ -5,10 +5,6 @@ declare(strict_types=1);
 // The technical features page: the pills are a menu down the left from the lg breakpoint, with the panels to the right.
 // Below lg they stay as wrapped pills above the content. Behaviour (Alpine) is checked in the browser, not here.
 
-beforeEach(function (): void {
-    config()->set('store.noindex', true);
-});
-
 it('puts the menu in a left column and the panels in a right column from lg', function (): void {
     $html = $this->get(route('technical-features'))->assertOk()->getContent();
 

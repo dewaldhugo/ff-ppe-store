@@ -1,8 +1,0 @@
-User-agent: *
-Disallow: /admin
-Disallow: /horizon
-Disallow: /cart
-Disallow: /checkout
-Disallow: /account
-
-Sitemap: https://frontlinesafetygear.com/sitemap.xml

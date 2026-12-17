@@ -185,7 +185,6 @@ final class QuickOrder extends Component
             'cartCount' => CartCount::get(),
         ])->layout('components.layouts.storefront', [
             'title' => 'Quick order',
-            'noindex' => true,
         ]);
     }
 

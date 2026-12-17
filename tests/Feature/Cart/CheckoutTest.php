@@ -92,7 +92,7 @@ it('strips the site navigation: a clean header with the logo and a way to get he
         ->assertSee('data-site-logo', false)
         ->assertSee('data-checkout-support', false)
         ->assertSee('data-checkout-form', false)
-        ->assertSee('<meta name="robots" content="noindex">', false)
+        ->assertSee('<meta name="robots" content="noindex, nofollow">', false)
         ->assertDontSee('<nav aria-label="Main"', false)
         ->assertDontSee('<footer', false)
         ->assertDontSee('data-cart-link', false);
@@ -435,7 +435,7 @@ it('shows the customer their placed order, with VAT on each line and the totals'
         ->toContain('VAT 20%')
         ->toContain('data-zero-rated')
         ->toContain('Total (incl. VAT)')
-        ->toContain('<meta name="robots" content="noindex">')
+        ->toContain('<meta name="robots" content="noindex, nofollow">')
         ->toContain('jo@builder.example')
         ->not->toContain('<nav aria-label="Main"');
 });

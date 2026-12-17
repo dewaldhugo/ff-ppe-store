@@ -17,6 +17,7 @@ use App\Http\Controllers\CardReturnController;
 use App\Http\Controllers\CompareController;
 use App\Http\Controllers\FavouriteController;
 use App\Http\Controllers\OrderConfirmationController;
+use App\Http\Controllers\RobotsTxtController;
 use App\Http\Controllers\SearchSuggestController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Middleware\RedirectSearchToCategory;
@@ -31,8 +32,8 @@ use App\Livewire\Checkout\CheckoutPage;
 use App\Livewire\Favourites\QuickOrder;
 use Illuminate\Support\Facades\Route;
 
-// Policy pages with their own views (resources/views/pages/legal). They carry no noindex of their
-// own: STORE_NOINDEX decides, like every other real page.
+// Policy pages with their own views (resources/views/pages/legal). Robots and canonicals are decided in App\Domain\Seo,
+// not in the views, like every other real page.
 $policies = [
     'terms' => '/terms',
     'privacy' => '/privacy',
@@ -183,6 +184,10 @@ Route::middleware(RedirectTrailingSlash::class)->group(function () use ($policie
     foreach ($policies as $name => $uri) {
         Route::view($uri, 'pages.legal.'.$name)->name($name);
     }
-
-    Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 });
+
+// Crawler files, outside the trailing slash redirect. robots.txt is answered here, per environment (public/robots.txt must not
+// exist, or the web server would answer for it). The sitemaps are static files written by `seo:sitemaps` and served from storage.
+Route::get('/robots.txt', RobotsTxtController::class)->name('robots');
+Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
+Route::get('/sitemaps/{name}.xml', [SitemapController::class, 'show'])->where('name', '[a-z0-9-]+')->name('sitemaps.show');

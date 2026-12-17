@@ -8,7 +8,6 @@ use Tests\Support\SearchIndex;
 // The Tiger Grip landing page (/tiger-grip): the brand's copy and banner, a grid of every product of the brand, the Vimeo video under the products.
 
 beforeEach(function (): void {
-    config()->set('store.noindex', true);
     SearchIndex::use();
 });
 

@@ -10,10 +10,6 @@ use Filament\Facades\Filament;
 use Livewire\Livewire;
 use Lunar\Admin\Models\Staff;
 
-beforeEach(function (): void {
-    config()->set('store.noindex', true);
-});
-
 function aboutHtml(object $test): string
 {
     return $test->get(route('about'))->assertOk()->getContent();

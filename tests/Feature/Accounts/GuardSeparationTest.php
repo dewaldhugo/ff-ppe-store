@@ -8,10 +8,6 @@ use Filament\Models\Contracts\FilamentUser;
 use Illuminate\Support\Facades\Auth;
 use Lunar\Admin\Models\Staff;
 
-beforeEach(function (): void {
-    config()->set('store.noindex', true);
-});
-
 it('keeps a signed-in customer out of the Lunar admin panel', function (string $path): void {
     $this->actingAs(User::factory()->create(), 'web')
         ->get($path)

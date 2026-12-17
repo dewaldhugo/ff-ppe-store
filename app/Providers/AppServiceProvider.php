@@ -44,6 +44,7 @@ use App\Domain\Orders\InvoiceNumbers;
 use App\Domain\Orders\NotifyStaffOfNewOrder;
 use App\Domain\Pricing\CustomerPrices;
 use App\Domain\Pricing\Vat\StoreTaxDriver;
+use App\Domain\Seo\SeoViewComposer;
 use App\Models\ProductVideoLink;
 use App\Support\Store;
 use Filament\Panel;
@@ -51,6 +52,7 @@ use Filament\Support\Enums\Width;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\View as ViewFacade;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Lunar\Admin\Filament\Pages\Dashboard;
@@ -136,6 +138,9 @@ final class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Telemetry::optOut();
+
+        // The robots directive and canonical link in the head of the page layouts (App\Domain\Seo).
+        ViewFacade::composer(['components.layouts.storefront', 'components.layouts.checkout'], SeoViewComposer::class);
 
         // The videos staff add to a product by web address (the Product videos section of Edit Product, ProductVideoLink).
         Product::resolveRelationUsing('videoLinks', fn (Product $product): HasMany => $product->hasMany(ProductVideoLink::class)->orderBy('position')->orderBy('id'));

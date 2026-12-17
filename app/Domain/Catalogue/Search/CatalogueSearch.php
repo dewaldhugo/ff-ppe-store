@@ -93,6 +93,60 @@ final class CatalogueSearch
     }
 
     /**
+     * The in-stock published products a product's related products are chosen from (RelatedProductIds), with the
+     * attributes they are compared on. One request, no facets.
+     *
+     * The pool is everything under `$rootId` (a top-level category: a product's collections include their ancestors in
+     * the index) that is in `$categoryId` or shares one of the safety classes, features, standards or toe cap: the
+     * pool stays small, and it holds no product with nothing in common. The viewed product is not left out here (the
+     * index cannot filter on the product id); the caller drops it.
+     *
+     * @param  list<string>  $safetyClasses
+     * @param  list<string>  $features
+     * @param  list<string>  $standards
+     * @return list<array{id: int, brand: ?string, safety_class: ?string, standards: list<string>, features: list<string>, toecap: ?string, cut: ?string, gender: ?string, industries: list<string>, collection_ids: list<int>}>
+     */
+    public function relatedCandidates(
+        int $rootId,
+        int $categoryId,
+        array $safetyClasses = [],
+        array $features = [],
+        array $standards = [],
+        ?string $toecap = null,
+        int $limit = 200,
+    ): array {
+        $shares = ['collection_ids = '.$categoryId];
+
+        foreach ([['safety_class', $safetyClasses], ['features', $features], ['standards', $standards], ['toecap', $toecap === null ? [] : [$toecap]]] as [$field, $values]) {
+            if ($values !== []) {
+                $shares[] = $this->in($field, $values);
+            }
+        }
+
+        $response = $this->client->index((new Product)->searchableAs())->search('', [
+            'filter' => [...$this->filters(new ListingQuery(collectionId: $rootId, inStockOnly: true)), '('.implode(' OR ', $shares).')'],
+            'attributesToRetrieve' => ['id', 'brand', 'safety_class', 'standards', 'features', 'toecap', 'cut', 'gender', 'industries', 'collection_ids'],
+            'limit' => $limit,
+        ])->getRaw();
+
+        $text = fn (mixed $value): ?string => is_string($value) && $value !== '' ? $value : null;
+        $list = fn (mixed $value): array => is_array($value) ? array_values(array_filter(array_map(strval(...), array_filter($value, is_scalar(...))))) : [];
+
+        return array_map(fn (array $hit): array => [
+            'id' => (int) $hit['id'],
+            'brand' => $text($hit['brand'] ?? null),
+            'safety_class' => $text($hit['safety_class'] ?? null),
+            'standards' => $list($hit['standards'] ?? null),
+            'features' => $list($hit['features'] ?? null),
+            'toecap' => $text($hit['toecap'] ?? null),
+            'cut' => $text($hit['cut'] ?? null),
+            'gender' => $text($hit['gender'] ?? null),
+            'industries' => $list($hit['industries'] ?? null),
+            'collection_ids' => array_map(intval(...), $list($hit['collection_ids'] ?? null)),
+        ], $response['hits'] ?? []);
+    }
+
+    /**
      * Published products per collection id. A product counts towards its
      * collections and all their ancestors (the index stores both).
      *

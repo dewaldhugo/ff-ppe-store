@@ -14,7 +14,6 @@ use Illuminate\Support\Facades\URL;
 use Lunar\Admin\Models\Staff;
 
 beforeEach(function (): void {
-    config()->set('store.noindex', true);
     config()->set('store.require_email_verification', true);
 });
 
@@ -58,7 +57,7 @@ it('shows the verify page with the address and a resend button, noindex', functi
     expect($html)->toContain('jo@builder.example')
         ->toContain('action="'.route('verification.send').'"')
         ->toContain('action="'.route('logout').'"')
-        ->toContain('<meta name="robots" content="noindex">');
+        ->toContain('<meta name="robots" content="noindex, nofollow">');
 });
 
 it('sends a verified customer from the verify page to My Account', function (): void {

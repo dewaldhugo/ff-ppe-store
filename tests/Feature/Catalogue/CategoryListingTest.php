@@ -200,12 +200,19 @@ it('points every filtered or sorted listing at the unfiltered category URL', fun
 })->with(['', '?brand[0]=Centek', '?sort=price-asc', '?brand[0]=Centek&sort=price-desc&in_stock=1', '?utm_source=x']);
 
 it('gives a paginated listing a self-referencing canonical', function (): void {
+    // The fixture catalogue is too small for a second page of 40: one product a page gives it several.
+    config()->set('store.listing_per_page', 1);
+
     $page2 = route('category', 'safety-footwear').'?page=2';
 
     $this->get($page2)->assertOk()->assertSee('<link rel="canonical" href="'.e($page2).'">', false);
 
-    // Paging combined with a filter goes back to the unfiltered URL.
-    $this->get($page2.'&brand[0]=Centek')->assertOk()
+    // A filter is dropped from the canonical and the page number kept.
+    $this->get($page2.'&sort=newest')->assertOk()
+        ->assertSee('<link rel="canonical" href="'.e($page2).'">', false);
+
+    // Page 1 is the plain URL, never `?page=1`.
+    $this->get(route('category', 'safety-footwear').'?page=1')->assertOk()
         ->assertSee('<link rel="canonical" href="'.route('category', 'safety-footwear').'">', false);
 });
 
@@ -410,6 +417,9 @@ it('gives a brand listing and the unfiltered search page their own meta descript
 });
 
 it('appends the page number to the title on a paginated listing, but not on the first page', function (): void {
+    // The fixture catalogue is too small for a second page of 40: one product a page gives it several.
+    config()->set('store.listing_per_page', 1);
+
     $first = $this->get(route('category', 'safety-footwear'))->assertOk()->getContent();
     $second = $this->get(route('category', 'safety-footwear').'?page=2')->assertOk()->getContent();
 

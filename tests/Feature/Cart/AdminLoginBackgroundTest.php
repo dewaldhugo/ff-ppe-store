@@ -7,10 +7,6 @@ use Lunar\Admin\Models\Staff;
 // The admin sign-in page has a photo background under a dark overlay (resources/views/admin/login-background.blade.php,
 // registered on the panel in AppServiceProvider). It is scoped to Filament's simple layout, so only the sign-in style pages use it.
 
-beforeEach(function (): void {
-    config()->set('store.noindex', true);
-});
-
 it('puts the photo and a dark overlay behind the admin sign-in page', function (): void {
     $html = $this->get('/admin/login')->assertOk()->getContent();
 

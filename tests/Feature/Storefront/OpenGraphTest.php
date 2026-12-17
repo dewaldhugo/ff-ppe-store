@@ -5,10 +5,6 @@ declare(strict_types=1);
 use App\Models\User;
 use Tests\Support\SearchIndex;
 
-beforeEach(function (): void {
-    config()->set('store.noindex', false);
-});
-
 it('gives every indexable page Open Graph and Twitter Card tags, falling back to the store logo', function (): void {
     $html = $this->get(route('home'))->assertOk()->getContent();
 

@@ -16,10 +16,6 @@ use Lunar\Admin\Models\Staff;
 
 // Home videos: added in the admin by web address or upload, listed there, shown on the home page and on the Videos page (in the main menu).
 
-beforeEach(function (): void {
-    config()->set('store.noindex', true);
-});
-
 function homeVideo(array $overrides = []): HomeVideo
 {
     return HomeVideo::query()->create([

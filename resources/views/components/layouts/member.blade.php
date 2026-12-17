@@ -21,7 +21,7 @@
     ];
 @endphp
 
-<x-layouts.storefront :title="$title" :noindex="true">
+<x-layouts.storefront :title="$title">
     <div class="py-4">
         <x-account.company-heading class="mb-6" />
 

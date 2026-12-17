@@ -4,17 +4,12 @@ declare(strict_types=1);
 
 use App\Domain\Cart\Delivery\DeliveryPolicy;
 use App\Support\Store;
+use Tests\Support\SeoEnvironment;
 
 // The six policy pages (terms, privacy, cookies, accessibility, delivery, returns) have real content, written from how the
 // store works. These tests keep the copy tied to the shop: the company details and the delivery rule come
 // from the same place the shop reads them, the cookie list is checked against the session config, and the
 // accessibility claims against the layout and the stylesheet. The wording itself has not had legal review.
-
-const NOINDEX_TAG = '<meta name="robots" content="noindex">';
-
-beforeEach(function (): void {
-    config()->set('store.noindex', true);
-});
 
 dataset('policy pages', [
     'terms' => ['terms', '/terms', 'Terms and Conditions of Sale'],
@@ -63,11 +58,12 @@ it('is open to guests and is linked from the footer', function (string $name, st
     $this->get(route($name))->assertOk();
 })->with('policy pages');
 
-it('is kept out of search engines only by STORE_NOINDEX, with no noindex of its own', function (string $name): void {
-    $this->get(route($name))->assertOk()->assertSee(NOINDEX_TAG, false);
+it('is indexable in production and kept out everywhere else, with no noindex of its own', function (string $name): void {
+    $this->get(route($name))->assertOk()->assertSee(SeoEnvironment::NOINDEX_NOFOLLOW, false);
 
-    config()->set('store.noindex', false);
-    $this->get(route($name))->assertOk()->assertDontSee(NOINDEX_TAG, false);
+    SeoEnvironment::production();
+
+    $this->get(route($name))->assertOk()->assertSee(SeoEnvironment::INDEX, false)->assertDontSee('noindex', false);
 })->with(['terms', 'privacy', 'cookies', 'accessibility', 'delivery', 'returns']);
 
 it('has a description for search results', function (string $name): void {

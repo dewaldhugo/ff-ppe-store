@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The sitemapindex part of the Sitemap 0.9 protocol (https://www.sitemaps.org/schemas/sitemap/0.9/siteindex.xsd), kept here so
+     the tests do not need the network. -->
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+            xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+            targetNamespace="http://www.sitemaps.org/schemas/sitemap/0.9"
+            elementFormDefault="qualified">
+    <xsd:element name="sitemapindex">
+        <xsd:complexType>
+            <xsd:sequence>
+                <xsd:element ref="sitemap" minOccurs="1" maxOccurs="50000"/>
+            </xsd:sequence>
+        </xsd:complexType>
+    </xsd:element>
+
+    <xsd:element name="sitemap">
+        <xsd:complexType>
+            <xsd:sequence>
+                <xsd:element name="loc" type="tLocSimpleType"/>
+                <xsd:element name="lastmod" type="tLastmodSimpleType" minOccurs="0"/>
+            </xsd:sequence>
+        </xsd:complexType>
+    </xsd:element>
+
+    <xsd:simpleType name="tLocSimpleType">
+        <xsd:restriction base="xsd:anyURI">
+            <xsd:minLength value="12"/>
+            <xsd:maxLength value="2048"/>
+        </xsd:restriction>
+    </xsd:simpleType>
+
+    <xsd:simpleType name="tLastmodSimpleType">
+        <xsd:union memberTypes="xsd:date xsd:dateTime"/>
+    </xsd:simpleType>
+</xsd:schema>

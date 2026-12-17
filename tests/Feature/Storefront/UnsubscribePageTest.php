@@ -6,7 +6,7 @@ it('shows the address and confirms the unsubscribe', function (): void {
     $html = $this->get(route('unsubscribe', ['email' => 'jo@example.com']))->assertOk()->getContent();
 
     expect($html)->toContain('Email: jo@example.com')->toContain('You have been successfully unsubscribed.')
-        ->and($html)->toContain('<meta name="robots" content="noindex">');
+        ->and($html)->toContain('<meta name="robots" content="noindex, nofollow">');
 });
 
 it('escapes the address, and copes with none or a list', function (): void {

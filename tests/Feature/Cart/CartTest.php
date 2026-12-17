@@ -20,7 +20,6 @@ use Tests\Support\CatalogueFactory;
 const CART_SESSION_KEY = 'lunar_cart';
 
 beforeEach(function (): void {
-    config()->set('store.noindex', true);
 
     $this->customer = User::factory()->create(['email' => 'buyer@builder.example', 'password' => 'a-good-password-1']);
     $this->actingAs($this->customer, 'web');

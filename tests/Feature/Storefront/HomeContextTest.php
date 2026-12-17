@@ -17,10 +17,6 @@ use Tests\Support\SearchIndex;
 // page. Both are driven by config/homepage.php. The wording comes from what the clips and posters say, and
 // the client should confirm it.
 
-beforeEach(function (): void {
-    config()->set('store.noindex', true);
-});
-
 /** The section of the home page marked with $marker, or an empty string. */
 function homeSection(string $html, string $marker): string
 {

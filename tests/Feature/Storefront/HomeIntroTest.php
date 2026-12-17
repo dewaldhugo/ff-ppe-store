@@ -13,10 +13,6 @@ use Lunar\Admin\Models\Staff;
 // The heading and text under the hero (the "Workplace Protection Simplified" block) are edited in the admin (Website Content, Home
 // intro). Until something is saved the words of config/homepage.php are shown.
 
-beforeEach(function (): void {
-    config()->set('store.noindex', true);
-});
-
 function introHtml(object $test): string
 {
     $html = $test->get(route('home'))->assertOk()->getContent();

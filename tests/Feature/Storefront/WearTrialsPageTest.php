@@ -11,11 +11,11 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
+use Tests\Support\SeoEnvironment;
 
 // The Wear Trials page (/wear-trials) and its request form, which emails the same people as a new order.
 
 beforeEach(function (): void {
-    config()->set('store.noindex', true);
     config()->set('store.enquiry_email', 'enquiries@example.test');
     // No order notification recipients unless a test sets them, whatever this machine's .env says.
     config()->set('store.order_notification_emails', '');
@@ -327,12 +327,12 @@ it('tells the customer when the mail server fails and keeps what they typed', fu
         ->assertHasErrors('form');
 });
 
-it('stays out of search engines only while STORE_NOINDEX is true, with no noindex of its own', function (): void {
-    $this->get(route('wear-trials'))->assertOk()->assertSee('<meta name="robots" content="noindex">', false);
+it('is indexable in production, with no noindex of its own', function (): void {
+    $this->get(route('wear-trials'))->assertOk()->assertSee(SeoEnvironment::NOINDEX_NOFOLLOW, false);
 
-    config()->set('store.noindex', false);
+    SeoEnvironment::production();
 
-    $this->get(route('wear-trials'))->assertOk()->assertDontSee('<meta name="robots" content="noindex">', false);
+    $this->get(route('wear-trials'))->assertOk()->assertSee(SeoEnvironment::INDEX, false)->assertDontSee('noindex', false);
 });
 
 it('uses UK English and no em dashes in its copy', function (): void {

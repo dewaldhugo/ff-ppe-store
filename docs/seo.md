@@ -1,0 +1,63 @@
+# SEO: robots, canonicals, robots.txt and sitemaps
+
+Read this before touching robots directives, canonicals, `robots.txt`, the sitemaps, `lastmod` or the content fingerprints.
+
+## Robots directive (one source of truth)
+
+`App\Domain\Seo\SeoRobots` decides; `SeoViewComposer` hands the result to the two page layouts (`components.layouts.storefront` and `.checkout`), which print it. No view, component or Livewire page sets a robots tag.
+
+| Where | Directive |
+|---|---|
+| Any environment other than `production` | `noindex, nofollow` on every page, and `X-Robots-Tag: noindex, nofollow` on every response (`AddRobotsHeader`) |
+| Production: the route names in `config/seo.php` `noindex_routes` (search, request a quote, compare, login, register and the password pages, account, cart, checkout, favourites, unsubscribe) | `noindex, follow` |
+| Production: an error page (the 404 view passes `:error="true"`) | `noindex, follow` |
+| Production: everything else (home, static and policy pages, `/shop`, categories, `/brands`, brand pages, products, every `?page=N`, filtered or sorted listings) | `index, follow` |
+
+The environment check is `app()->environment('production')` and nothing else. There is no flag: `STORE_NOINDEX` was removed because a setting that defaults to "closed" is the thing that was left on in production. A server whose `APP_ENV` is not exactly `production` is closed to search engines, so check `APP_ENV` first when pages vanish from the index.
+
+Filtered and sorted listings are `index, follow` with a canonical to the unfiltered listing (a noindex with a canonical to another URL sends conflicting signals). `/search` is always `noindex, follow`.
+
+## Canonicals
+
+`App\Domain\Seo\CanonicalUrl` builds every canonical from `config('app.url')`, never from the request host: absolute, https, no trailing slash. Set `APP_URL=https://frontlinesafetygear.com` in production.
+
+- Product (with or without `?colour=`): the clean product URL.
+- Category or brand listing: the unfiltered URL; `page` is kept when above 1 (`?page=2` points at itself, never at page 1; `?page=1` is the plain URL). A filter on page 3 gives `?page=3`.
+- `/shop`, `/brands` and the static pages are not paginated: any query string gives the clean URL.
+- `/search` keeps its query (it is noindex anyway).
+- A page that passes none gets its own URL without the query string.
+- A page past the last one (`?page=99`) is a 404 on the three listings (category, brand, search), so it never becomes an empty indexable page. A Livewire update is left alone. Tests make a second page with `config('store.listing_per_page')` (a seam; it is set nowhere else), because the fixture catalogue has 8 products.
+
+## robots.txt
+
+A route (`RobotsTxtController`), answered per environment. `public/robots.txt` must not exist. Production disallows `/admin`, `/horizon`, `/cart`, `/checkout`, `/account`, `/login`, `/search$`, `/search?`, `/compare` and `/request-a-quote`, and names the sitemap. It never disallows products, listings, `?page=` or `?colour=`: Google must fetch them to read their canonical. Every other environment: `Disallow: /`. A URL blocked in robots.txt cannot show its noindex tag, so pages already indexed under `/search` or `/compare` leave the index slowly.
+
+## `lastmod` and the content fingerprint
+
+`updated_at` is useless for `lastmod` because the import touches every row. `seo_fingerprints` (a table of its own, keyed by morph type and id, so no Lunar table gains a column) holds a hash of what a searcher sees and the date it last changed.
+
+- The hash covers: name, description (tags and whitespace removed), brand, every price and compare price, whether each variant can be bought (not its stock count), the picture file names in order, the set of colour and size options, and whether the product is published. Text is trimmed and whitespace collapsed; lists are sorted where order has no meaning.
+- `php artisan seo:fingerprint` recalculates in chunks and moves `content_modified_at` to now only when the hash changed. A product with no row yet gets its hash and `content_modified_at` = `created_at`, so the first run gives every product a stable date. It reads the tables, not model events, so a direct write by the import is seen. About 45 seconds for 4,700 products.
+- Brand `lastmod` = newest product of its member brands; category `lastmod` = newest product in the category or any category below it; `/shop` and `/brands` = the newest of their children; static pages = `config('seo.static_pages')` (bump a date when you edit the page; the defaults are the dates of the last commit that touched each view).
+
+## Sitemaps
+
+`php artisan seo:sitemaps` writes static files to `storage/app/sitemaps` (`config('seo.sitemap.directory')`): `sitemap.xml` (the index) and `sitemaps/pages.xml`, `shop.xml`, `brands.xml`, `products-1.xml`, `products-2.xml`... (10,000 URLs a file). Each file is written to a temporary name and renamed, children first and the index last; files from an earlier run that this run does not make are removed. `SitemapController` serves them (`/sitemap.xml`, `/sitemaps/{name}.xml`); a file that does not exist is a 404, nothing is built on a request. Every `<url>` has `<loc>` and `<lastmod>` and no `changefreq` or `priority`.
+
+`SitemapGuard` keeps a URL out unless it is on `APP_URL`, has no query string, fragment or trailing slash, is lower case, matches a real route, and that route is indexable under `SeoRobots`. Rejected URLs are listed by the command. The command refuses to replace the files when it finds no products (a search index that is down gives an error before anything is written).
+
+The brand pages need Meilisearch (the brand directory counts products there), so `seo:sitemaps` fails while the index is down and leaves the old files in place.
+
+## Schedule
+
+`routes/console.php`: `seo:fingerprint` at 04:30 and 09:45 Europe/London, each followed (on success) by `seo:sitemaps`. The vendor imports run at 02:15 (Safety Jogger) and 07:20 (Footsure); the offsets leave time for their image queues. This does not depend on `VENDORSYNC_SCHEDULE_ENABLED`. The server cron must run `schedule:run`.
+
+## Deploy (first release with this)
+
+1. `.env`: `APP_ENV=production`, `APP_URL=https://frontlinesafetygear.com`. Delete `STORE_NOINDEX` (nothing reads it).
+2. `php artisan migrate --force` (creates `seo_fingerprints`).
+3. `public/robots.txt` is gone from the release. **Nginx:** the usual Laravel config has `location = /robots.txt { access_log off; log_not_found off; }`. That block answers for the path itself and never reaches PHP, so `/robots.txt` would be a 404. Delete it (or give it `try_files $uri /index.php?$query_string;`). Check that `location /` has `try_files $uri $uri/ /index.php?$query_string;` and that nothing special-cases `/sitemap.xml` or `/sitemaps/`.
+4. Clear caches: `php artisan optimize:clear`, then `route:cache`, `config:cache`, `view:cache` as the deploy usually does (the routes changed: `/robots.txt`, `/sitemap.xml`, `/sitemaps/{name}.xml`), then `php artisan horizon:terminate`. Reload PHP-FPM.
+5. `php artisan seo:fingerprint` (the backfill; about a minute), then `php artisan seo:sitemaps` (Meilisearch must be up).
+6. Check: `curl -sI https://frontlinesafetygear.com/robots.txt`, `/sitemap.xml` and `/sitemaps/products-1.xml` return 200 with `application/xml` or `text/plain` and **no** `X-Robots-Tag`; `curl -s .../products/<a slug> | grep -i robots` says `index, follow`.
+7. Search Console: submit `https://frontlinesafetygear.com/sitemap.xml` (replacing the old one), then use "Validate fix" on the "Excluded by noindex tag" report and request indexing for the home page and a few categories.

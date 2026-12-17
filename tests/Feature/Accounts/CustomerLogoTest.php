@@ -17,7 +17,6 @@ use Lunar\Models\Customer;
 // (docs/accounts.md, Company logo). Stored on the public disk, path in the customer's meta.
 
 beforeEach(function (): void {
-    config()->set('store.noindex', true);
     Notification::fake();
     Storage::fake(CustomerLogo::DISK);
 });

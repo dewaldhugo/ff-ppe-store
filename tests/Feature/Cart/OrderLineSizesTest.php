@@ -16,8 +16,6 @@ use Lunar\Models\OrderLine;
 // columns (UK Size before EU Size, VAT and Amount headings right-aligned, Quantity and Unit Price left-aligned with their figures);
 // the order page, the confirmation page and the email show them in a sentence (App\Domain\Orders\LineDetails).
 
-beforeEach(fn () => config()->set('store.noindex', true));
-
 /** A placed order with one goods line carrying the given meta. */
 function sizedOrder(array $meta, string $option = 'Plain option'): Order
 {

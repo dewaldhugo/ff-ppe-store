@@ -16,7 +16,6 @@ use Lunar\Models\OrderLine;
 // The yearly Financial reporting pages in the admin (App\Admin\Pages\FinancialReporting, App\Domain\Orders\FinancialReport).
 
 beforeEach(function (): void {
-    config()->set('store.noindex', true);
     Carbon::setTestNow('2026-03-15 12:00:00');
 });
 

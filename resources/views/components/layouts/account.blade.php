@@ -1,8 +1,8 @@
 @props(['title', 'heading', 'narrow' => false])
 
-{{-- The storefront layout for sign-in, registration and My Account pages: noindex, a heading,
+{{-- The storefront layout for sign-in, registration and My Account pages: a heading,
      one flash message (`status`) and a centred column. --}}
-<x-layouts.storefront :title="$title" :noindex="true">
+<x-layouts.storefront :title="$title">
     <div class="mx-auto py-4 {{ $narrow ? 'max-w-md' : 'max-w-3xl' }}">
         <x-ui.section-heading :title="$heading" tag="h1" />
 

@@ -20,7 +20,6 @@ use Tests\Support\CatalogueFactory;
 // Its data is a JSON file of invoices; these tests give it small files of their own.
 
 beforeEach(function (): void {
-    config()->set('store.noindex', true);
     Mail::fake();
     Notification::fake();
 });

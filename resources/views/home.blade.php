@@ -1,4 +1,4 @@
-{{-- The home page. Search engines are kept out site-wide by STORE_NOINDEX. --}}
+{{-- The home page. What search engines may do with it is decided in App\Domain\Seo, never here. --}}
 {{-- Order: hero, trust strip (its own band under the hero), industries, shop by category, PPE Health Check, shop by brand, best sellers, featured products, spotlight, video, buying guides, testimonials, recently viewed (only once something has been viewed), service strip. --}}
 <x-layouts.storefront
     full-title="Safety Footwear, Workwear & PPE Supplier UK | Frontline Safety Gear"
