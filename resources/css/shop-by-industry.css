@@ -23,6 +23,8 @@
 
 @media (min-width: 640px)  { .sbi { --sbi-cols: 3; --sbi-gap: 1rem; } }
 @media (min-width: 1024px) { .sbi { --sbi-cols: 4; --sbi-gap: 1.25rem; } }
+@media (min-width: 1280px) { .sbi { --sbi-cols: 6; --sbi-gap: 1rem; } }   /* 12 tiles: two rows of six */
+@media (min-width: 1280px) { .sbi__label { font-size: .875rem; padding-inline: .5rem; } }
 
 /* Grid ------------------------------------------------------------------- */
 
@@ -175,11 +177,23 @@
   }
 }
 
-@media (hover: hover) and (pointer: fine) and (min-width: 1024px) {
+@media (hover: hover) and (pointer: fine) and (min-width: 1024px) and (max-width: 1279.98px) {
   .sbi__tile:nth-child(4n+1):is(:hover, :focus-within) ~ .sbi__tile:nth-child(4n+1),
   .sbi__tile:nth-child(4n+2):is(:hover, :focus-within) ~ .sbi__tile:nth-child(4n+2),
   .sbi__tile:nth-child(4n+3):is(:hover, :focus-within) ~ .sbi__tile:nth-child(4n+3),
   .sbi__tile:nth-child(4n+4):is(:hover, :focus-within) ~ .sbi__tile:nth-child(4n+4) {
+    transform: translateY(var(--sbi-push));
+    transition-delay: var(--sbi-intent);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (min-width: 1280px) {
+  .sbi__tile:nth-child(6n+1):is(:hover, :focus-within) ~ .sbi__tile:nth-child(6n+1),
+  .sbi__tile:nth-child(6n+2):is(:hover, :focus-within) ~ .sbi__tile:nth-child(6n+2),
+  .sbi__tile:nth-child(6n+3):is(:hover, :focus-within) ~ .sbi__tile:nth-child(6n+3),
+  .sbi__tile:nth-child(6n+4):is(:hover, :focus-within) ~ .sbi__tile:nth-child(6n+4),
+  .sbi__tile:nth-child(6n+5):is(:hover, :focus-within) ~ .sbi__tile:nth-child(6n+5),
+  .sbi__tile:nth-child(6n+6):is(:hover, :focus-within) ~ .sbi__tile:nth-child(6n+6) {
     transform: translateY(var(--sbi-push));
     transition-delay: var(--sbi-intent);
   }

@@ -75,6 +75,14 @@ it('leaves the section out when there are no tiles', function (): void {
     expect(shopByIndustry($this->get(route('home'))->assertOk()->getContent()))->toBe('');
 });
 
+it('lays the twelve tiles out as two rows of six on a wide screen', function (): void {
+    $css = (string) file_get_contents(resource_path('css/shop-by-industry.css'));
+
+    expect(count(config('homepage.industries')))->toBe(12)
+        ->and($css)->toMatch('/min-width: 1280px\) \{ \.sbi \{ --sbi-cols: 6;/')
+        ->and($css)->toContain('nth-child(6n+6)');
+});
+
 it('reveals the tile by transform and opacity only, for a real pointer only, and animates whatever the reduced motion setting says', function (): void {
     $css = (string) file_get_contents(resource_path('css/shop-by-industry.css'));
 
