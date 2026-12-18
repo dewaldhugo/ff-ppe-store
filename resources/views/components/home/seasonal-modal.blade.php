@@ -40,12 +40,12 @@
             <div class="flex flex-col items-end gap-2">
                 <button
                     type="button"
-                    class="inline-flex size-11 items-center justify-center rounded-full bg-white text-ink transition-colors hover:bg-white/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                    class="inline-flex size-11 items-center justify-center rounded-full border-[3px] border-white bg-brand-teal text-white transition-colors hover:bg-brand-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                     aria-label="Close the greeting"
                     x-on:click="close()"
                     data-home-seasonal-modal-close
                 >
-                    <svg aria-hidden="true" class="size-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></svg>
+                    <svg aria-hidden="true" class="size-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></svg>
                 </button>
 
                 <picture>
