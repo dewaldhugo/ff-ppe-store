@@ -35,9 +35,16 @@ final class MetaDescriptionGenerator
         $points = [];
 
         foreach ((array) $product->attr('key_points') as $point) {
-            $point = rtrim(trim((string) $point), " \t\n\r\0\x0B.;:,");
+            $point = trim((string) $point);
 
-            if ($point !== '' && ! str_ends_with($point, ':')) {
+            // A point ending in a colon is a heading for the list under it ("Kit includes:"), not a feature.
+            if ($point === '' || str_ends_with($point, ':')) {
+                continue;
+            }
+
+            $point = rtrim($point, " \t\n\r\0\x0B.;,");
+
+            if ($point !== '') {
                 $points[] = $point;
             }
         }
