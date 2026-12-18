@@ -25,7 +25,7 @@
                                 <img
                                     src="{{ asset("{$dir}/{$tile['slug']}-432.webp") }}"
                                     srcset="{{ asset("{$dir}/{$tile['slug']}-432.webp") }} 432w, {{ asset("{$dir}/{$tile['slug']}-864.webp") }} 864w"
-                                    sizes="(min-width: 1280px) 300px, (min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
+                                    sizes="(min-width: 1280px) 190px, (min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
                                     width="864"
                                     height="1080"
                                     alt=""
