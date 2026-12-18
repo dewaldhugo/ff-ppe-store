@@ -73,7 +73,7 @@ final class RemoveBrands extends Command
         }
 
         $this->info(count($plan['product_ids']).' products and '.count($plan['brands']).' brands removed.');
-        $this->line('Add the names to `excluded_brands` of the vendor in config/vendorsync.php, or the next import brings them back. Then run `php artisan optimize:clear`, and `php artisan catalogue:verify-index`.');
+        $this->line('Add the names to `excluded_brands` of the vendor in config/vendorsync.php, or the next import brings them back. Then run `php artisan catalogue:refresh-menu`, `php artisan optimize:clear` and `php artisan catalogue:verify-index`.');
 
         return self::SUCCESS;
     }
