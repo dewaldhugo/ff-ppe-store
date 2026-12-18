@@ -70,6 +70,10 @@ The brand pages need Meilisearch (the brand directory counts products there), so
 
 `App\Domain\Seo\ListingMeta` gives the unfiltered first page of a category or a single brand a keyword-led title and meta description (for example "Safety Boots UK: Steel Toe Cap Work Boots"). The wording for categories is `listing_meta` in `config/seo.php`, keyed by the collection's contract handle: `[title, first sentence]`, and the trade sentence ("Trade pricing, bulk orders and fast nationwide dispatch for UK businesses.") is added by the class. Put the main keyword first, and only say what the category holds. A category with no entry keeps its plain name and the generic description, and so does every filtered, searched or paged listing (`CategoryListing`, the `$thin` rule). A single brand page reads "{Brand} PPE & Workwear Supplier UK". Product pages are unchanged: their title is the product name and the vendor's short description, and the meta description is generated from the key points (`catalogue:generate-meta-descriptions`). The main product picture's alt text is the brand, name, safety class and the colour shown ("Safety Jogger LIGERO S1P in Black").
 
+## Removed brands answer 410 Gone
+
+`config/seo.php` `gone` lists the brands removed for good: `product_prefixes` (the brand's slug and a hyphen, because a product slug is `Str::slug(brand . ' ' . name)`) and `brand_slugs`. `ResolveProductSlug` and `ResolveBrandSlugs` answer 410 (the `errors/410` page, `noindex, follow` in production) for an address that matches and has no live product or brand behind it, so search engines drop it sooner than a 404. A product that still exists is never answered with 410, whatever the prefix. This is done in Laravel, not in the web server: production runs nginx, so a `.htaccess` file would do nothing. Add a brand here whenever `catalogue:remove-brands` removes one.
+
 ## After removing brands or products in bulk
 
 `catalogue:remove-brands` (CLAUDE.md, Brands) deletes products without going through the model events that keep the menu, fingerprints and sitemaps current, so after it:
