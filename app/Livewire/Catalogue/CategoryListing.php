@@ -14,6 +14,7 @@ use App\Domain\Catalogue\Seo\BreadcrumbStructuredData;
 use App\Domain\Catalogue\Seo\ItemListStructuredData;
 use App\Domain\Catalogue\Urls\CategoryUrl;
 use App\Domain\Pricing\PriceDisplay;
+use App\Domain\Seo\ListingMeta;
 use App\Http\Middleware\ResolveBrandSlugs;
 use App\Support\MetaText;
 use Illuminate\Contracts\View\View;
@@ -173,6 +174,7 @@ final class CategoryListing extends Component
         CategoryUrl $categoryUrl,
         BreadcrumbStructuredData $breadcrumbStructuredData,
         ItemListStructuredData $itemListStructuredData,
+        ListingMeta $listingMeta,
     ): View {
         $showPrices = $priceDisplay->visible();
 
@@ -216,6 +218,22 @@ final class CategoryListing extends Component
         $thin = $hasFilters || $query->term !== '' || $this->page > 1;
 
         $title = $this->page > 1 ? $heading.' - Page '.$this->page : $heading;
+        $description = $this->metaDescription($heading, $query->term);
+
+        // The canonical, unfiltered page of a category or brand is the one meant to rank, so it gets the keyword-led
+        // title and description (config/seo.php, listing_meta). Filtered, searched and paged listings keep the plain heading.
+        if (! $thin) {
+            $meta = match (true) {
+                $collection !== null => $listingMeta->forCategory($collection),
+                count($this->brandSlugs) === 1 && $this->brandHeading !== '' => $listingMeta->forBrand($this->brandHeading),
+                default => null,
+            };
+
+            if ($meta !== null) {
+                $title = $meta['title'];
+                $description = $meta['description'];
+            }
+        }
 
         $head = '<script type="application/ld+json">'
             .$breadcrumbStructuredData->toJson([...$crumbs, ['name' => $heading, 'url' => null]], $canonical)
@@ -244,7 +262,7 @@ final class CategoryListing extends Component
             'hasFilters' => $hasFilters,
         ])->layout('components.layouts.storefront', [
             'title' => $title,
-            'description' => MetaText::truncate($this->metaDescription($heading, $query->term), 160),
+            'description' => MetaText::truncate($description, 160),
             'canonical' => $canonical,
             'head' => new HtmlString($head),
         ]);

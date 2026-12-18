@@ -1,4 +1,16 @@
 <article>
+    @php
+        // The main picture's alt text says what the product is: its brand, name, safety class and the colour shown ("Maxguard A210 S1P in Black").
+        $altName = trim((string) $product->translateAttribute('name'));
+        $altBrand = (string) ($brand['name'] ?? '');
+        $mainImageAlt = trim(
+            ($altBrand !== '' && ! str_contains(mb_strtolower($altName), mb_strtolower($altBrand)) ? $altBrand.' ' : '')
+            .$altName
+            .(($safetyStandard['class'] ?? null) !== null ? ' '.$safetyStandard['class'] : '')
+            .($selection->selectedName('colour') ? ' in '.$selection->selectedName('colour') : '')
+        );
+    @endphp
+
     <x-storefront.breadcrumbs :items="$breadcrumbs" class="mb-4" />
 
     <div class="grid gap-8 lg:grid-cols-2" data-product-top>
@@ -20,7 +32,7 @@
                     <img
                         src="{{ $images[0]->getUrl('medium') }}"
                         x-bind:src="images[active]"
-                        alt="{{ $product->translateAttribute('name') }}{{ $selection->selectedName('colour') ? ' in '.$selection->selectedName('colour') : '' }}"
+                        alt="{{ $mainImageAlt }}"
                         width="800"
                         height="800"
                         class="h-full w-full object-contain p-2.5"

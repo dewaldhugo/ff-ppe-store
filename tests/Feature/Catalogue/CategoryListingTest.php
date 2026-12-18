@@ -401,6 +401,9 @@ it('keeps the left edge of each checkbox inside its scrolling list, and the list
 });
 
 it('gives a category listing a meta description generated from its own name', function (): void {
+    // Without a keyword-led entry (config/seo.php, listing_meta; tests/Feature/Seo/ListingMetaTest.php) the heading is used.
+    config()->set('seo.listing_meta', []);
+
     $html = $this->get(route('category', 'safety-footwear'))->assertOk()->getContent();
 
     expect($html)->toContain('<meta name="description" content="Shop Safety Footwear at Frontline Safety Gear');
@@ -411,7 +414,7 @@ it('gives a brand listing and the unfiltered search page their own meta descript
     $search = $this->get(route('search'))->assertOk()->getContent();
     $term = $this->get(route('search', ['q' => 'boots']))->assertOk()->getContent();
 
-    expect($brand)->toContain('<meta name="description" content="Shop Safety Jogger at Frontline Safety Gear')
+    expect($brand)->toContain('<meta name="description" content="Shop the Safety Jogger range at Frontline Safety Gear')
         ->and($search)->toContain('<meta name="description" content="Shop the full range of personal protective equipment at Frontline Safety Gear')
         ->and($term)->toContain('<meta name="description" content="Search results for &quot;boots&quot; at Frontline Safety Gear.">');
 });
@@ -419,6 +422,8 @@ it('gives a brand listing and the unfiltered search page their own meta descript
 it('appends the page number to the title on a paginated listing, but not on the first page', function (): void {
     // The fixture catalogue is too small for a second page of 40: one product a page gives it several.
     config()->set('store.listing_per_page', 1);
+
+    config()->set('seo.listing_meta', []);
 
     $first = $this->get(route('category', 'safety-footwear'))->assertOk()->getContent();
     $second = $this->get(route('category', 'safety-footwear').'?page=2')->assertOk()->getContent();
