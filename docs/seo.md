@@ -59,5 +59,22 @@ The brand pages need Meilisearch (the brand directory counts products there), so
 3. `public/robots.txt` is gone from the release. **Nginx:** the usual Laravel config has `location = /robots.txt { access_log off; log_not_found off; }`. That block answers for the path itself and never reaches PHP, so `/robots.txt` would be a 404. Delete it (or give it `try_files $uri /index.php?$query_string;`). Check that `location /` has `try_files $uri $uri/ /index.php?$query_string;` and that nothing special-cases `/sitemap.xml` or `/sitemaps/`.
 4. Clear caches: `php artisan optimize:clear`, then `route:cache`, `config:cache`, `view:cache` as the deploy usually does (the routes changed: `/robots.txt`, `/sitemap.xml`, `/sitemaps/{name}.xml`), then `php artisan horizon:terminate`. Reload PHP-FPM.
 5. `php artisan seo:fingerprint` (the backfill; about a minute), then `php artisan seo:sitemaps` (Meilisearch must be up).
-6. Check: `curl -sI https://frontlinesafetygear.com/robots.txt`, `/sitemap.xml` and `/sitemaps/products-1.xml` return 200 with `application/xml` or `text/plain` and **no** `X-Robots-Tag`; `curl -s .../products/<a slug> | grep -i robots` says `index, follow`.
-7. Search Console: submit `https://frontlinesafetygear.com/sitemap.xml` (replacing the old one), then use "Validate fix" on the "Excluded by noindex tag" report and request indexing for the home page and a few categories.
+6. The server cron must run `php artisan schedule:run` every minute. Without it `seo:fingerprint` and `seo:sitemaps` (04:30 and 09:45) and the hourly `catalogue:sync-redirects` never run, and the sitemaps go stale.
+7. Optional, once the catalogue is imported (neither is scheduled, so run them by hand after a large import):
+   - `php artisan catalogue:generate-meta-descriptions --dry-run`, then without `--dry-run`. It writes a short description (the product page's meta description) from the key points of products that have none, locks it so an import does not overwrite it, and never touches a hand-written one. `--brand="Name"` limits it to one brand. It lists the products that have no key points, for copy by hand.
+   - `php artisan catalogue:generate-og-images` composes the 1200 x 630 link-preview image of each published product into `storage/app/public/og` (needs `php artisan storage:link --force`). It skips products that already have one; `--force` rewrites them, `--limit=N` stops after N, `--product=ID` does one. A product with no image keeps the default share image.
+8. Check: `curl -sI https://frontlinesafetygear.com/robots.txt`, `/sitemap.xml` and `/sitemaps/products-1.xml` return 200 with `application/xml` or `text/plain` and **no** `X-Robots-Tag`; `curl -s .../products/<a slug> | grep -i robots` says `index, follow`.
+9. Search Console: submit `https://frontlinesafetygear.com/sitemap.xml` (replacing the old one), then use "Validate fix" on the "Excluded by noindex tag" report and request indexing for the home page and a few categories.
+
+## Titles and descriptions of category and brand pages
+
+`App\Domain\Seo\ListingMeta` gives the unfiltered first page of a category or a single brand a keyword-led title and meta description (for example "Safety Boots UK: Steel Toe Cap Work Boots"). The wording for categories is `listing_meta` in `config/seo.php`, keyed by the collection's contract handle: `[title, first sentence]`, and the trade sentence ("Trade pricing, bulk orders and fast nationwide dispatch for UK businesses.") is added by the class. Put the main keyword first, and only say what the category holds. A category with no entry keeps its plain name and the generic description, and so does every filtered, searched or paged listing (`CategoryListing`, the `$thin` rule). A single brand page reads "{Brand} PPE & Workwear Supplier UK". Product pages are unchanged: their title is the product name and the vendor's short description, and the meta description is generated from the key points (`catalogue:generate-meta-descriptions`). The main product picture's alt text is the brand, name, safety class and the colour shown ("Safety Jogger LIGERO S1P in Black").
+
+## After removing brands or products in bulk
+
+`catalogue:remove-brands` (CLAUDE.md, Brands) deletes products without going through the model events that keep the menu, fingerprints and sitemaps current, so after it:
+
+1. `php artisan catalogue:refresh-menu`, then `php artisan optimize:clear`. This forgets the cached Products menu, its counts and the brand tiles (and nothing else, unlike `cache:clear`).
+2. `php artisan catalogue:verify-index`, to confirm the search index matches the database.
+3. `php artisan seo:fingerprint`, then `php artisan seo:sitemaps`, so the removed product and brand URLs leave the sitemaps.
+4. Search Console: the old URLs now return 404, which is right. Resubmit `sitemap.xml`, and use Removals only if you want them dropped before Google recrawls.
