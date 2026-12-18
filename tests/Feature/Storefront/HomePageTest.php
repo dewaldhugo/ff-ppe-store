@@ -144,6 +144,14 @@ it('pins the View product button to the bottom of every card, so cards match in 
         ->and(preg_match_all('#<div class="mt-auto flex flex-col">(?:\s|<!--.*?-->)*(?:<p[^>]*data-price.*?</p>(?:\s|<!--.*?-->)*)?(?:<form[^>]*data-compare-form.*?</form>(?:\s|<!--.*?-->)*)?<span[^>]*data-view-product#s', $html))->toBe($cards);
 })->with(['home', 'listing']);
 
+/** The video section only: the intro video beside the home intro text has its own player and files. */
+function homeVideoSection(string $html): string
+{
+    preg_match('#<section[^>]*data-home-video.*?</section>#s', $html, $section);
+
+    return $section[0] ?? '';
+}
+
 /** The first page of the video section: the two players that are shown when the page opens. */
 function firstVideoPage(string $html): string
 {
@@ -184,7 +192,7 @@ it('shows two videos side by side that do not autoplay, in the width of the cont
 });
 
 it('forces every player to the same 16:9 shape, so the two are always the same height', function (): void {
-    $html = $this->get(route('home'))->assertOk()->getContent();
+    $html = homeVideoSection($this->get(route('home'))->assertOk()->getContent());
 
     preg_match_all('#<video[^>]*>#s', $html, $videos);
 
@@ -198,7 +206,7 @@ it('forces every player to the same 16:9 shape, so the two are always the same h
 });
 
 it('shows the frame one second in until the video is played, and has no poster image', function (): void {
-    $html = $this->get(route('home'))->assertOk()->getContent();
+    $html = homeVideoSection($this->get(route('home'))->assertOk()->getContent());
 
     preg_match_all('#<source[^>]*(?:\ssrc|\sdata-src)="([^"]+)"#', $html, $sources);
 
@@ -220,7 +228,7 @@ it('shows the frame one second in until the video is played, and has no poster i
 });
 
 it('pages through all the videos, two at a time, with previous and next arrows that need JavaScript', function (): void {
-    $html = $this->get(route('home'))->assertOk()->getContent();
+    $html = homeVideoSection($this->get(route('home'))->assertOk()->getContent());
 
     // Nine videos, two to a page: five pages, the last filled up from the start of the list.
     preg_match_all('#<div[^>]*data-video-page(?=[\s>])[^>]*>#', $html, $pages);
@@ -255,7 +263,7 @@ it('pages through all the videos, two at a time, with previous and next arrows t
 });
 
 it('only gives the first pair its file address, so the page does not fetch nine videos', function (): void {
-    $html = $this->get(route('home'))->assertOk()->getContent();
+    $html = homeVideoSection($this->get(route('home'))->assertOk()->getContent());
 
     $first = firstVideoPage($html);
 
@@ -320,7 +328,7 @@ it('gives a video loop and preload only when the list says so', function (): voi
         'preload' => 'auto',
     ]]]);
 
-    preg_match('#<video[^>]*>#s', $this->get(route('home'))->getContent(), $with);
+    preg_match('#<video[^>]*>#s', homeVideoSection($this->get(route('home'))->getContent()), $with);
 
     expect($with[0])->toMatch('/\sloop\s/')
         ->and($with[0])->toContain('preload="auto"')
@@ -328,7 +336,7 @@ it('gives a video loop and preload only when the list says so', function (): voi
 
     config(['homepage.videos' => [['label' => 'Midsoles', 'src' => 'https://frontline-footwear.com/shop/datasheets/MIDSOLES_360p.mp4#t=1']]]);
 
-    preg_match('#<video[^>]*>#s', $this->get(route('home'))->getContent(), $without);
+    preg_match('#<video[^>]*>#s', homeVideoSection($this->get(route('home'))->getContent()), $without);
 
     expect($without[0])->not->toMatch('/\sloop\s/')->toContain('preload="metadata"');
 });

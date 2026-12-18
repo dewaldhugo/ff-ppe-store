@@ -27,7 +27,8 @@ function ldJsonBlocks(string $html): array
 
 it('puts Organization and WebSite (with a search action) on the home page only', function (): void {
     $html = $this->get(route('home'))->assertOk()->getContent();
-    $blocks = ldJsonBlocks($html);
+    // The intro video beside the home text adds its own VideoObject block.
+    $blocks = array_values(array_filter(ldJsonBlocks($html), fn (array $block): bool => ($block['@type'] ?? null) !== 'VideoObject'));
 
     expect($blocks)->toHaveCount(1);
 
