@@ -6,6 +6,7 @@ namespace App\Http\Middleware;
 
 use App\Domain\Catalogue\Brands\BrandDirectory;
 use App\Domain\Catalogue\Brands\BrandTile;
+use App\Domain\Seo\GoneUrls;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -21,7 +22,7 @@ final class ResolveBrandSlugs
 {
     public const string ATTRIBUTE = 'brand_page';
 
-    public function __construct(private readonly BrandDirectory $directory) {}
+    public function __construct(private readonly BrandDirectory $directory, private readonly GoneUrls $gone) {}
 
     public function handle(Request $request, Closure $next): Response
     {
@@ -31,6 +32,8 @@ final class ResolveBrandSlugs
 
         $tiles = $slugs === [] ? null : $this->directory->find($slugs);
 
+        // A brand removed for good is gone, not just unknown (410 helps search engines drop it sooner).
+        abort_if($tiles === null && $slugs !== [] && array_filter($slugs, $this->gone->brand(...)) !== [], 410);
         abort_if($tiles === null, 404);
 
         $canonical = implode(',', $slugs);

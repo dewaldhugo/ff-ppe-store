@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Middleware;
 
 use App\Domain\Catalogue\Urls\Redirects\RedirectResolver;
+use App\Domain\Seo\GoneUrls;
 use Closure;
 use Illuminate\Http\Request;
 use Lunar\Models\Product;
@@ -24,7 +25,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class ResolveProductSlug
 {
-    public function __construct(private readonly RedirectResolver $redirects) {}
+    public function __construct(private readonly RedirectResolver $redirects, private readonly GoneUrls $gone) {}
 
     public function handle(Request $request, Closure $next): Response
     {
@@ -48,6 +49,9 @@ final class ResolveProductSlug
 
             return redirect()->to(route('product', $slugs->first()).($query === null ? '' : '?'.$query), 301);
         }
+
+        // A product of a brand removed for good is gone, not just missing (410 helps search engines drop it sooner).
+        abort_if($slugs->isEmpty() && $this->gone->product($slug), 410);
 
         return $next($request);
     }

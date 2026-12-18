@@ -90,4 +90,21 @@ return [
         'insoles-laces-shoe-care' => ['Safety Boot Insoles, Laces & Shoe Care', 'Shop safety boot insoles, replacement laces and shoe care in the UK.'],
     ],
 
+    /*
+    | Brands removed for good with `catalogue:remove-brands`. Their product pages (/products/{prefix}...) and brand pages
+    | answer 410 Gone, not 404, so search engines drop them sooner (App\Domain\Seo\GoneUrls). A product slug starts with the
+    | brand's slug (Str::slug(brand . ' ' . name)), so a prefix is the slug and a hyphen. A product that still exists is
+    | never answered with 410. Add a removed brand here when you remove it.
+    */
+    'gone' => [
+        'product_prefixes' => [
+            'all-saints-', 'bearpaw-', 'boudavida-', 'castore-', 'columbia-', 'divaz-', 'dune-',
+            'florence-by-mills-', 'herschel-bags-', 'karen-millen-', 'sperry-',
+        ],
+        'brand_slugs' => [
+            'all-saints', 'bearpaw', 'boudavida', 'castore', 'columbia', 'divaz', 'dune',
+            'florence-by-mills', 'herschel-bags', 'karen-millen', 'sperry',
+        ],
+    ],
+
 ];
