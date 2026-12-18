@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import './video-hero.css';
+@import './shop-by-industry.css';
 
 /*
  * Inter (SIL OFL), a variable font (every weight from 100 to 900 in one file), self-hosted from resources/fonts/inter:
@@ -260,41 +261,10 @@ a.hero-cta-scrim:hover {
 }
 
 /*
- * The industries row on the home page (resources/views/components/industry-slider.blade.php).
- * It drifts left at a steady speed with no JavaScript: the list is there twice, and the track
- * slides by exactly one copy (-50%) and starts again, so the loop has no visible jump. It stops
- * while the pointer is over it. It keeps moving whatever the visitor's "reduce motion" setting says,
- * as the home hero slideshow does: a row that silently stands still, with a scrollbar, looks broken.
- */
-@keyframes industry-drift {
-    to {
-        transform: translateX(-50%);
-    }
-}
-
-.industry-row {
-    overflow: hidden;
-    /* The track is far wider than the screen. Some browsers let a moving child escape overflow: hidden and add a sideways scrollbar to the page, so the row also paints and lays out inside its own box. */
-    contain: paint;
-    /* Fade the cards in and out at both edges. */
-    mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
-}
-
-.industry-row-track {
-    animation: industry-drift 90s linear infinite;
-    will-change: transform;
-}
-
-/* The pointer does not stop the row: a card shows a teal frame and an arrow on hover to show it is a link. A link with keyboard focus does hold it still, so it does not drift away from under the keyboard. */
-.industry-row:focus-within .industry-row-track {
-    animation-play-state: paused;
-}
-
-/*
- * The "Shop by brand" logos on the home page (resources/views/components/home/brand-strip.blade.php): a row that drifts slowly left,
- * the same way as the industries row (the list is there twice and the track slides by one copy). Unlike that row it stops while the
+ * The "Shop by brand" logos on the home page (resources/views/components/home/brand-strip.blade.php): a row that drifts slowly left
+ * (the list is there twice and the track slides by one copy). It stops while the
  * pointer is over it or a link has keyboard focus. It keeps moving whatever the visitor's "reduce motion" setting says, by the owner's
- * decision, as the industries row does: no scrollbar, never a row that stands still.
+ * decision, as the home hero slideshow does: no scrollbar, never a row that stands still.
  */
 @keyframes brand-drift {
     to {
