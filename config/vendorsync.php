@@ -290,8 +290,13 @@ return [
         'max_future_minutes' => 60,
 
         // Case-insensitive, matching any brand that starts with an entry.
-        // Safety Jogger products come directly from the Safety Jogger API.
-        'excluded_brands' => ['Safety Jogger'],
+        // Safety Jogger products come directly from the Safety Jogger API. The other brands are fashion and lifestyle brands the store
+        // does not sell: they were removed with `catalogue:remove-brands` and are kept out of the import here.
+        'excluded_brands' => [
+            'Safety Jogger',
+            'All Saints', 'Bearpaw', 'Boudavida', 'Castore', 'Columbia', 'Divaz', 'Dune', 'Florence By Mills', 'Herschel Bags',
+            'Karen Millen', 'Sperry',
+        ],
 
         // Vendor brand => customer-facing brand. Null means no brand.
         'brand_map' => [
