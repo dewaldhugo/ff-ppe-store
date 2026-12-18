@@ -36,7 +36,18 @@
             x-on:click.self="close()"
             data-home-seasonal-modal-overlay
         >
-            <div class="relative">
+            {{-- The close button sits above the picture's top right corner, clear of its border, and the picture leaves room for it. --}}
+            <div class="flex flex-col items-end gap-2">
+                <button
+                    type="button"
+                    class="inline-flex size-11 items-center justify-center rounded-full bg-white text-ink transition-colors hover:bg-white/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                    aria-label="Close the greeting"
+                    x-on:click="close()"
+                    data-home-seasonal-modal-close
+                >
+                    <svg aria-hidden="true" class="size-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></svg>
+                </button>
+
                 <picture>
                     <source media="(min-width: 640px)" srcset="{{ asset('images/home/seasonal/greetings-desktop.webp') }}" width="1344" height="756">
                     <img
@@ -44,20 +55,10 @@
                         width="756"
                         height="1344"
                         alt="Season's Greetings from the Team. Thank you for keeping your people safe this year. Wishing you a safe and joyful festive season. Father Christmas in a hard hat, safety glasses and hi-vis vest, giving a thumbs up in a warehouse."
-                        class="block h-auto w-auto max-h-[85dvh] max-w-[min(48rem,calc(100vw-2rem))] rounded-lg border-4 border-white/90 shadow-2xl"
+                        class="block h-auto w-auto max-h-[calc(100dvh-7rem)] max-w-[min(64rem,calc(100vw-2rem))] rounded-lg border-4 border-white/90 shadow-2xl"
                         decoding="async"
                     >
                 </picture>
-
-                <button
-                    type="button"
-                    class="absolute right-2 top-2 inline-flex size-11 items-center justify-center rounded-full bg-black/60 text-white transition-colors hover:bg-black/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                    aria-label="Close the greeting"
-                    x-on:click="close()"
-                    data-home-seasonal-modal-close
-                >
-                    <svg aria-hidden="true" class="size-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></svg>
-                </button>
             </div>
         </div>
     </template>
