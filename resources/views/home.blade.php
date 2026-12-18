@@ -10,6 +10,9 @@
         <script type="application/ld+json">{!! (new App\Domain\Catalogue\Seo\SiteStructuredData)->toJson() !!}</script>
     </x-slot:head>
 
+    {{-- Festive greeting pop-up (fixed over the page, once per visitor); remove after the season. --}}
+    <x-home.seasonal-modal />
+
     <x-home.hero />
 
     <x-home.trust-strip />
@@ -17,8 +20,6 @@
     {{-- Industries slider. --}}
     <div class="bg-surface-muted border-y border-border py-12 sm:py-16" data-home-industries>
         <x-ui.container>
-            <x-home.seasonal-banner />
-
             @php($intro = app(\App\Domain\Catalogue\Home\HomeIntroContent::class)->get())
 
             {{-- Two columns from md: the copy on the left, the promo video on the right. On a phone the video comes first. --}}

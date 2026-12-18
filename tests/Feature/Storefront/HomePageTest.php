@@ -947,10 +947,16 @@ it('turns the second hero button navy behind white text on hover', function (): 
     expect($hover[1] ?? '')->toContain('background-color: var(--color-brand-navy)')->toContain('color: var(--color-white)');
 });
 
-it('shows the festive banner above the intro heading, with a phone and a desktop picture that exist', function (): void {
+it('offers the festive greeting as a dismissable pop-up that is remembered in the browser, not a banner in the page', function (): void {
     $html = $this->get(route('home'))->assertOk()->getContent();
 
-    expect(strpos($html, 'data-home-seasonal-banner'))->toBeLessThan((int) strpos($html, 'Workplace Protection Simplified'))
+    preg_match('#<div[^>]*data-home-seasonal-modal-overlay[^>]*>#s', $html, $overlay);
+
+    expect($html)->not->toContain('data-home-seasonal-banner')
+        ->and($overlay[0] ?? '')->toContain('fixed inset-0')->toContain('bg-black/75')->toContain('role="dialog"')->toContain('aria-modal="true"')
+        ->and($overlay[0])->toContain('x-on:keydown.escape="close()"')->toContain('x-on:click.self="close()"')
+        ->and($html)->toContain('localStorage.setItem(this.key')->toContain('! localStorage.getItem(this.key)')
+        ->and($html)->toContain('aria-label="Close the greeting"')
         ->and($html)->toContain('media="(min-width: 640px)"')
         ->and($html)->toContain(asset('images/home/seasonal/greetings-desktop.webp'))
         ->and($html)->toContain(asset('images/home/seasonal/greetings-mobile.webp'))
