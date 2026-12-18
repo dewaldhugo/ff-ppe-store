@@ -31,6 +31,9 @@ final class SignUp extends Component
     {
         $this->subscribed = false;
 
+        // A space typed or pasted around the address is not part of it.
+        $this->email = trim($this->email);
+
         $this->validate(
             ['email' => ['required', 'email:rfc', 'max:255']],
             [],
