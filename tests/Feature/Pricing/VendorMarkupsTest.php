@@ -28,6 +28,9 @@ beforeEach(function (): void {
     }
 
     Queue::fake();
+
+    // Every Feature test starts with the fixture catalogue, whose Safety Jogger offers would be repriced too and change the counts.
+    DB::table('vendor_offers')->delete();
 });
 
 /** A product with one variant per cost given, each offered by the vendor at that cost (pence). */
@@ -56,12 +59,13 @@ function vendorProduct(string $name, string $vendorCode, array $costs, int $pric
 
 function listingPrices(object $product): array
 {
-    return $product->variants->map(fn ($variant): int => (int) Price::query()->where('priceable_id', $variant->id)->where('priceable_type', $variant->getMorphClass())->value('price'))->all();
+    // The price column is cast to Lunar's Price object (even through value()), whose ->value is the pence.
+    return $product->variants->map(fn ($variant): int => (int) Price::query()->where('priceable_id', $variant->id)->where('priceable_type', $variant->getMorphClass())->first()?->price->value)->all();
 }
 
-it('has the three vendors as rows with no markup set, so the default of 1.5 applies', function (): void {
+it('has each vendor as a row with no markup set, so the default of 1.5 applies', function (): void {
     expect(VendorMarkup::query()->orderBy('vendor_code')->pluck('name', 'vendor_code')->all())
-        ->toBe(['BS' => 'Beeswift', 'FS' => 'Footsure', 'SJ' => 'Safety Jogger'])
+        ->toBe(['BR' => 'Blackrock', 'BS' => 'Beeswift', 'FS' => 'Footsure', 'PW' => 'Portwest', 'SJ' => 'Safety Jogger', 'ST' => 'Stanley'])
         ->and(VendorMarkup::query()->whereNotNull('markup')->count())->toBe(0)
         ->and(PricingRules::markup('SJ'))->toBe('1.5');
 });
@@ -125,7 +129,8 @@ it('leaves a variant alone that has no cost, and one that two vendors supply', f
     [$noCost] = vendorProduct('No Cost Boot', 'SJ', [0]);
     [$shared, $sjId] = vendorProduct('Shared Boot', 'SJ', [3000]);
 
-    $fsId = DB::table('vendors')->insertGetId(['code' => 'FS', 'name' => 'Footsure', 'created_at' => now(), 'updated_at' => now()]);
+    $fsId = DB::table('vendors')->where('code', 'FS')->value('id')
+        ?? DB::table('vendors')->insertGetId(['code' => 'FS', 'name' => 'Footsure', 'created_at' => now(), 'updated_at' => now()]);
     DB::table('vendor_offers')->insert([
         'product_variant_id' => $shared->variants->first()->id, 'vendor_id' => $fsId, 'vendor_sku' => 'FS-SHARED',
         'vendor_product_name' => 'Shared Boot', 'cost_price' => 3100, 'stock' => 1, 'created_at' => now(), 'updated_at' => now(),
@@ -149,7 +154,7 @@ it('clears a compare price that the new price reaches, and keeps one that is sti
 
     app(VendorRepricer::class)->run('SJ');
 
-    $compare = fn ($variant) => Price::query()->where('priceable_id', $variant->id)->where('priceable_type', $variant->getMorphClass())->value('compare_price');
+    $compare = fn ($variant) => DB::table((new Price)->getTable())->where('priceable_id', $variant->id)->where('priceable_type', $variant->getMorphClass())->value('compare_price');
 
     expect($compare($low))->toBeNull()->and($compare($high))->toBe(9000);
 });
@@ -178,12 +183,14 @@ function markupAdmin(bool $admin = true): Staff
     return $staff;
 }
 
-it('is for admins only', function (): void {
+it('is closed to staff who are not admins', function (): void {
     markupAdmin(admin: false);
 
     expect(VendorMarkupResource::canViewAny())->toBeFalse();
     $this->get(VendorMarkupResource::getUrl('index'))->assertForbidden();
+});
 
+it('is open to admins', function (): void {
     markupAdmin(admin: true);
 
     expect(VendorMarkupResource::canViewAny())->toBeTrue();

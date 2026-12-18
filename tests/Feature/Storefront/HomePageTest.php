@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Storage;
 use Lunar\Models\Product;
 use Lunar\Models\Url;
 use Tests\Support\CatalogueFactory;
+use Tests\Support\HomeSpotlights;
 use Tests\Support\SearchIndex;
 
 function heroSection(string $html): string
@@ -775,8 +776,8 @@ it('fades the incoming photo in over the previous one so the background never di
 it('has the client title and meta description on the home page, and other pages keep "Page | Store name"', function (): void {
     $html = $this->get(route('home'))->assertOk()->getContent();
 
-    expect($html)->toContain('<title>Frontline Safety Gear</title>')
-        ->and($html)->toContain('<meta name="description" content="Streamline your site procurement with a single, dependable UK &amp; EU trade supplier. We stock certified head-to-toe PPE, workwear, and safety footwear ready for rapid nationwide dispatch and competitive bulk pricing.">');
+    expect($html)->toContain('<title>Safety Footwear, Workwear &amp; PPE Supplier UK | Frontline Safety Gear</title>')
+        ->and($html)->toContain('<meta name="description" content="UK and EU trade supplier of certified safety footwear, workwear and PPE. Trusted brands, competitive bulk pricing and fast nationwide dispatch for business buyers.">');
 
     expect($this->get(route('about'))->assertOk()->getContent())->toMatch('#<title>About[^<]* \| #');
 });
@@ -849,6 +850,9 @@ it('shows the featured products six to a row from lg, three on a tablet and two 
 });
 
 it('alternates white and tinted bands down the home page, so the sections can be told apart', function (): void {
+    // The Spotlight (a tinted band) only exists while a campaign has a published product.
+    HomeSpotlights::seed();
+
     $html = $this->get(route('home'))->assertOk()->getContent();
 
     $tinted = ['data-home-industries', 'data-home-brands', 'data-home-featured', 'data-home-guides'];

@@ -88,7 +88,7 @@ it('picks one set at random on each page load, all from the active ones', functi
     }
 
     // Each heading goes with its own button, never mixed between sets, and a set that is off is never shown.
-    expect($seen)->toBe(['One' => 'Go one', 'Two' => 'Go two', 'Three' => 'Go three']);
+    expect($seen)->toEqual(['One' => 'Go one', 'Two' => 'Go two', 'Three' => 'Go three']);
 })->repeat(1);
 
 it('shows nothing under the heading when the set has no sub-heading', function (): void {

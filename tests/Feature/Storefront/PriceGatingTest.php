@@ -94,7 +94,8 @@ it('leaves prices out of the structured data for a guest', function (): void {
     preg_match('#<script type="application/ld\+json">(.*?)</script>#s', $html, $matches);
     $data = json_decode($matches[1], true, flags: JSON_THROW_ON_ERROR);
 
-    expect($data['@type'])->toBe('Product')
+    // With no offers Google rejects a Product, so a guest's page is described as a plain Thing (ProductStructuredData).
+    expect($data['@type'])->toBe('Thing')
         ->and($data)->not->toHaveKey('offers')
         ->and($matches[1])->not->toContain('68.90')
         ->and($matches[1])->not->toContain('priceSpecification');

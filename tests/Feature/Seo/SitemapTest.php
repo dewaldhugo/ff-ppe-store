@@ -224,7 +224,8 @@ it('dates a product from its content, a brand and a category from their newest p
 
     expect($dates[SITEMAP_BASE.'/products/'.$product->defaultUrl->slug])->toStartWith('2026-06-15T09:30:00')
         ->and($dates[SITEMAP_BASE.'/about'])->toStartWith('2026-03-04')
-        ->and($dates[SITEMAP_BASE.'/shop'])->toStartWith('2026-06-15');
+        // /shop is as new as its newest category, and a category with no product is dated from its creation (today).
+        ->and(Carbon::parse($dates[SITEMAP_BASE.'/shop'])->greaterThanOrEqualTo(Carbon::parse('2026-06-15 09:30:00')))->toBeTrue();
 
     // The product's brand page is as new as the product; a brand without it is not.
     $brand = $product->brand;

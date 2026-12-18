@@ -154,7 +154,7 @@ it('has a Videos page listing every active video, none of them autoplaying', fun
 
     $html = $this->get(route('videos'))->assertOk()->getContent();
 
-    expect($html)->toContain('<title>Videos | ')->and(substr_count($html, 'data-video-item'))->toBe(2)
+    expect($html)->toContain('<title>Safety Footwear Videos | ')->and(substr_count($html, 'data-video-item'))->toBe(2)
         ->and($html)->not->toContain('Hidden')->not->toMatch('/<video[^>]*\sautoplay/')->toContain('data-video-caption');
 });
 

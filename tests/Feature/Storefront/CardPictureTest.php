@@ -22,10 +22,11 @@ it('pads the card picture 15% above and below and 4% at the sides, fits it insid
 });
 
 it('uses the card picture on the listing cards and the home page picks', function (): void {
-    foreach (['components/storefront/product-card.blade.php', 'components/home/product-picks.blade.php'] as $view) {
-        $html = (string) file_get_contents(resource_path('views/'.$view));
+    $card = (string) file_get_contents(resource_path('views/components/storefront/product-card.blade.php'));
 
-        expect($html)->toContain('class="card-picture"')
-            ->and($html)->not->toContain('class="h-full w-full object-contain"');
-    }
+    expect($card)->toContain('class="card-picture"')
+        ->and($card)->not->toContain('class="h-full w-full object-contain"');
+
+    // The home page picks are the same product card, so they get the same picture.
+    expect((string) file_get_contents(resource_path('views/components/home/product-picks.blade.php')))->toContain('<x-storefront.product-card');
 });

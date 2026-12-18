@@ -127,9 +127,9 @@ it('lists what registration, checkout and the contact form really collect', func
         expect($text)->toContain($item);
     }
 
-    // The fields the sign-up form asks for are the ones the policy says it collects.
+    // The fields the sign-up form asks for are ones the policy says it collects (the VAT number is asked for later, at checkout and in My Account).
     $form = (string) file_get_contents(resource_path('views/auth/register.blade.php'));
-    foreach (['company_name', 'industry', 'vat_number', 'phone', 'email', 'password'] as $field) {
+    foreach (['company_name', 'industry', 'phone', 'email', 'password'] as $field) {
         expect($form)->toContain('name="'.$field.'"');
     }
 });
@@ -188,7 +188,7 @@ it('is true to the site: the session lasts the two hours it says, and loads no a
 });
 
 it('loads Google Tag Manager once the visitor has accepted analytics cookies', function (): void {
-    $html = (string) $this->withCookie('cookie_consent', json_encode(['analytics' => true]))
+    $html = (string) $this->withUnencryptedCookie('cookie_consent', json_encode(['analytics' => true]))
         ->get(route('home'))->assertOk()->getContent();
 
     expect($html)->toContain('googletagmanager.com/gtm.js?id=GTM-W5DVT6TM')
@@ -212,7 +212,7 @@ it('shows the cookie banner, with equal-weight accept and reject, until the visi
 });
 
 it('hides the cookie banner once the visitor has decided', function (): void {
-    $this->withCookie('cookie_consent', json_encode(['analytics' => true]))
+    $this->withUnencryptedCookie('cookie_consent', json_encode(['analytics' => true]))
         ->get(route('home'))->assertOk()->assertDontSee('data-cookie-banner', false);
 
     $this->withCookie('cookie_consent', json_encode(['analytics' => false]))

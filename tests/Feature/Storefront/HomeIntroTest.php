@@ -6,6 +6,7 @@ use App\Admin\Pages\HomeIntroPage;
 use App\Admin\WebsiteContent;
 use App\Domain\Catalogue\Home\HomeIntroContent;
 use App\Models\HomeIntro;
+use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Livewire\Livewire;
 use Lunar\Admin\Models\Staff;
@@ -110,7 +111,7 @@ it('goes back to the standard words when reset', function (): void {
     introStaff();
     HomeIntro::query()->create(['heading' => 'Custom', 'body' => 'Custom text']);
 
-    Livewire::test(HomeIntroPage::class)->callAction('reset');
+    Livewire::test(HomeIntroPage::class)->callAction(TestAction::make('reset')->schemaComponent('form-actions', schema: 'content'));
 
     expect(HomeIntro::query()->count())->toBe(0)->and(introHtml($this))->toContain('Workplace Protection Simplified');
 });

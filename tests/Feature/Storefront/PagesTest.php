@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Domain\Catalogue\Menu\CategoryMenu;
+use App\Domain\Catalogue\Menu\MenuPanel;
 use App\Models\User;
 use Tests\Support\SeoEnvironment;
 
@@ -77,14 +78,17 @@ it('uses route names for every link in the header and footer', function (): void
     // (An Alpine binding such as x-bind:href is not a link on the page.)
     preg_match_all('~(?<![:\w-])href="([^"#]+)"~', implode('', $shell[0]), $hrefs);
 
-    $known = collect(['home', 'shop', 'brands', 'about', 'contact', 'login', 'register', 'account', 'cart', 'checkout', 'terms', 'privacy', 'cookies', 'returns', 'delivery', 'accessibility', 'search', 'size-guide', 'technical-features', 'wear-trials', 'videos', 'unsubscribe', 'careers'])
+    $known = collect(['home', 'shop', 'brands', 'about', 'contact', 'login', 'register', 'account', 'cart', 'checkout', 'terms', 'privacy', 'cookies', 'returns', 'delivery', 'accessibility', 'search', 'size-guide', 'technical-features', 'wear-trials', 'videos', 'unsubscribe', 'careers', 'tiger-grip'])
         ->map(fn (string $name): string => route($name));
 
     $categories = collect(app(CategoryMenu::class)->tree())
         ->flatMap(fn (array $category): array => [$category['url'], ...array_column($category['children'], 'url')]);
 
+    // The Products menu panel links to a filtered category (Shop by standard) and to the brands it names.
+    $standards = [...array_column(app(MenuPanel::class)->standards(), 'url'), ...array_column(app(MenuPanel::class)->brands(), 'url')];
+
     foreach (array_unique($hrefs[1]) as $href) {
-        expect($known->merge($categories)->contains($href))->toBeTrue("Unexpected link in the shell: {$href}");
+        expect($known->merge($categories)->merge($standards)->contains($href))->toBeTrue("Unexpected link in the shell: {$href}");
     }
 });
 
@@ -94,7 +98,7 @@ it('serves the size guide at /size-guide in the standard layout', function (): v
     $html = $this->get(route('size-guide'))->assertOk()->getContent();
 
     expect($html)->toContain('Size Guide')
-        ->and($html)->toContain('<title>Size Guide | ')
+        ->and($html)->toContain('<title>Safety Footwear &amp; Workwear Size Guide | ')
         ->and($html)->toContain('id="main"');
 });
 
@@ -103,7 +107,7 @@ it('serves the technical features page at /technical-features in the standard la
 
     $html = $this->get(route('technical-features'))->assertOk()->getContent();
 
-    expect($html)->toContain('<title>Technical Features | ')
+    expect($html)->toContain('<title>Safety Footwear Features Explained | ')
         ->and($html)->toContain('id="main"')
         ->and($html)->toContain('Technical features</h1>');
 });

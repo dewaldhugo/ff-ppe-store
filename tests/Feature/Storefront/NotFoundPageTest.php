@@ -12,7 +12,7 @@ beforeEach(function (): void {
 it('shows a custom 404 page with a search box and category links for an unknown URL', function (): void {
     $html = $this->get('/this-page-does-not-exist')->assertNotFound()->getContent();
 
-    expect($html)->toContain("We can't find that page")
+    expect($html)->toContain(e("We can't find that page"))
         ->toContain('<meta name="robots" content="noindex, nofollow">')
         // The shared header's search box.
         ->toContain('role="search"')

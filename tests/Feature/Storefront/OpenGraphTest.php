@@ -5,16 +5,16 @@ declare(strict_types=1);
 use App\Models\User;
 use Tests\Support\SearchIndex;
 
-it('gives every indexable page Open Graph and Twitter Card tags, falling back to the store logo', function (): void {
+it('gives every indexable page Open Graph and Twitter Card tags, falling back to the default share image', function (): void {
     $html = $this->get(route('home'))->assertOk()->getContent();
 
     expect($html)->toContain('<meta property="og:site_name" content="Frontline Safety Gear">')
         ->toContain('<meta property="og:type" content="website">')
-        ->toContain('<meta property="og:title" content="Frontline Safety Gear">')
+        ->toContain('<meta property="og:title" content="'.e('Safety Footwear, Workwear & PPE Supplier UK | Frontline Safety Gear').'">')
         ->toContain('<meta property="og:url" content="'.e(url('/')).'">')
-        ->toContain('<meta property="og:image" content="'.e(asset('images/frontline-logo.png')).'">')
+        ->toContain('<meta property="og:image" content="'.e(asset('images/og-default.png')).'">')
         ->toContain('<meta name="twitter:card" content="summary_large_image">')
-        ->toContain('<meta name="twitter:image" content="'.e(asset('images/frontline-logo.png')).'">');
+        ->toContain('<meta name="twitter:image" content="'.e(asset('images/og-default.png')).'">');
 });
 
 it('leaves Open Graph tags off a noindex page, such as the sign-in page', function (): void {
@@ -33,5 +33,5 @@ it('gives a product page its own image and og:type of product', function (): voi
 
     expect($html)->toContain('<meta property="og:type" content="product">')
         ->and($match[1] ?? '')->not->toBeEmpty()
-        ->and($match[1] ?? '')->not->toBe(asset('images/frontline-logo.png'));
+        ->and($match[1] ?? '')->not->toBe(asset('images/og-default.png'));
 });

@@ -161,12 +161,14 @@ function clientPriceAdmin(bool $admin = true): Staff
     return $staff;
 }
 
-it('is for admins only', function (): void {
+it('is closed to staff who are not admins', function (): void {
     clientPriceAdmin(admin: false);
 
     expect(CustomerPriceResource::canViewAny())->toBeFalse();
     $this->get(CustomerPriceResource::getUrl('index'))->assertForbidden();
+});
 
+it('is open to admins', function (): void {
     clientPriceAdmin(admin: true);
 
     expect(CustomerPriceResource::canViewAny())->toBeTrue();
@@ -303,12 +305,13 @@ it('carries the agreed price through checkout into the order, its confirmation, 
 
     // The confirmation page, the customer's invoice and the staff email all read the order, so they show the agreed price.
     $this->actingAs($user, 'web');
-    $this->get(route('checkout.complete', $order->reference))->assertOk()->assertSee('£42.50')->assertDontSee('£50.00');
+    $this->get(route('checkout.complete', $order->reference))->assertOk()->assertSee('£85.00')->assertDontSee('£100.00');
     $this->get(route('account.invoices.show', $order->reference))->assertOk()->assertSee('42.50')->assertSee('85.00');
 
     $mail = new OrderPlaced($order);
 
-    expect($mail->render())->toContain('£42.50');
+    // The staff email is plain text, so render() is empty: read its text part.
+    $mail->assertSeeInText('42.50 each')->assertSeeInText('85.00');
 });
 
 it('says "From" only when the variants show different prices to the visitor', function (): void {

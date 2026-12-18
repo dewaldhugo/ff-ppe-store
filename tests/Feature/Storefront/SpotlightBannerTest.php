@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Lunar\Admin\Models\Staff;
 use Lunar\Models\Product;
+use Tests\Support\HomeSpotlights;
 
 // The home page's Product Spotlight campaigns are banners with a product, managed in the admin (Spotlight banners); one active campaign
 // is picked at random on every page load. While none have been added the campaigns of config/homepage.php are used.
@@ -61,9 +62,11 @@ function spotlightAdmin(array $permissions = [], bool $admin = true): Staff
 // --- What the home page shows ----------------------------------------------------------------------
 
 it('uses the campaigns of the config while no banner has been added', function (): void {
+    HomeSpotlights::seed();
+
     $slugs = array_map(fn (array $campaign): string => $campaign['spotlight']['slug'], app(HomeSpotlight::class)->available());
 
-    expect($slugs)->each->toBeIn(array_column(config('homepage.spotlights'), 'slug'));
+    expect($slugs)->not->toBeEmpty()->each->toBeIn(array_column(config('homepage.spotlights'), 'slug'));
 });
 
 it('uses the banners added in the admin instead, with the product each is about', function (): void {
@@ -238,7 +241,7 @@ it('edits a banner, and replacing the picture deletes the old one', function ():
     $old = $banner->image;
 
     Livewire::test(EditSpotlightBanner::class, ['record' => $banner->getKey()])
-        ->fillForm(['product_id' => $two->id, 'image' => UploadedFile::fake()->image('new.jpg', 800, 1000), 'active' => false])
+        ->fillForm(['product_id' => $two->id, 'image' => [UploadedFile::fake()->image('new.jpg', 800, 1000)], 'active' => false])
         ->call('save')->assertHasNoFormErrors();
 
     expect($banner->fresh()->product_id)->toBe($two->id)->and($banner->fresh()->active)->toBeFalse()->and($banner->fresh()->image)->not->toBe($old);

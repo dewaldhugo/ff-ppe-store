@@ -109,7 +109,8 @@ it('adds to the existing line when the same variant is added again', function ()
 });
 
 it('pre-fills the quantity field from the cart on a fresh page load, and the cart note grows with it', function (): void {
-    $variant = cartBoot();
+    // Enough stock for both adds: 2 and then 3 make 5, and Lunar refuses a cart that holds more than is in stock.
+    $variant = cartBoot(stock: 10);
 
     addFromProductPage($variant, '2')->assertSee('2 items in your cart.');
 
@@ -164,8 +165,9 @@ it('keeps different variants of a product on separate lines', function (): void 
     ]);
 
     Livewire::test(ProductPage::class, ['slug' => 'test-brand-sized-boot'])
-        ->call('choose', 'shoe_size', '7')->set('quantity', '1')->call('addToCart')
-        ->call('choose', 'shoe_size', '8')->call('addToCart');
+        ->set('sizeQuantities.7', '1')
+        ->set('sizeQuantities.8', '1')
+        ->call('addToCart');
 
     expect(CartLine::query()->count())->toBe(2)
         ->and(CartCount::get())->toBe(2);

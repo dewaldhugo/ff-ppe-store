@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Models\User;
+use Filament\Forms\Components\TextInput;
 use Livewire\Livewire;
 use Lunar\Admin\Filament\Resources\CustomerResource\Pages\EditCustomer;
 use Lunar\Admin\Filament\Resources\CustomerResource\RelationManagers\UserRelationManager;
@@ -21,5 +22,7 @@ it('lets staff reveal the new password and confirm new password fields on the Ed
 
     Livewire::test(UserRelationManager::class, ['ownerRecord' => $customer, 'pageClass' => EditCustomer::class])
         ->mountTableAction('edit', $user)
-        ->assertSee('Show password');
+        // The modal's markup is not in the relation manager's own render, so check the fields themselves.
+        ->assertSchemaComponentExists('password', checkComponentUsing: fn (TextInput $field): bool => $field->isPasswordRevealable())
+        ->assertSchemaComponentExists('password_confirmation', checkComponentUsing: fn (TextInput $field): bool => $field->isPasswordRevealable());
 });

@@ -6,6 +6,7 @@ use App\Admin\Pages\AboutPageEditor;
 use App\Admin\WebsiteContent;
 use App\Domain\Content\AboutContent;
 use App\Models\AboutPageContent;
+use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Livewire\Livewire;
 use Lunar\Admin\Models\Staff;
@@ -30,7 +31,7 @@ it('serves the about page at /about in the standard layout', function (): void {
 
     $html = aboutHtml($this);
 
-    expect($html)->toContain('<title>About us | ')
+    expect($html)->toContain('<title>About Our Trade PPE Supplier | ')
         ->and($html)->toContain('id="main"')
         ->and($html)->toContain('<footer')
         ->and($html)->toContain('<nav aria-label="Main"')
@@ -86,13 +87,21 @@ it('shows the saved heading and text, with Markdown turned into HTML', function 
         ->and($html)->toContain('<li>one</li>')->not->toContain('Frontline began in 2020');
 });
 
-it('never lets typed text add a script, raw HTML or an unsafe link to the page', function (): void {
-    AboutPageContent::query()->create(['heading' => 'Tough <b>boots</b>', 'body' => "<script>alert(1)</script>\n\n<img src=x onerror=alert(2)>\n\n[bad](javascript:alert(3)) and [worse](data:text/html;base64,AAAA)"]);
+it('never lets typed Markdown add a script, raw HTML or an unsafe link to the page', function (): void {
+    AboutPageContent::query()->create(['heading' => 'Tough <b>boots</b>', 'body' => '[bad](javascript:alert(3)) and [worse](data:text/html;base64,AAAA)']);
 
     $html = aboutHtml($this);
 
     expect($html)->toContain('Tough &lt;b&gt;boots&lt;/b&gt;')
-        ->and($html)->not->toContain('<script>alert')->not->toContain('<img src=x')->not->toContain('onerror')
+        ->and($html)->not->toContain('href="javascript:')->not->toContain('href="data:');
+});
+
+it('cleans HTML typed in the text: scripts go with their content, event attributes are dropped and unsafe links are refused', function (): void {
+    AboutPageContent::query()->create(['heading' => 'Tough boots', 'body' => "<script>alert(1)</script>\n\n<img src=x onerror=alert(2)>\n\n<a href=\"javascript:alert(3)\">bad</a> and <a href=\"data:text/html;base64,AAAA\">worse</a>"]);
+
+    $html = aboutHtml($this);
+
+    expect($html)->not->toContain('<script>alert')->not->toContain('alert(1)')->not->toContain('onerror')
         ->and($html)->not->toContain('href="javascript:')->not->toContain('href="data:');
 });
 
@@ -126,7 +135,7 @@ it('goes back to the standard words when reset', function (): void {
     aboutStaff();
     AboutPageContent::query()->create(['heading' => 'Custom', 'body' => 'Custom text']);
 
-    Livewire::test(AboutPageEditor::class)->callAction('reset');
+    Livewire::test(AboutPageEditor::class)->callAction(TestAction::make('reset')->schemaComponent('form-actions', schema: 'content'));
 
     expect(AboutPageContent::query()->count())->toBe(0)->and(aboutHtml($this))->toContain('About Frontline Safety Gear</h1>');
 });

@@ -126,8 +126,10 @@ it('puts a button under each photo that links to the search filtered by that ind
     expect($buttons)->toHaveCount(14);
 
     foreach ($industries as $index => $label) {
-        // The same address the product page's industry links use: /search?industry[]=Label.
-        expect($buttons[$index][1])->toContain('href="'.route('search', ['industry' => [$label]]).'"')
+        // The same address the product page's industry links use: /search?industry[]=Label. Uniform is the exception: it links to Apparel.
+        $address = $label === 'Uniform' ? app(CategoryUrl::class)->forHandle('apparel') : route('search', ['industry' => [$label]]);
+
+        expect($buttons[$index][1])->toContain('href="'.$address.'"')
             ->toContain('bg-brand-teal')->toContain('w-full')->toContain('mt-3')
             ->and($buttons[$index][2])->toBe(htmlspecialchars($label, ENT_QUOTES));
     }

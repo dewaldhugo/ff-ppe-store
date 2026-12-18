@@ -14,7 +14,7 @@ it('has the sign-up alone in the fourth footer column, with Company above Legal 
     preg_match('#<footer.*?</footer>#s', $html, $footer);
 
     $newsletter = (int) strpos($footer[0], 'data-newsletter');
-    $company = (int) strpos($footer[0], 'id="footer-company"');
+    $company = (int) strpos($footer[0], '<nav aria-labelledby="footer-company"');
     $legal = (int) strpos($footer[0], 'id="footer-legal"');
 
     // Its own column, before Company; Company then sits directly above Legal in the next one.

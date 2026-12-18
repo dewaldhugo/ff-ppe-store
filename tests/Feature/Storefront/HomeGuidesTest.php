@@ -268,8 +268,8 @@ it('puts the icon on a teal chip with a navy icon on a photo card, and a light t
     preg_match('#<a href="[^"]+" class="([^"]*)"#', $plain, $link);
 
     expect($chip[1])->toContain('bg-brand-teal-light')->toContain('text-brand-navy')
-        // The button is the same on a plain card, with a light teal hover (white would vanish on it).
-        ->and($link[1])->toContain('bg-brand-teal')->toContain('hover:bg-brand-teal-light')->not->toContain('hover:bg-white');
+        // The button is the same on a plain card: white on the deep teal, navy on hover.
+        ->and($link[1])->toContain('bg-brand-teal')->toContain('text-white')->toContain('hover:bg-brand-navy')->not->toContain('hover:bg-white');
 });
 
 it('puts a picture on a white panel beside the words on both cards, shown whole and with no overlay', function (): void {

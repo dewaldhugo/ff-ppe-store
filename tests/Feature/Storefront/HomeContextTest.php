@@ -230,17 +230,22 @@ it('offers Order now to a signed-in customer, on the colour shown, and Log in to
         ->toMatch('#<a href="'.preg_quote($product, '#').'"[^>]*data-spotlight-link[^>]*>\s*View Spotlight Boot One#');
 });
 
-it('picks one campaign at random on each page load, each from the config', function (): void {
+it('has every campaign from the config on the page, and starts on one picked at random on each page load', function (): void {
     HomeSpotlights::seed();
-    $seen = [];
+    $starts = [];
 
     foreach (range(1, 40) as $ignored) {
-        preg_match('#data-spotlight-name[^>]*>([^<]+)<#', $this->get(route('home'))->assertOk()->getContent(), $name);
-        $seen[$name[1]] = true;
+        $html = $this->get(route('home'))->assertOk()->getContent();
+
+        // Every campaign is in the page; the arrows slide the others in.
+        expect($html)->toContain('Spotlight Boot One')->toContain('Spotlight Boot Two')->toContain('Spotlight Boot Three');
+
+        preg_match('#data-home-featured[^>]*x-data="\{ page: (\d+),#s', $html, $start);
+        $starts[(int) $start[1]] = true;
     }
 
-    expect(array_keys($seen))->each->toBeIn(['Spotlight Boot One', 'Spotlight Boot Two', 'Spotlight Boot Three'])
-        ->and(count($seen))->toBeGreaterThan(1);
+    expect(array_keys($starts))->each->toBeIn([0, 1, 2])
+        ->and(count($starts))->toBeGreaterThan(1);
 });
 
 it('leaves out a campaign whose product is not published or not in the catalogue', function (): void {

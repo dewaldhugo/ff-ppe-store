@@ -97,7 +97,9 @@ it('shows the product with its price, description and specification', function (
         ->assertSee('Nano Carbon')
         ->assertSee('EN ISO 20345:2011')
         ->assertSee('https://www.youtube.com/embed/fux4KhcHMLw')
-        ->assertSee('EU 42');
+        ->assertSee('UK Size')
+        ->assertSee('EU Size')
+        ->assertSeeHtml('data-size-row="8"');
 });
 
 it('returns 404 for an unknown or draft product', function (): void {
@@ -127,7 +129,7 @@ it('shows only black images and the sizes available in black when Black is selec
 
     expect(galleryColours($html))->toBe(['Black'])
         ->and(enabledSizes($html))->toBe(['3.5', '4', '5', '6', '6.5', '7', '8', '9', '10.5', '11', '12'])
-        ->and($html)->toContain('data-value="10"');
+        ->and($html)->toContain('data-size-row="10"');
 
     $navy = $this->get(route('product', 'safety-jogger-ligero').'?colour=navy')->getContent();
 
@@ -415,7 +417,7 @@ it('shows the safety class beside the product name, 20% smaller, on the light te
     $heading = $heading[0] ?? '';
 
     expect($heading)->toContain('LIGERO')
-        ->and($heading)->toMatch('#<span class="[^"]*bg-brand-teal-light[^"]*text-\[1\.35rem\][^"]*text-brand-navy[^"]*" data-name-class>S1P</span>#')
+        ->and($heading)->toMatch('#<span class="[^"]*bg-brand-teal-light[^"]*text-\[1\.41075rem\][^"]*text-brand-navy[^"]*" data-name-class>S1P</span>#')
         // After the name, in the same heading.
         ->and(strpos($heading, 'LIGERO'))->toBeLessThan(strpos($heading, 'data-name-class'));
 });
@@ -433,9 +435,9 @@ it('shows the price 44% larger than it started, in weight 600, in navy', functio
 
     preg_match('#<p[^>]*data-price>.*?</p>#s', $html, $price);
 
-    // text-2xl was 1.5rem; 20% more is 1.8rem, and another 20% is 2.16rem; the whole site's type is then 10% smaller: 1.944rem.
+    // The price is 2.03148rem (it has been resized with the site's type scale), semi-bold, in navy.
     expect($price[0] ?? '')->toContain('£68.90')
-        ->and($price[0])->toMatch('#<span class="text-\[1\.944rem\] font-semibold text-brand-navy">£68\.90</span>#');
+        ->and($price[0])->toMatch('#<span class="text-\[2\.03148rem\] font-semibold text-brand-navy">£68\.90</span>#');
 });
 
 it('gives the product name some room above and below', function (): void {
@@ -654,8 +656,8 @@ it('offers the English product sheet for the chosen colour, and no other documen
     preg_match('#<p[^>]*data-product-sheet.*?</p>#s', $navy, $navyLink);
     preg_match('#<p[^>]*data-product-sheet.*?</p>#s', $black, $blackLink);
 
-    // A text link with a PDF icon, not a button.
-    expect($navyLink[0] ?? '')->toContain('data-pdf-icon')->toContain('underline')->not->toContain('border-2')->not->toContain('rounded-md')
+    // A red button, the same size as Compare and Add to favourites, with a PDF icon.
+    expect($navyLink[0] ?? '')->toContain('data-pdf-icon')->toContain('bg-danger')->toContain('text-white')->toContain('rounded-md')
         ->and($navyLink[0] ?? '')->toContain('LIGERO_NAV_en')->toContain('Download Product Sheet, Navy')->not->toContain('LIGERO_BLK_en')
         ->and($blackLink[0] ?? '')->toContain('LIGERO_BLK_en')->toContain('Download Product Sheet, Black')
         // A certificate is a download too, and downloads other than the product sheet are not shown.
@@ -881,9 +883,10 @@ it('puts Compare and Add to favourites side by side under the gallery, the same 
     expect($html)->toMatch('#<form[^>]*wire:submit="addToCart"[^>]*id="add-to-cart-form"#')
         ->and(strpos($html, 'id="add-to-cart-form"'))->toBeLessThan(strpos($html, 'data-add-to-cart'))
         ->and(strpos($html, 'data-add-to-cart'))->toBeLessThan(strpos($html, '</form>', strpos($html, 'id="add-to-cart-form"')))
-        // Compare and Add to favourites share a row under the gallery, the same font size, padding and icon size, both flex-1.
-        ->and($compare[0] ?? '')->toContain('px-[0.825rem] py-[0.55rem] text-[0.9625rem]')->toContain('flex-1')
-        ->and($favourite[0] ?? '')->toContain('px-[0.825rem] py-[0.55rem] text-[0.9625rem]')->toContain('flex-1')
+        // Compare and Add to favourites share a row under the gallery (each in a flex-1 cell), the same font size and padding, both full width.
+        ->and($html)->toContain('class="mt-5 flex gap-3" data-gallery-actions')
+        ->and($compare[0] ?? '')->toContain('px-[0.825rem] py-[0.55rem] text-[0.9625rem]')->toContain('w-full')
+        ->and($favourite[0] ?? '')->toContain('px-[0.825rem] py-[0.55rem] text-[0.9625rem]')->toContain('w-full')
         // The favourites button is outlined: a teal border and no fill. Compare is filled teal.
         ->and($favourite[0] ?? '')->toContain('border-2 border-brand-teal')->not->toContain('bg-brand-teal')
         ->and($compare[0] ?? '')->toContain('bg-brand-teal')
@@ -953,7 +956,7 @@ it('says out of stock in a row with none, and disables its input with no data-ma
 
     expect($row[0] ?? '')->toContain('Out of stock')
         ->and($row[0])->not->toMatch('/<input[^>]*data-size-quantity[^>]*data-max=/s')
-        ->and($row[0])->toMatch('#<input[^>]*data-size-quantity="10"[^>]*\sdisabled#s');
+        ->and($row[0])->toMatch('#<input(?=[^>]*\sdisabled)[^>]*data-size-quantity="10"#s');
 });
 
 it('shows a labelled quantity field that starts empty, on a product with no size option', function (): void {
@@ -1054,7 +1057,8 @@ it('gives a winter boot its warm lining, cold insulated and antistatic tiles fro
 });
 
 it('shows no Key features block when the product has none of the featured codes or key points', function (): void {
-    setLigeroFeatures(['P', 'M']);
+    // P and M now have tiles of their own, so use codes that have none.
+    setLigeroFeatures(['XX', 'YY']);
 
     $this->get(route('product', 'safety-jogger-ligero'))->assertOk()->assertDontSee('data-key-features', false);
 });

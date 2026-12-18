@@ -54,7 +54,7 @@ it('serves the page at /wear-trials in the standard layout with one heading and 
 
     $html = $this->get(route('wear-trials'))->assertOk()->getContent();
 
-    expect($html)->toContain('<title>Wear Trials | ')
+    expect($html)->toContain('<title>Free PPE Wear Trials for Business | ')
         ->and($html)->toContain('id="main"')
         ->and($html)->toContain('<footer')
         ->and(substr_count($html, '<h1'))->toBe(1)
@@ -146,7 +146,7 @@ it('is linked from the header and the footer, with the current page marked in th
     preg_match('#<nav aria-label="Main".*?</nav>#s', $html, $header);
     preg_match('#<footer.*?</footer>#s', $html, $footer);
 
-    expect($header[0] ?? '')->toMatch('#<a href="'.preg_quote(route('wear-trials'), '#').'"[^>]*aria-current="page"[^>]*>Wear Trials</a>#')
+    expect($header[0] ?? '')->toMatch('#<a href="'.preg_quote(route('wear-trials'), '#').'"[^>]*aria-current="page"[^>]*>\s*Wear Trials\s*(?:<span[^>]*>B2B</span>\s*)?</a>#')
         ->and($footer[0] ?? '')->toContain('href="'.route('wear-trials').'"');
 });
 

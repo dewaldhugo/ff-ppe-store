@@ -14,6 +14,12 @@ use Tests\Support\SearchIndex;
 // Shown only while EU delivery is switched on (STORE_EU_DELIVERY, off by default), because the store delivers to the UK only
 // today (docs/cart.md, Where products ship).
 
+/** The page without its header: the top bar always shows its own "Delivery: UK" line and flags, which are not the product's label. */
+function withoutHeader(string $html): string
+{
+    return (string) preg_replace('#<header.*?</header>#s', '', $html);
+}
+
 beforeEach(function (): void {
     $this->actingAs(User::factory()->create(), 'web');
 });
@@ -23,7 +29,7 @@ it('shows nothing about where products ship while EU delivery is off, on a produ
 
     expect(config('store.eu_delivery'))->toBeFalse();
 
-    $page = $this->get(route('product', 'safety-jogger-ligero'))->assertOk()->getContent();
+    $page = withoutHeader($this->get(route('product', 'safety-jogger-ligero'))->assertOk()->getContent());
     $listing = Livewire::test(CategoryListing::class, ['collectionId' => CatalogueKeys::collection('safety-footwear')->id])->html();
 
     foreach ([$page, $listing] as $html) {
@@ -51,8 +57,8 @@ it('labels a Safety Jogger product UK and EU and a Footsure product UK only on t
 
     expect($footsure)->not->toBeNull();
 
-    $sj = $this->get(route('product', 'safety-jogger-ligero'))->assertOk()->getContent();
-    $fs = $this->get(route('product', $footsure->defaultUrl->slug))->assertOk()->getContent();
+    $sj = withoutHeader($this->get(route('product', 'safety-jogger-ligero'))->assertOk()->getContent());
+    $fs = withoutHeader($this->get(route('product', $footsure->defaultUrl->slug))->assertOk()->getContent());
 
     expect($sj)->toContain('data-ships-to="uk,eu"')->toContain('Delivery: UK, EU')
         ->and($fs)->toContain('data-ships-to="uk"')->toContain('Delivery: UK')->not->toContain('Delivery: UK, EU');
@@ -70,7 +76,7 @@ it('labels a Safety Jogger product UK and EU and a Footsure product UK only on t
 it('puts the label under the stock line, with no border round the flags', function (): void {
     config(['store.eu_delivery' => true]);
 
-    $html = $this->get(route('product', 'safety-jogger-ligero'))->assertOk()->getContent();
+    $html = withoutHeader($this->get(route('product', 'safety-jogger-ligero'))->assertOk()->getContent());
 
     preg_match('#<img[^>]*data-flag="uk"[^>]*>#', $html, $uk);
     preg_match('#<img[^>]*data-flag="eu"[^>]*>#', $html, $eu);

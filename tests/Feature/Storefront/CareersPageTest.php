@@ -10,6 +10,7 @@ use App\Mail\ChannelPartnerApplicationReceived;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
+use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 
 // The Careers and Partnerships page (/careers): a spontaneous application and a channel partner application, each emailed to the
@@ -56,7 +57,7 @@ function partnerApplication(array $overrides = []): array
     ];
 }
 
-function fillCareers(Livewire\Features\SupportTesting\Testable $component, array $values): Livewire\Features\SupportTesting\Testable
+function fillCareers(Testable $component, array $values): Testable
 {
     foreach ($values as $property => $value) {
         $component->set($property, $value);
@@ -88,7 +89,12 @@ it('has the client copy for both doors and publishes no rates or exclusive terri
         ->and($html)->toContain('Do you have established business relationships within a particular region, territory, country or industry?')
         ->and($html)->toContain('>Why partner with Frontline?</h3>')
         ->and(substr_count($html, '<li>', strpos($html, 'data-careers-benefits')))->toBeGreaterThanOrEqual(6)
-        ->and($html)->not->toMatch('/\d+\s?%/')->not->toContain('exclusive')->not->toContain('lifetime');
+        ->and($html)->not->toContain('exclusive')->not->toContain('lifetime');
+
+    // No commission rate on the page: the words a visitor reads (not class names or scripts) hold no percentage.
+    $visible = strip_tags((string) preg_replace('#<(script|style)\b.*?</\1>#s', '', $html));
+
+    expect($visible)->not->toMatch('/\d+\s?%/');
 });
 
 it('shows the two doors as two tabs, Career Opportunities first, each controlling its own panel', function (): void {
@@ -123,29 +129,19 @@ it('keeps both forms on the page when a tab is hidden, with each copy beside its
         ->and($html)->toContain('id="partners-form"')->not->toContain('Apply to become a Channel Partner')->not->toContain('href="#partners-form"');
 });
 
-it('shows a mosaic of the five category photos under the career copy and of six industry photos under the partner copy, in place of the buttons', function (): void {
+it('shows one photo under each of the two copy blocks, in place of the buttons, and a banner photo under the heading', function (): void {
     $html = $this->get(route('careers'))->assertOk()->getContent();
 
-    preg_match('#<div[^>]*data-careers-career-image>(.*?)</div>#s', $html, $career);
-    preg_match('#<div[^>]*data-careers-partner-image>(.*?)</div>#s', $html, $partner);
-    preg_match_all('#data-mosaic-tile="([a-z-]+)"#', $career[1] ?? '', $categoryTiles);
-    preg_match_all('#data-mosaic-tile="([a-z-]+)"#', $partner[1] ?? '', $industryTiles);
-
-    expect($categoryTiles[1])->toBe(['safety-footwear', 'apparel', 'ppe-gear', 'non-safety-footwear', 'accessories'])
-        ->and($industryTiles[1])->toBe(['construction', 'logistics', 'oilandgas', 'automotive', 'medical', 'catering'])
-        ->and($career[1])->toContain('images/categories/safety-footwear.jpg')->not->toContain('<picture')
-        ->and($partner[1])->toContain('type="image/webp"')->toContain('width="240"')->toContain('height="224"')
+    expect($html)->toContain('data-careers-hero')
+        ->and($html)->toMatch('#<img[^>]*images/careers/career-opportunities\.jpg[^>]*data-careers-career-image>#')
+        ->and($html)->toMatch('#<img[^>]*images/careers/channel-partner\.jpg[^>]*data-careers-partner-image>#')
         ->and(strpos($html, 'we would love to hear from you.'))->toBeLessThan(strpos($html, 'data-careers-career-image'))
         ->and(strpos($html, 'data-careers-career-image'))->toBeLessThan(strpos($html, 'id="careers-form"'))
         ->and(strpos($html, 'Whether you are an established industry professional'))->toBeLessThan(strpos($html, 'data-careers-partner-image'))
         ->and(strpos($html, 'data-careers-partner-image'))->toBeLessThan(strpos($html, 'id="partners-form"'));
 
-    foreach ($categoryTiles[1] as $handle) {
-        expect(public_path("images/categories/{$handle}.jpg"))->toBeFile();
-    }
-
-    foreach ($industryTiles[1] as $slug) {
-        expect(resource_path("images/industries/{$slug}.webp"))->toBeFile()->and(resource_path("images/industries/{$slug}.jpg"))->toBeFile();
+    foreach (['career-opportunities', 'channel-partner'] as $photo) {
+        expect(public_path("images/careers/{$photo}.jpg"))->toBeFile();
     }
 });
 
@@ -161,7 +157,7 @@ it('is linked from the footer under Company', function (): void {
 it('labels the spontaneous form fields, requires the CV and the privacy tick and takes files', function (): void {
     $html = $this->get(route('careers'))->assertOk()->getContent();
 
-    preg_match('#<div data-careers-form>.*?</form>#s', $html, $form);
+    preg_match('#<div[^>]*data-careers-form[^>]*>.*?</form>#s', $html, $form);
 
     expect($form[0] ?? '')->toContain('for="careers-name"')->toContain('for="careers-email"')->toContain('for="careers-phone"')->toContain('for="careers-details"')
         ->and($form[0])->toContain('for="careers-cv"')->toContain('type="file"')->toContain('accept=".pdf,.doc,.docx"')

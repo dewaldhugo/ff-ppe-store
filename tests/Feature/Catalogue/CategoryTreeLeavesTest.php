@@ -9,6 +9,7 @@ use App\Domain\Catalogue\Collections\CategoryTree;
 it('lists the leaf categories under a top level category', function (): void {
     expect(CategoryTree::leavesUnder('safety-footwear'))->toBe([
         'safety-boots', 'safety-shoes', 'safety-trainers', 'safety-wellingtons', 'occupational-footwear', 'metal-free-metatarsal',
+        'tactical-footwear', 'hygiene-footwear',
     ]);
 });
 

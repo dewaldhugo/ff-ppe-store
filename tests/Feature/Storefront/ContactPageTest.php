@@ -52,7 +52,7 @@ it('serves the contact page at /contact in the standard layout', function (): vo
 
     $html = $this->get(route('contact'))->assertOk()->getContent();
 
-    expect($html)->toContain('<title>Contact us | ')
+    expect($html)->toContain('<title>Contact Our Safety Specialists | ')
         ->and($html)->toContain('id="main"')
         ->and($html)->toContain('<footer')
         ->and(substr_count($html, '<h1'))->toBe(1)
@@ -69,14 +69,15 @@ it('has the Frontline intro copy and nothing from the previous company', functio
     $copy = 'Whether you need a bulk quote, compliance documentation, or help choosing the right gear for your site, our safety specialists are ready to assist.';
 
     expect($html)->toMatch('#<p[^>]*data-contact-intro[^>]*>'.preg_quote($copy, '#').'</p>#')
-        // The same sentence is the meta description.
-        ->and($html)->toContain('<meta name="description" content="'.$copy.'">')
+        // The meta description is its own sentence (keyword-led, written for search results).
+        ->and($html)->toContain('<meta name="description" content="Need a bulk quote, compliance documents or help choosing the right gear? Contact our safety specialists for fast, expert advice.">')
         ->and($html)->not->toContain('Bridge')
         ->and($html)->not->toContain('security, property');
 });
 
 it('uses UK English and no em dashes in its copy', function (): void {
-    $text = file_get_contents(resource_path('views/pages/contact.blade.php'));
+    // Tailwind class names such as items-center are not copy, so the class attributes are left out.
+    $text = (string) preg_replace('/class="[^"]*"/', '', file_get_contents(resource_path('views/pages/contact.blade.php')));
 
     expect($text)->not->toContain('—')
         ->and($text)->not->toMatch('/\b(organization|program|center|color|behavior)\b/i');
@@ -149,13 +150,21 @@ it('has an optional industry drop-down with every industry, before the subject',
 it('puts the chosen industry in the email, and says Not given when there is none', function (): void {
     fillEnquiry(Livewire::test(EnquiryForm::class), enquiry(['industry' => 'construction']))->call('submit')->assertHasNoErrors()->assertSet('sent', true)->assertSet('industry', '');
 
-    Mail::assertSent(EnquiryReceived::class, fn (EnquiryReceived $mail): bool => $mail->industry === 'construction' && str_contains($mail->render(), 'Industry: Construction'));
+    Mail::assertSent(EnquiryReceived::class, function (EnquiryReceived $mail): bool {
+        $mail->assertSeeInText('Industry: Construction');
+
+        return $mail->industry === 'construction';
+    });
 
     Mail::fake();
 
     fillEnquiry(Livewire::test(EnquiryForm::class), enquiry())->call('submit')->assertHasNoErrors();
 
-    Mail::assertSent(EnquiryReceived::class, fn (EnquiryReceived $mail): bool => $mail->industry === null && str_contains($mail->render(), 'Industry: Not given'));
+    Mail::assertSent(EnquiryReceived::class, function (EnquiryReceived $mail): bool {
+        $mail->assertSeeInText('Industry: Not given');
+
+        return $mail->industry === null;
+    });
 });
 
 it('only accepts an industry from the list', function (): void {
@@ -170,12 +179,12 @@ it('only accepts an industry from the list', function (): void {
 it('renders the plain text email with the details and no HTML escaping', function (): void {
     $mail = new EnquiryReceived('Sam Jones', 'sam@example.test', null, 'Boots & gloves', 'Quote for S3 boots & gloves');
 
-    $text = $mail->render();
-
-    expect($text)->toContain('Name: Sam Jones')
-        ->and($text)->toContain('Phone: Not given')
-        ->and($text)->toContain('Subject: Boots & gloves')
-        ->and($text)->toContain('Quote for S3 boots & gloves');
+    // render() gives the HTML part, and this mail has only a text part, so the text is read through the mailable's own assertions.
+    $mail->assertSeeInText('Name: Sam Jones');
+    $mail->assertSeeInText('Phone: Not given');
+    $mail->assertSeeInText('Subject: Boots & gloves');
+    $mail->assertSeeInText('Quote for S3 boots & gloves');
+    $mail->assertDontSeeInText('&amp;');
 });
 
 it('strips line breaks from the subject so it cannot add mail headers', function (): void {

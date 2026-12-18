@@ -37,7 +37,9 @@ it('shows each tile on white and takes a faint teal tint on hover, like the home
     $html = $this->get(route('brands'))->assertOk()->getContent();
 
     // The link has its attributes on separate lines, and an Alpine :class before the plain class, so match the plain one.
-    preg_match_all('#<a\s+href="[^"]*/brands/[^"]*"[^>]*?\sclass="([^"]*)"#s', $html, $tiles);
+    // The page's own tiles, not the brand logos in the header's Products menu.
+    preg_match('#<main.*?</main>#s', $html, $main);
+    preg_match_all('#<a\s+href="[^"]*/brands/[^"]*"[^>]*?\sclass="([^"]*)"#s', $main[0] ?? '', $tiles);
 
     expect($tiles[1])->not->toBeEmpty();
 
@@ -125,7 +127,7 @@ it('tags every tile with the categories its brand sells in, so the chips can fil
 it('shows a bar for the selection with the names, a clear link and the View products button', function (): void {
     $html = $this->get(route('brands'))->assertOk()->getContent();
 
-    preg_match('#data-brand-selection.*?</div>\s*</div>\s*</div>#s', $html, $bar);
+    preg_match('#class="[^"]*sticky bottom-0[^"]*"\s+data-brand-selection.*?</div>\s*</div>\s*</div>#s', $html, $bar);
 
     expect($bar[0] ?? '')->toContain('x-text="selectedNames"')->toContain('Clear')->toContain('View products')->toContain('sticky bottom-0')
         ->and($html)->toContain('ring-2 ring-brand-teal');

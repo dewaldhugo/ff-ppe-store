@@ -57,7 +57,7 @@ it('draws the drop-down itself: no browser arrow, its own chevron, the box\'s bo
         // The chevron does not catch clicks, so the whole select opens, and a screen reader skips it.
         ->and($chevron[0])->toContain('pointer-events-none')->toContain('aria-hidden="true"')
         // The box and the drop-down share one look: the same border, height and rounding.
-        ->and($input[0])->toContain('border-border-strong')->toContain('py-2.5')->toContain('rounded-md')->toContain('focus:ring-2');
+        ->and($input[0])->toContain('border-border-strong')->toContain('h-11')->toContain('rounded-md')->toContain('focus:ring-2');
 });
 
 it('offers All categories first, then each top-level category by its handle', function (): void {

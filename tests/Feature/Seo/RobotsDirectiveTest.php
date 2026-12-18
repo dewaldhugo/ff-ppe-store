@@ -119,8 +119,11 @@ it('marks every route group of the rules table', function (string $name, bool $i
     ['search', false], ['quote', false], ['compare', false], ['compare.toggle', false], ['login', false], ['register', false],
     ['account', false], ['account.orders.show', false], ['account.addresses.create', false],
     ['cart', false], ['checkout', false], ['checkout.complete', false], ['favourites', false], ['unsubscribe', false],
-    [null, false],
 ]);
+
+it('treats a request with no route name as not indexable', function (): void {
+    expect(app(SeoRobots::class)->routeIsIndexable(null))->toBeFalse();
+});
 
 it('keeps robots logic out of every view and component', function (): void {
     $found = [];

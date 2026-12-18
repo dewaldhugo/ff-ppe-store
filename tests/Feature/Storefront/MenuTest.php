@@ -54,15 +54,22 @@ it('lists the categories collection tree, with children, in the Products menu', 
     $html = $this->get(route('shop'))->getContent();
     $menu = productsMenu($html);
 
-    $paths = [
-        'safety-footwear', 'safety-footwear/safety-boots', 'safety-footwear/safety-shoes', 'safety-footwear/safety-trainers',
-        'safety-footwear/safety-wellingtons', 'safety-footwear/occupational-footwear', 'safety-footwear/metal-free-metatarsal',
-        'non-safety-footwear', 'non-safety-footwear/casual-footwear', 'non-safety-footwear/wellingtons',
+    // Every top-level category is a column. A sub-category is listed only while it has a published product (the fixture catalogue
+    // has products in four of them), so the empty ones are left out of the menu, though the drawer and the footer still list them.
+    $listed = [
+        'safety-footwear', 'safety-footwear/safety-boots', 'safety-footwear/safety-shoes', 'safety-footwear/occupational-footwear',
+        'non-safety-footwear', 'non-safety-footwear/casual-footwear',
         'apparel', 'ppe-gear', 'accessories',
     ];
+    $left = ['safety-footwear/safety-trainers', 'safety-footwear/safety-wellingtons', 'safety-footwear/metal-free-metatarsal', 'non-safety-footwear/wellingtons'];
 
-    foreach ($paths as $path) {
+    foreach ($listed as $path) {
         expect($menu)->toContain('href="'.route('category', $path).'"');
+    }
+
+    foreach ($left as $path) {
+        expect($menu)->not->toContain('href="'.route('category', $path).'"')
+            ->and($html)->toContain('href="'.route('category', $path).'"');
     }
 
     // The retired categories are gone from the menu.
@@ -74,7 +81,8 @@ it('lists the categories collection tree, with children, in the Products menu', 
     preg_match('#href="'.preg_quote(route('category', 'safety-footwear'), '#').'".*?data-menu-children>(.*?)</ul>#s', $menu, $children);
 
     expect($children[1])->toContain(route('category', 'safety-footwear/safety-boots'))
-        ->and($children[1])->toContain('Safety Trainers')
+        // A sub-category with no published product (the fixtures have none in Safety Trainers) is not listed.
+        ->and($children[1])->toContain('Safety Boots')->not->toContain('Safety Trainers')
         ->and($menu)->not->toContain('href="'.route('category', 'clearance').'"');
 });
 
@@ -103,7 +111,11 @@ it('updates when a collection is added, renamed, moved or deleted', function ():
     // A child appears under its parent.
     $child = addCategory('Test Jackets', 'test-jackets', $added);
 
-    expect(productsMenu($this->get(route('shop'))->getContent()))->toContain('Test Jackets');
+    // A sub-category with no published product is left out of the Products menu, but the drawer and the footer list it at once.
+    $page = $this->get(route('shop'))->getContent();
+
+    expect(productsMenu($page))->not->toContain('Test Jackets')
+        ->and($page)->toContain('Test Jackets');
 
     // A rename.
     $added->update(['attribute_data' => ['name' => new TranslatedText(['en' => new Text('Test Visibility')])]]);
@@ -119,7 +131,10 @@ it('updates when a collection is added, renamed, moved or deleted', function ():
     $child->delete();
     $added->delete();
 
-    expect(productsMenu($this->get(route('shop'))->getContent()))->not->toContain('Test Visibility')->not->toContain('Test Jackets');
+    $page = $this->get(route('shop'))->getContent();
+
+    expect(productsMenu($page))->not->toContain('Test Visibility')->not->toContain('Test Jackets')
+        ->and($page)->not->toContain('Test Jackets');
 });
 
 it('does not list a collection from another group', function (): void {
@@ -217,27 +232,27 @@ it('separates the main menu items with faint hairline dividers, none before the 
     expect($items)->not->toBeEmpty()
         ->and($items[0][1] ?? '')->not->toContain('before:')
         ->and(count($dividers))->toBe(count($items) - 1)
-        ->and($items[1][1] ?? '')->toContain('before:bg-brand-navy/25')->toContain('before:h-4');
+        ->and($items[1][1] ?? '')->toContain('before:bg-white/25')->toContain('before:h-4');
 });
 
-it('puts a soft border under the main menu bar and keeps the current page underline clear of it', function (): void {
+it('puts the main menu bar on the deep teal, with white links and the current page marked in orange', function (): void {
     $html = $this->get(route('home'))->assertOk()->getContent();
 
     preg_match('#<nav aria-label="Main"[^>]*>#', $html, $nav);
-    preg_match('#<nav aria-label="Main"[^>]*>\s*<div class="([^"]*)"#s', $html, $bar);
+    preg_match('#<nav aria-label="Main".*?</nav>#s', $html, $bar);
+    preg_match('#<a href="[^"]*" class="([^"]*)"[^>]*aria-current="page"[^>]*>Home</a>#', $bar[0] ?? '', $home);
 
-    expect($nav[0] ?? '')->toContain('border-b')->toContain('border-brand-navy/15')->toContain('bg-brand-teal-light')
-        ->and($bar[1] ?? '')->toContain('pb-2');
+    expect($nav[0] ?? '')->toContain('bg-brand-teal')
+        ->and($home[1] ?? '')->toContain('text-white')->toContain('border-brand-orange')->toContain('bg-brand-teal-active');
 });
 
-it('keeps the main menu bar the same height: the underline is close to the text, with the spare space below it', function (): void {
+it('keeps the main menu bar the same height: every item has the same padding and a 4px underline, clear when it is not the current page', function (): void {
     $html = $this->get(route('home'))->assertOk()->getContent();
 
     preg_match('#<nav aria-label="Main".*?</nav>#s', $html, $nav);
 
-    // pt-3 (12px) + text + pb-1.5 (6px) + the 2px underline + the bar's pb-2 (8px) = the old py-3 + the 4px underline.
-    expect($nav[0] ?? '')->toContain('border-b-2 pb-1.5 pt-3')->not->toContain('border-b-4')
-        ->and(substr_count($nav[0] ?? '', 'pt-3 font-semibold'))->toBeGreaterThan(5);
+    expect($nav[0] ?? '')->toContain('border-b-4 px-4 py-3')->toContain('border-transparent')
+        ->and(substr_count($nav[0] ?? '', 'border-b-4 px-4 py-3 font-semibold'))->toBeGreaterThan(5);
 });
 
 describe('the Products menu columns and panel', function (): void {
