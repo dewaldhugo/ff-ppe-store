@@ -17,7 +17,7 @@
 
     <x-home.trust-strip />
 
-    {{-- Industries slider. --}}
+    {{-- Intro and Shop by industry. --}}
     <div class="bg-surface-muted border-y border-border py-12 sm:py-16" data-home-industries>
         <x-ui.container>
             @php($intro = app(\App\Domain\Catalogue\Home\HomeIntroContent::class)->get())
@@ -60,9 +60,9 @@
             <x-ui.section-heading title="Shop by industry" />
         </x-ui.container>
 
-        <div class="mt-6">
-            <x-industry-slider />
-        </div>
+        <x-ui.container class="mt-6">
+            <x-home.shop-by-industry />
+        </x-ui.container>
     </div>
 
     {{-- Shop by category: the five top-level categories, as on /shop, each with its picture (App\Domain\Catalogue\Menu\CategoryCardImage). --}}

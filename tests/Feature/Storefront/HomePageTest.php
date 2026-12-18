@@ -522,7 +522,7 @@ it('only picks published products that have an image and a price', function (): 
     expect($picks->pick(100)->modelKeys())->not->toContain($product->id);
 });
 
-it('shows the industry slider after the hero and the trust strip, with its heading', function (): void {
+it('shows the industry tiles after the hero and the trust strip, with its heading', function (): void {
     $html = $this->get(route('home'))->assertOk()->getContent();
 
     $hero = (int) strpos($html, 'data-home-hero');
@@ -824,7 +824,7 @@ it('wraps the hero heading at 60% of the available width from the sm breakpoint,
     expect($heading[1] ?? '')->toContain('sm:max-w-[60%]')->not->toContain(' max-w-[60%]');
 });
 
-it('leaves space under the industry slider, before the health check band', function (): void {
+it('leaves space under the industry tiles, before the health check band', function (): void {
     $html = $this->get(route('home'))->assertOk()->getContent();
 
     preg_match('#<div[^>]*data-home-industries[^>]*>#', $html, $open);

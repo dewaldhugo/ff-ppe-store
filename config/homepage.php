@@ -56,6 +56,29 @@ return [
     ],
 
     /*
+     * The "Shop by industry" tiles (resources/views/components/home/shop-by-industry.blade.php), in the order shown
+     * (alphabetical, so buyers can scan for theirs). `slug` names the pictures, public/images/industries/{slug}-432.webp
+     * and {slug}-864.webp (4:5 portrait, colour grade already applied). `label` is the words on the tile. `industries` are
+     * the values of the `industry` filter the tile links to, spelled exactly as the product data has them (the
+     * `industries` attribute); several values show products from any of them (the facet is OR within itself).
+     */
+    'industries' => [
+        ['slug' => 'assembly', 'label' => 'Assembly', 'industries' => ['Assembly']],
+        ['slug' => 'automotive', 'label' => 'Automotive', 'industries' => ['Automotive']],
+        ['slug' => 'chemical', 'label' => 'Chemical', 'industries' => ['Chemical']],
+        ['slug' => 'cleaning', 'label' => 'Cleaning', 'industries' => ['Cleaning']],
+        ['slug' => 'construction', 'label' => 'Construction', 'industries' => ['Construction']],
+        // One tile for two industry tags. Both industries keep their own filter on the product pages.
+        ['slug' => 'food-hospitality', 'label' => 'Food & Hospitality', 'industries' => ['Food & beverages', 'Catering']],
+        ['slug' => 'industry', 'label' => 'Industry', 'industries' => ['Industry']],
+        ['slug' => 'logistics', 'label' => 'Logistics', 'industries' => ['Logistics']],
+        ['slug' => 'medical', 'label' => 'Medical', 'industries' => ['Medical']],
+        ['slug' => 'mining', 'label' => 'Mining', 'industries' => ['Mining']],
+        ['slug' => 'oil-gas', 'label' => 'Oil & Gas', 'industries' => ['Oil & Gas']],
+        ['slug' => 'tactical', 'label' => 'Tactical', 'industries' => ['Tactical']],
+    ],
+
+    /*
      * The video section under the industries slider. The heading and intro frame it; the videos below are shuffled
      * on every page load and shown `count` (2) at a time, side by side, with arrows to page through them. None plays
      * until the visitor presses play. `src` is the full file URL (a #t=1 fragment makes the browser show the frame
