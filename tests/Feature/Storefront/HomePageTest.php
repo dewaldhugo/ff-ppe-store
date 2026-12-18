@@ -957,6 +957,7 @@ it('offers the festive greeting as a dismissable pop-up that is remembered in th
         ->and($overlay[0])->toContain('x-on:keydown.escape="close()"')->toContain('x-on:click.self="close()"')
         ->and($html)->toContain('localStorage.setItem(this.key')->toContain('! localStorage.getItem(this.key)')
         ->and($html)->toContain('aria-label="Close the greeting"')
+        ->and($html)->toContain('border-4 border-white/90')
         ->and($html)->toContain('media="(min-width: 640px)"')
         ->and($html)->toContain(asset('images/home/seasonal/greetings-desktop.webp'))
         ->and($html)->toContain(asset('images/home/seasonal/greetings-mobile.webp'))
