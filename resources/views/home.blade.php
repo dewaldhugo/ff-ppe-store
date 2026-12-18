@@ -20,20 +20,38 @@
             <x-home.seasonal-banner />
 
             @php($intro = app(\App\Domain\Catalogue\Home\HomeIntroContent::class)->get())
-            {{-- The shared heading style, 20% larger (1.5rem to 1.8rem, 1.875rem to 2.25rem). The words are edited in the admin (Website Content, Home intro). --}}
-            @if ($intro['heading'] !== '')
-                <div class="[&_h2]:text-[1.6929rem] sm:[&_h2]:text-[2.11612rem]">
-                    <x-ui.section-heading :title="$intro['heading']" />
-                </div>
-            @endif
 
-            @if ($intro['paragraphs'] !== [])
-                <div class="mt-4 w-full space-y-4 text-[1.1286rem] leading-relaxed text-ink-muted" data-industries-intro>
-                    @foreach ($intro['paragraphs'] as $paragraph)
-                        <p>{{ $paragraph }}</p>
-                    @endforeach
+            {{-- Two columns from md: the copy on the left, the promo video on the right. On a phone the video comes first. --}}
+            <div class="grid items-center gap-8 md:grid-cols-2 lg:gap-12" data-home-intro>
+                <div class="order-2 md:order-1" data-home-intro-copy>
+                    {{-- The shared heading style, 20% larger (1.5rem to 1.8rem, 1.875rem to 2.25rem). The words are edited in the admin (Website Content, Home intro). --}}
+                    @if ($intro['heading'] !== '')
+                        <div class="[&_h2]:text-[1.6929rem] sm:[&_h2]:text-[2.11612rem]">
+                            <x-ui.section-heading :title="$intro['heading']" />
+                        </div>
+                    @endif
+
+                    @if ($intro['paragraphs'] !== [])
+                        <div class="mt-4 w-full space-y-4 text-[1.1286rem] leading-relaxed text-ink-muted" data-industries-intro>
+                            @foreach ($intro['paragraphs'] as $paragraph)
+                                <p>{{ $paragraph }}</p>
+                            @endforeach
+                        </div>
+                    @endif
+
+                    {{-- Fixed key points (not edited in the admin). --}}
+                    <ul class="mt-6 space-y-3 text-ink" data-home-intro-points>
+                        @foreach (['One supplier for 4,400+ PPE products', 'Orders, tracking and invoices in your own dashboard', 'Free product trials and a personal account manager'] as $point)
+                            <li class="flex items-start gap-3">
+                                <svg aria-hidden="true" class="mt-0.5 size-5 shrink-0 text-brand-teal" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>
+                                <span>{{ $point }}</span>
+                            </li>
+                        @endforeach
+                    </ul>
                 </div>
-            @endif
+
+                <x-home.intro-video class="order-1 md:order-2" />
+            </div>
         </x-ui.container>
 
         {{-- The heading of the industry row, at the standard section heading size like Shop by category below it. --}}

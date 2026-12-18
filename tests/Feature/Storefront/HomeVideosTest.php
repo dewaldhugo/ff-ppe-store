@@ -116,6 +116,8 @@ it('shows each video\'s title above its caption on the home section and the Vide
 
     foreach ([route('home'), route('videos')] as $url) {
         $html = $this->get($url)->assertOk()->getContent();
+        // On the home page the intro video comes before this section and has its own player.
+        $html = (string) preg_replace('#<div[^>]*data-home-intro-video.*?</video>.*?</div>#s', '', $html);
 
         expect($html)->toMatch('#data-video-title[^>]*>Titled boot<#')
             ->and($html)->toMatch('#data-video-text[^>]*>What the boot does\.<#')
