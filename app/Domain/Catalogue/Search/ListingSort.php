@@ -10,6 +10,7 @@ enum ListingSort: string
     case PriceAscending = 'price-asc';
     case PriceDescending = 'price-desc';
     case Newest = 'newest';
+    case Brand = 'brand';
 
     public function label(): string
     {
@@ -18,6 +19,7 @@ enum ListingSort: string
             self::PriceAscending => 'Price: low to high',
             self::PriceDescending => 'Price: high to low',
             self::Newest => 'Newest',
+            self::Brand => 'Brand: A to Z',
         };
     }
 
@@ -39,6 +41,7 @@ enum ListingSort: string
             self::PriceAscending => [ListingQuery::PRICE_FIELD.':asc'],
             self::PriceDescending => [ListingQuery::PRICE_FIELD.':desc'],
             self::Newest => ['created_at:desc'],
+            self::Brand => ['brand:asc', 'name:asc'],
         };
     }
 }

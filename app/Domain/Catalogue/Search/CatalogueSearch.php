@@ -37,9 +37,17 @@ final class CatalogueSearch
             ->setFilter($this->filters($query))
             ->setFacets([...array_values(ListingQuery::FACETS), $priceField])
             ->setSort($query->sort->expressions())
-            ->setAttributesToRetrieve(['id'])
-            ->setHitsPerPage($query->perPage)
-            ->setPage($query->page);
+            ->setAttributesToRetrieve(['id']);
+
+        // A shuffled listing needs every matching ID, to put them in the visit's random order and take the page
+        // from that (ShuffledOrder). Any other listing asks Meilisearch for the page.
+        $shuffles = $query->shuffles();
+
+        if ($shuffles) {
+            $main->setLimit(IndexSettings::MAX_TOTAL_HITS);
+        } else {
+            $main->setHitsPerPage($query->perPage)->setPage($query->page);
+        }
 
         $requests = [$main];
         $requestFor = [];
@@ -80,8 +88,27 @@ final class CatalogueSearch
             $facets[$name] = $this->facetValues($name, $distribution[$field] ?? [], $query->selected($name));
         }
 
+        $ids = array_map(fn (array $hit): int => (int) $hit['id'], $responses[0]['hits']);
+
+        if ($shuffles) {
+            $ids = ShuffledOrder::sort($ids, (int) $query->shuffleSeed);
+            $total = count($ids);
+            $lastPage = max(1, (int) ceil($total / $query->perPage));
+
+            return new ListingResult(
+                productIds: array_slice($ids, ($query->page - 1) * $query->perPage, $query->perPage),
+                total: $total,
+                page: $query->page,
+                perPage: $query->perPage,
+                lastPage: $lastPage,
+                facets: $facets,
+                priceFloor: $priceStats === null ? null : (int) $priceStats['min'],
+                priceCeiling: $priceStats === null ? null : (int) $priceStats['max'],
+            );
+        }
+
         return new ListingResult(
-            productIds: array_map(fn (array $hit): int => (int) $hit['id'], $responses[0]['hits']),
+            productIds: $ids,
             total: (int) ($responses[0]['totalHits'] ?? 0),
             page: (int) ($responses[0]['page'] ?? $query->page),
             perPage: $query->perPage,

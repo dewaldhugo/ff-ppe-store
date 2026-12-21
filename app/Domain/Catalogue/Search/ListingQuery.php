@@ -51,7 +51,17 @@ final readonly class ListingQuery
         public int $page = 1,
         public int $perPage = self::PER_PAGE,
         public ?array $brandScope = null,
+        public ?int $shuffleSeed = null,
     ) {}
+
+    /**
+     * Whether the listing is in a random order: browsing (no search words) in the default order, with a seed. A search
+     * keeps Meilisearch's relevance order, and any other sort is the sort the visitor chose.
+     */
+    public function shuffles(): bool
+    {
+        return $this->shuffleSeed !== null && $this->sort === ListingSort::Relevance && $this->term === '';
+    }
 
     /**
      * Build from query string input. Unknown facets, blank values and
@@ -89,6 +99,8 @@ final readonly class ListingQuery
             page: max(1, (int) (is_numeric($input['page'] ?? null) ? $input['page'] : 1)),
             // Not set anywhere: a seam for tests, whose fixture catalogue is too small to have a second page.
             perPage: max(1, (int) config('store.listing_per_page', self::PER_PAGE)),
+            // Set by the listing page for a visit, and only while STORE_LISTING_SHUFFLE is on.
+            shuffleSeed: config('store.listing_shuffle', true) && is_int($input['shuffle'] ?? null) ? $input['shuffle'] : null,
         );
     }
 
