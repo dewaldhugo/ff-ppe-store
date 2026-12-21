@@ -52,6 +52,16 @@ The brand pages need Meilisearch (the brand directory counts products there), so
 
 `routes/console.php`: `seo:fingerprint` at 04:30 and 09:45 Europe/London, each followed (on success) by `seo:sitemaps`. The vendor imports run at 02:15 (Safety Jogger) and 07:20 (Footsure); the offsets leave time for their image queues. This does not depend on `VENDORSYNC_SCHEDULE_ENABLED`. The server cron must run `schedule:run`.
 
+## Refreshing the sitemaps by hand
+
+`php artisan seo:sitemaps` rewrites every file in `storage/app/sitemaps` from the current catalogue. Run it by hand whenever the catalogue changed and you do not want to wait for the 04:30 or 09:45 run: after a deploy, an import, `catalogue:remove-brands` or a bulk edit. Meilisearch must be up, or it fails and leaves the old files in place. Run `php artisan seo:fingerprint` first when product content changed, so `lastmod` moves for the products that really changed:
+
+```bash
+php artisan seo:fingerprint && php artisan seo:sitemaps
+```
+
+Check it with `curl -s https://frontlinesafetygear.com/sitemap.xml` (new `lastmod` dates on the entries whose content changed), then resubmit `sitemap.xml` in Search Console if you want Google to re-read it sooner. The index `lastmod` only moves when a file's content changed, so an unchanged date after a run is not a failure.
+
 ## Deploy (first release with this)
 
 1. `.env`: `APP_ENV=production`, `APP_URL=https://frontlinesafetygear.com`. Delete `STORE_NOINDEX` (nothing reads it).
