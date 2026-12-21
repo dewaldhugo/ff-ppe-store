@@ -41,7 +41,8 @@ it('renders the page with real content, one h1, the date and the standard layout
 
     $response->assertSee('<title>'.$heading.' | ', false)
         ->assertSee($heading)
-        ->assertSee('Last updated: 21 November 2026')
+        // The privacy policy was updated later than the other five.
+        ->assertSee('Last updated: '.($name === 'privacy' ? '21 December 2026' : '21 November 2026'))
         ->assertSee('data-legal-body', false)
         ->assertSee('<footer', false)
         ->assertSee('<nav aria-label="Main"', false)
@@ -151,12 +152,24 @@ it('sets out the rights under UK data protection law and the right to complain t
     }
 });
 
-it('does not promise marketing emails or name an ICO registration number it was never given', function (): void {
+it('tells business contacts about product emails, the open and click tracking and the unsubscribe link', function (): void {
     $text = legalText($this, 'privacy');
 
-    expect($text)->toContain('We do not currently send marketing emails')
-        ->and($text)->not->toMatch('/\bZ\d{7}\b/')
-        ->and($text)->not->toContain('TBC');
+    foreach (['We email you about our products', 'A small image', 'Tracked links', 'We do not use cookies for this', 'unsubscribe link', 'object at any time to our using your information to send you product emails', 'legitimate interests'] as $item) {
+        expect($text)->toContain($item);
+    }
+
+    // The old promise of no marketing is gone, and the cookie policy is linked to the cookie page by route().
+    expect($text)->not->toContain('We do not currently send marketing emails');
+    expect((string) $this->get(route('privacy'))->getContent())->toContain('href="'.route('cookies').'"');
+});
+
+it('names no ICO registration number it was never given and leaves no placeholder in the page', function (): void {
+    $text = legalText($this, 'privacy');
+
+    expect($text)->not->toMatch('/\bZ\d{7}\b/')
+        ->and($text)->not->toContain('TBC')
+        ->and($text)->not->toContain('CONFIRM');
 });
 
 // --- Cookies ----------------------------------------------------------------------------------
