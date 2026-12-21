@@ -88,6 +88,8 @@ Check it with `curl -s https://frontlinesafetygear.com/sitemap.xml` (new `lastmo
 
 The first, unfiltered page of a category shows an intro under its heading: the collection's Description, edited by staff in the admin (Catalogue, Collections). Later pages, filtered listings, brand pages and search do not show it, so the words are not repeated. It is shown as plain paragraphs, never as markup. `config/category_intros.php` holds a draft for each of the 27 categories (the client should review them). `php artisan catalogue:seed-category-intros` (or `php artisan db:seed --class=CategoryIntroSeeder --force`) copies a draft into every category whose Description is still empty, and turns the admin field into a rich text editor. It never overwrites text staff have written; `catalogue:seed-category-intros --force` replaces it on purpose, `--dry-run` shows what it would write. Run it once on the server after deploying, then `php artisan optimize:clear`.
 
+The same intro is the page's meta description: on the unfiltered first page, `CategoryListing` takes whole sentences from the start of it, as many as fit in 160 characters (`MetaText::sentences`; a first sentence longer than that is cut at a word with an ellipsis). It replaces the `listing_meta` description there, which remains the fallback for a category with no intro and for every filtered, searched or paged listing. The title still comes from `listing_meta`. So editing the intro in the admin changes the snippet too; keep its first sentence or two the ones worth showing in search results.
+
 ## After removing brands or products in bulk
 
 `catalogue:remove-brands` (CLAUDE.md, Brands) deletes products without going through the model events that keep the menu, fingerprints and sitemaps current, so after it:
