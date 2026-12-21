@@ -84,6 +84,10 @@ Check it with `curl -s https://frontlinesafetygear.com/sitemap.xml` (new `lastmo
 
 `config/seo.php` `gone` lists the brands removed for good: `product_prefixes` (the brand's slug and a hyphen, because a product slug is `Str::slug(brand . ' ' . name)`) and `brand_slugs`. `ResolveProductSlug` and `ResolveBrandSlugs` answer 410 (the `errors/410` page, `noindex, follow` in production) for an address that matches and has no live product or brand behind it, so search engines drop it sooner than a 404. A product that still exists is never answered with 410, whatever the prefix. This is done in Laravel, not in the web server: production runs nginx, so a `.htaccess` file would do nothing. Add a brand here whenever `catalogue:remove-brands` removes one.
 
+## Category intro text
+
+The first, unfiltered page of a category shows an intro under its heading: the collection's Description, edited by staff in the admin (Catalogue, Collections). Later pages, filtered listings, brand pages and search do not show it, so the words are not repeated. It is shown as plain paragraphs, never as markup. `config/category_intros.php` holds a draft for each of the 27 categories (the client should review them). `php artisan catalogue:seed-category-intros` (or `php artisan db:seed --class=CategoryIntroSeeder --force`) copies a draft into every category whose Description is still empty, and turns the admin field into a rich text editor. It never overwrites text staff have written; `catalogue:seed-category-intros --force` replaces it on purpose, `--dry-run` shows what it would write. Run it once on the server after deploying, then `php artisan optimize:clear`.
+
 ## After removing brands or products in bulk
 
 `catalogue:remove-brands` (CLAUDE.md, Brands) deletes products without going through the model events that keep the menu, fingerprints and sitemaps current, so after it:
