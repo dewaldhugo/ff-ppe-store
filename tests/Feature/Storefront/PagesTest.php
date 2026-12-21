@@ -199,7 +199,8 @@ it('links to technical features straight after the size guide beside the search 
     $tools = [route('size-guide'), route('technical-features'), config('store.ppe_health_check_url')];
 
     expect($beside[1])->toBe($tools)
-        ->and($mobile[1])->toBe($tools);
+        // The mobile group is Services and Knowledge: the same links with Videos and Wear Trials among them.
+        ->and($mobile[1])->toBe([route('size-guide'), route('technical-features'), route('videos'), config('store.ppe_health_check_url'), route('wear-trials')]);
 
     preg_match('#<footer.*?</footer>#s', $html, $footer);
 
