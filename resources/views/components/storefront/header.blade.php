@@ -5,6 +5,7 @@
         ['route' => 'wear-trials', 'label' => 'Wear Trials', 'badge' => 'B2B', 'active' => request()->routeIs('wear-trials')],
         ['route' => 'videos', 'label' => 'Videos', 'active' => request()->routeIs('videos')],
         ['route' => 'about', 'label' => 'About', 'active' => request()->routeIs('about')],
+        ['route' => 'careers', 'label' => 'Careers', 'active' => request()->routeIs('careers')],
         ['route' => 'contact', 'label' => 'Contact', 'active' => request()->routeIs('contact')],
     ];
     // The reference pages, as two links with an icon each beside the search (out of the main menu bar, which was left crowded) on
@@ -12,7 +13,6 @@
     $tools = [
         ['route' => 'size-guide', 'label' => 'Size Guide', 'icon' => 'size-guide', 'active' => request()->routeIs('size-guide')],
         ['route' => 'technical-features', 'label' => 'Technical Features', 'icon' => 'technical-features', 'active' => request()->routeIs('technical-features')],
-        ['route' => 'careers', 'label' => 'Careers', 'icon' => 'careers', 'active' => request()->routeIs('careers')],
     ];
     // The free PPE scorecard is the survey on its own address (config/store.php), so it opens in a new tab; with no address set it is left out.
     if (filled(config('store.ppe_health_check_url'))) {
