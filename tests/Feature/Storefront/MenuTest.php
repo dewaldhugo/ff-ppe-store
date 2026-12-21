@@ -368,3 +368,18 @@ it('lists Portwest third in the brands panel, on a light grey tile with a logo m
         ->and(is_file(public_path($tile['logo'])))->toBeTrue()
         ->and(getimagesize(public_path($tile['logo']))['mime'])->toBe('image/png');
 });
+
+it('marks each mobile drawer group with a rounded plus in a circle that becomes a minus when open, not a chevron', function (): void {
+    $html = $this->get(route('home'))->assertOk()->getContent();
+
+    preg_match_all('#<button[^>]*aria-controls="drawer-category-\d+"[^>]*>.*?</button>#s', $html, $buttons);
+
+    expect($buttons[0])->not->toBeEmpty();
+
+    foreach ($buttons[0] as $button) {
+        expect($button)->toContain('data-drawer-toggle-icon')->toContain('<circle')->toContain('stroke-linecap="round"')
+            // The upright stroke fades out when the group is open, leaving a minus.
+            ->toContain("open && 'scale-y-0 opacity-0'")
+            ->not->toContain('rotate-180')->not->toContain('m6 9 6 6 6-6');
+    }
+});
