@@ -104,4 +104,10 @@ return [
     // Defaults to true. Set STORE_REQUIRE_EMAIL_VERIFICATION=false on a server that has no
     // working mailer yet (app:preflight fails when this is on and MAIL_MAILER is log or array).
     'require_email_verification' => filter_var(env('STORE_REQUIRE_EMAIL_VERIFICATION', true), FILTER_VALIDATE_BOOL),
+
+    // Whether a category, brand or industry listing opened without a search shows its products in a random order
+    // (a new order each visit, the same while the visitor pages and filters) instead of the index order, which
+    // lists one brand's products together. Set STORE_LISTING_SHUFFLE=false to go back to the index order. The
+    // test suite turns it off (phpunit.xml) so listing tests see a fixed order.
+    'listing_shuffle' => filter_var(env('STORE_LISTING_SHUFFLE', true), FILTER_VALIDATE_BOOL),
 ];

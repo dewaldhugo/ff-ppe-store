@@ -42,13 +42,15 @@ final class SyncSearchSettings extends Command
             'searchableAttributes' => IndexSettings::searchable(),
             'filterableAttributes' => $product->getFilterableAttributes(),
             'sortableAttributes' => $product->getSortableAttributes(),
+            'pagination' => ['maxTotalHits' => IndexSettings::MAX_TOTAL_HITS],
         ];
 
         $live = $index->getSettings();
 
         $matches = ($live['searchableAttributes'] ?? []) === $wanted['searchableAttributes']
             && $this->sameSet($live['filterableAttributes'] ?? [], $wanted['filterableAttributes'])
-            && $this->sameSet($live['sortableAttributes'] ?? [], $wanted['sortableAttributes']);
+            && $this->sameSet($live['sortableAttributes'] ?? [], $wanted['sortableAttributes'])
+            && ($live['pagination']['maxTotalHits'] ?? null) === IndexSettings::MAX_TOTAL_HITS;
 
         if ($matches && ! $this->option('force')) {
             $this->components->info(sprintf('Index [%s] already has settings version %d.', $uid, IndexSettings::VERSION));

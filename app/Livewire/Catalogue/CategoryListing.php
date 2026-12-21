@@ -104,6 +104,13 @@ final class CategoryListing extends Component
     public int $page = 1;
 
     /**
+     * Picked once when the listing opens: the seed of this visit's random product order (ShuffledOrder). Not in
+     * the address, so a fresh visit always gets a new order, and locked so it cannot be set from the browser.
+     */
+    #[Locked]
+    public int $shuffleSeed = 0;
+
+    /**
      * The ResolveCategoryPath middleware has already matched the URL path to a
      * collection (or redirected, or answered 404) and passes its id in. The
      * search page has none.
@@ -116,6 +123,7 @@ final class CategoryListing extends Component
     public function mount(?int $collectionId = null): void
     {
         $this->collectionId = $collectionId;
+        $this->shuffleSeed = random_int(1, 2147483647);
 
         $brands = request()->attributes->get(ResolveBrandSlugs::ATTRIBUTE);
 
@@ -361,6 +369,7 @@ final class CategoryListing extends Component
             'in_stock' => $this->in_stock,
             'sort' => $this->sort,
             'page' => $this->page,
+            'shuffle' => $this->shuffleSeed,
         ];
     }
 
@@ -391,6 +400,9 @@ final class CategoryListing extends Component
             $this->state(),
             fn (mixed $value): bool => $value !== '' && $value !== [] && $value !== false && $value !== 'relevance' && $value !== 1,
         );
+
+        // The visit's shuffle seed is not part of the page's address.
+        unset($params['shuffle']);
 
         foreach ($params as $key => $value) {
             if (is_array($value)) {

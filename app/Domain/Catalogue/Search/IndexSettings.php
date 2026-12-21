@@ -12,7 +12,14 @@ namespace App\Domain\Catalogue\Search;
  */
 final class IndexSettings
 {
-    public const int VERSION = 4;
+    public const int VERSION = 5;
+
+    /**
+     * How many results Meilisearch lets a query reach (its `pagination.maxTotalHits`, 1000 until set). A listing that
+     * is shuffled fetches every matching product ID and pages through them in PHP, and the product count shown
+     * stops at this number, so it stays above the size of the catalogue.
+     */
+    public const int MAX_TOTAL_HITS = 10000;
 
     /**
      * Order matters: Meilisearch ranks matches in earlier attributes higher.
@@ -56,7 +63,7 @@ final class IndexSettings
      */
     public static function sortable(): array
     {
-        return ['price_min_ex_vat', 'created_at', 'sort_order'];
+        return ['price_min_ex_vat', 'created_at', 'sort_order', 'brand', 'name'];
     }
 
     /**
