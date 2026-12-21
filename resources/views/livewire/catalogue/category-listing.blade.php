@@ -14,6 +14,15 @@
 
     <x-ui.section-heading :title="$heading" tag="h1" />
 
+    {{-- The category's intro text (its Description in the admin), on the unfiltered first page only. --}}
+    @if ($intro !== [])
+        <div class="mt-3 space-y-3 text-ink-muted" data-category-intro>
+            @foreach ($intro as $paragraph)
+                <p>{{ $paragraph }}</p>
+            @endforeach
+        </div>
+    @endif
+
     {{-- What the listing is narrowed to, each one removable: a filtered address (/shop/safety-footwear/safety-boots?industry[0]=Construction) says so. --}}
     @if ($activeFilters !== [])
         <ul class="mt-4 flex flex-wrap items-center gap-2" aria-label="Active filters" data-active-filters>

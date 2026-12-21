@@ -17,6 +17,7 @@ use App\Domain\Pricing\PriceDisplay;
 use App\Domain\Seo\ListingMeta;
 use App\Http\Middleware\ResolveBrandSlugs;
 use App\Support\MetaText;
+use App\Support\PlainText;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
@@ -260,6 +261,7 @@ final class CategoryListing extends Component
             'facetGroups' => $facetGroups,
             'activeFilters' => $this->activeFilters($facetGroups, $showPrices),
             'hasFilters' => $hasFilters,
+            'intro' => $thin || $collection === null ? [] : $this->introParagraphs($collection),
         ])->layout('components.layouts.storefront', [
             'title' => $title,
             'description' => MetaText::truncate($description, 160),
@@ -293,6 +295,19 @@ final class CategoryListing extends Component
         $subject = $heading === 'All products' ? 'the full range of personal protective equipment' : $heading;
 
         return 'Shop '.$subject.' at Frontline Safety Gear: certified PPE for UK businesses, with trade pricing and fast nationwide dispatch.';
+    }
+
+    /**
+     * The intro text staff wrote for the category (its Description in the admin) as plain paragraphs, escaped by the view.
+     * Shown on the unfiltered first page only, so the same words are not repeated on every filtered or later page.
+     *
+     * @return list<string>
+     */
+    private function introParagraphs(Collection $collection): array
+    {
+        $text = PlainText::from($collection->translateAttribute('description'));
+
+        return $text === '' ? [] : array_values(array_filter(array_map('trim', preg_split('/\R+/', $text) ?: [])));
     }
 
     private function dropPriceState(): void
