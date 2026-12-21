@@ -196,8 +196,10 @@ it('links to technical features straight after the size guide beside the search 
     preg_match_all('#<a href="([^"]+)"#', $drawer[0], $mobile);
 
     // The Tools links beside the search, then the mobile menu: each lists the size guide first.
-    expect($beside[1])->toBe([route('size-guide'), route('technical-features')])
-        ->and($mobile[1])->toBe([route('size-guide'), route('technical-features')]);
+    $tools = [route('size-guide'), route('technical-features'), route('careers'), config('store.ppe_health_check_url')];
+
+    expect($beside[1])->toBe($tools)
+        ->and($mobile[1])->toBe($tools);
 
     preg_match('#<footer.*?</footer>#s', $html, $footer);
 

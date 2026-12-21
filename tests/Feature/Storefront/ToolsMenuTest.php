@@ -9,7 +9,7 @@ use App\Support\GuideIcons;
 // takes the room between the logo and them, so they end at the right of the container.
 
 /**
- * The two Tools links beside the search, as the markup of each.
+ * The Tools links beside the search, as the markup of each.
  *
  * @return list<string>
  */
@@ -21,7 +21,7 @@ function toolLinks(string $html): array
     return $links[0];
 }
 
-it('puts the two Tools links beside the search, after it and before the favourites and cart', function (): void {
+it('puts the Tools links beside the search, after it and before the favourites and cart', function (): void {
     $html = $this->get(route('about'))->assertOk()->getContent();
 
     $search = strpos($html, 'role="search"');
@@ -32,14 +32,17 @@ it('puts the two Tools links beside the search, after it and before the favourit
         ->and(substr($html, (int) $search, (int) $tools - (int) $search))->not->toContain('data-cart-link');
 });
 
-it('shows the size guide and the technical features as links, not a drop down', function (): void {
+it('shows the size guide, technical features, careers and PPE scorecard as links, not a drop down', function (): void {
     $html = $this->get(route('about'))->assertOk()->getContent();
 
     $links = toolLinks($html);
 
-    expect($links)->toHaveCount(2)
+    expect($links)->toHaveCount(4)
         ->and($links[0])->toContain('href="'.route('size-guide').'"')->toContain('Size Guide')
         ->and($links[1])->toContain('href="'.route('technical-features').'"')->toContain('Technical Features')
+        ->and($links[2])->toContain('href="'.route('careers').'"')->toContain('Careers')
+        // The scorecard is the survey on its own address, opened in a new tab.
+        ->and($links[3])->toContain('href="'.config('store.ppe_health_check_url').'"')->toContain('PPE Scorecard')->toContain('target="_blank"')->toContain('rel="noopener"')
         ->and($html)->not->toContain('data-tools-button')->not->toContain('data-tools-list')
         ->and($html)->not->toContain('<details');
 });
@@ -49,6 +52,8 @@ it('gives each link its own icon', function (): void {
 
     expect($links[0])->toContain('data-tool-icon="size-guide"')
         ->and($links[1])->toContain('data-tool-icon="technical-features"')
+        ->and($links[2])->toContain('data-tool-icon="careers"')
+        ->and($links[3])->toContain('data-tool-icon="scorecard"')
         // Decoration: hidden from a screen reader, which reads the name.
         ->and($links[0])->toContain('<svg aria-hidden="true"')
         ->and($links[1])->toContain('<svg aria-hidden="true"')
@@ -59,7 +64,7 @@ it('gives each link its own icon', function (): void {
 it('shows the words from the xl breakpoint, and the icon alone below it with the name for a screen reader and a tooltip', function (): void {
     $links = toolLinks($this->get(route('about'))->assertOk()->getContent());
 
-    foreach ([['Size Guide', 0], ['Technical Features', 1]] as [$label, $index]) {
+    foreach ([['Size Guide', 0], ['Technical Features', 1], ['Careers', 2], ['PPE Scorecard', 3]] as [$label, $index]) {
         expect($links[$index])->toContain('title="'.$label.'"')
             ->and($links[$index])->toMatch('#<span class="sr-only xl:not-sr-only">'.$label.'</span>#');
     }
@@ -84,11 +89,16 @@ it('takes the size guide and technical features out of the main menu bar', funct
 });
 
 it('marks the link of the page you are on as current, and only that one', function (): void {
-    foreach (['size-guide' => 0, 'technical-features' => 1] as $name => $index) {
+    foreach (['size-guide' => 0, 'technical-features' => 1, 'careers' => 2] as $name => $index) {
         $links = toolLinks($this->get(route($name))->assertOk()->getContent());
 
-        expect($links[$index])->toContain('aria-current="page"')->toMatch('/(?<![:\w-])bg-surface-muted/')
-            ->and($links[1 - $index])->not->toContain('aria-current')->not->toMatch('/(?<![:\w-])bg-surface-muted/');
+        expect($links[$index])->toContain('aria-current="page"')->toMatch('/(?<![:\w-])bg-surface-muted/');
+
+        foreach ($links as $other => $link) {
+            if ($other !== $index) {
+                expect($link)->not->toContain('aria-current')->not->toMatch('/(?<![:\w-])bg-surface-muted/');
+            }
+        }
     }
 
     foreach (toolLinks($this->get(route('about'))->assertOk()->getContent()) as $link) {
@@ -105,6 +115,8 @@ it('keeps the Tools links in the mobile menu, in a group of their own, with the 
     expect($drawer[0])->toContain('>Tools</span>')
         ->and($tools[0])->toContain('href="'.route('size-guide').'"')->toContain('href="'.route('technical-features').'"')
         ->and($tools[0])->toContain('data-tool-icon="size-guide"')->toContain('data-tool-icon="technical-features"')
+        ->and($tools[0])->toContain('href="'.route('careers').'"')->toContain('data-tool-icon="careers"')
+        ->and($tools[0])->toContain('href="'.config('store.ppe_health_check_url').'"')->toContain('data-tool-icon="scorecard"')->toContain('target="_blank"')
         // Each is in the Tools group only.
         ->and(substr_count($drawer[0], 'href="'.route('size-guide').'"'))->toBe(1)
         ->and(substr_count($drawer[0], 'href="'.route('technical-features').'"'))->toBe(1);
@@ -139,11 +151,13 @@ it('uses the buying guide cards\' icons for the same two pages beside the search
 
     $paths = fn (string $inside): array => array_map(fn (string $d): string => html_entity_decode($d), (preg_match_all('#<path d="([^"]+)"#', $inside, $found) ? $found[1] : []));
 
-    expect($header)->toHaveCount(2)
+    expect($header)->toHaveCount(4)
         ->and($cards[1])->toHaveCount(2)
         // The size guide: the card's ruler. The technical features: the card's shield.
         ->and($header[0][1])->toBe('size-guide')->and($paths($header[0][2]))->toBe($paths($cards[1][0]))->and($paths($header[0][2]))->toBe(GuideIcons::PATHS['ruler'])
-        ->and($header[1][1])->toBe('technical-features')->and($paths($header[1][2]))->toBe($paths($cards[1][1]))->and($paths($header[1][2]))->toBe(GuideIcons::PATHS['shield']);
+        ->and($header[1][1])->toBe('technical-features')->and($paths($header[1][2]))->toBe($paths($cards[1][1]))->and($paths($header[1][2]))->toBe(GuideIcons::PATHS['shield'])
+        ->and($header[2][1])->toBe('careers')->and($paths($header[2][2]))->toBe(GuideIcons::PATHS['briefcase'])
+        ->and($header[3][1])->toBe('scorecard')->and($paths($header[3][2]))->toBe(GuideIcons::PATHS['clipboard-check']);
 });
 
 it('draws the header icons and the card icons from one definition, with the same line weight', function (): void {
@@ -157,6 +171,8 @@ it('draws the header icons and the card icons from one definition, with the same
     // Every Tools link has an icon, and an unknown name has none.
     expect(GuideIcons::forTool('size-guide'))->toBe(GuideIcons::PATHS['ruler'])
         ->and(GuideIcons::forTool('technical-features'))->toBe(GuideIcons::PATHS['shield'])
+        ->and(GuideIcons::forTool('careers'))->toBe(GuideIcons::PATHS['briefcase'])
+        ->and(GuideIcons::forTool('scorecard'))->toBe(GuideIcons::PATHS['clipboard-check'])
         ->and(GuideIcons::forTool('no-such-page'))->toBe([]);
 });
 
@@ -166,7 +182,9 @@ it('shows the same ruler and shield in the mobile menu\'s Tools group', function
     preg_match('#<ul[^>]*data-drawer-tools.*?</ul>#s', $html, $drawer);
     preg_match_all('#data-tool-icon="([^"]+)"[^>]*>(.*?)</svg>#s', $drawer[0], $icons, PREG_SET_ORDER);
 
-    expect($icons)->toHaveCount(2)
+    expect($icons)->toHaveCount(4)
         ->and(html_entity_decode($icons[0][2]))->toContain(GuideIcons::PATHS['ruler'][1])
-        ->and(html_entity_decode($icons[1][2]))->toContain('M9 12.75 11.25 15');
+        ->and(html_entity_decode($icons[1][2]))->toContain('M9 12.75 11.25 15')
+        ->and(html_entity_decode($icons[2][2]))->toContain(GuideIcons::PATHS['briefcase'][0])
+        ->and(html_entity_decode($icons[3][2]))->toContain(GuideIcons::PATHS['clipboard-check'][0]);
 });
