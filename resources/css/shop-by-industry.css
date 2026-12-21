@@ -1,11 +1,10 @@
 /* ==========================================================================
    Shop by industry (resources/views/components/home/shop-by-industry.blade.php)
-   Square tiles show the top of a 4:5 portrait. With a real pointer, hover
-   or keyboard focus reveals the full figure, and the tiles below in the
-   same column slide down to make room.
-
-   Every animation uses transform or opacity only, so it runs on the GPU
-   with no repaints. The colour grade is baked into the image files.
+   Square block. Photo starts zoomed in 5%, label covers the bottom 20%.
+   On hover or keyboard focus the label slides away and the photo zooms
+   in a further 5%.
+   Animations use transform and opacity only (GPU, no repaints).
+   The colour grade is baked into the image files.
    ========================================================================== */
 
 .sbi {
@@ -13,18 +12,16 @@
   --sbi-gap: 0.75rem;
   --sbi-accent: var(--color-brand-teal);
   --sbi-radius: 8px;
-
-  --sbi-speed: .7s;
-  --sbi-ease: cubic-bezier(.45, 0, .2, 1);    /* gentle ease in and out, no sudden start */
-  --sbi-intent: 90ms;                          /* ignore quick fly-overs */
-
-  container-type: inline-size;
+  --sbi-zoom-rest: 1.05;
+  --sbi-zoom-hover: 1.10;
+  --sbi-speed: .8s;
+  --sbi-ease: cubic-bezier(.25, .1, .25, 1);  /* gentle start, soft landing */
 }
 
-@media (min-width: 640px)  { .sbi { --sbi-cols: 3; --sbi-gap: 1rem; } }
-@media (min-width: 1024px) { .sbi { --sbi-cols: 4; --sbi-gap: 1.25rem; } }
-@media (min-width: 1280px) { .sbi { --sbi-cols: 6; --sbi-gap: 1rem; } }   /* 12 tiles: two rows of six */
-@media (min-width: 1280px) { .sbi__label { font-size: .875rem; padding-inline: .5rem; } }
+/* 12 tiles: 2 x 6 on mobile, 3 x 4, 4 x 3, then 6 x 2 on desktop */
+@media (min-width: 600px)  { .sbi { --sbi-cols: 3; --sbi-gap: 1rem; } }
+@media (min-width: 900px)  { .sbi { --sbi-cols: 4; } }
+@media (min-width: 1200px) { .sbi { --sbi-cols: 6; } }
 
 /* Grid ------------------------------------------------------------------- */
 
@@ -37,18 +34,16 @@
   list-style: none;
 }
 
-.sbi__tile {
-  position: relative;
-  aspect-ratio: 1;
-}
-
 .sbi__link {
-  position: absolute;
-  inset: 0;
+  position: relative;
   display: block;
+  aspect-ratio: 1;          /* the whole block is square */
+  overflow: hidden;
+  border-radius: var(--sbi-radius);
+  background: var(--color-border);
   color: var(--color-white);
   text-decoration: none;
-  border-radius: var(--sbi-radius);
+  isolation: isolate;       /* keeps rounded corners clean while the image scales */
 }
 
 .sbi__link:focus-visible {
@@ -56,152 +51,63 @@
   outline-offset: 3px;
 }
 
-/*
-  Reveal mechanism (transform only):
-  .sbi__media is the 4:5 window, squashed to 80% height at rest so it
-  matches the square. .sbi__inner is stretched by the inverse (125%) so
-  the photo is never distorted. On reveal both return to scale 1.
-*/
-.sbi__media {
-  position: absolute;
-  inset: 0 0 auto;
-  aspect-ratio: 4 / 5;
-  overflow: hidden;
-  border-radius: var(--sbi-radius);
-  background: var(--color-border);
-  transform: scaleY(.8);
-  transform-origin: 50% 0;
-}
-
-.sbi__inner {
+.sbi__photo {
   position: absolute;
   inset: 0;
-  transform: scaleY(1.25);
-  transform-origin: 50% 0;
 }
 
-.sbi__inner img {
+/*
+  Zoom origin sits low (65%) so scaling crops more sky than floor:
+  at 1.10 the top loses ~6% and the bottom only ~3%, keeping boots in frame.
+*/
+.sbi__photo img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transform: scale(var(--sbi-zoom-rest));
+  transform-origin: 50% 65%;
+  transition: transform var(--sbi-speed) var(--sbi-ease);
+  /* Own GPU layer from the start: no re-rasterising or stutter on hover */
+  will-change: transform;
+  backface-visibility: hidden;
 }
 
-/* Label sits on the square's bottom edge at rest */
+/* Label covers the bottom 20%, separated from the photo by a white rule */
 .sbi__label {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: calc(20% - 2px);           /* overlap the edge: no sub-pixel bleed */
-  padding: .625rem .75rem calc(.625rem + 2px);
+  bottom: 0;
+  height: 20%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 .5rem;
   background: var(--sbi-accent);
-  font-size: .9375rem;
+  border-top: 2px solid var(--color-white);
+  font-size: clamp(.8125rem, .75rem + .25vw, .9375rem);
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 1.15;
   text-align: center;
+  transition:
+    opacity .35s ease,
+    transform var(--sbi-speed) var(--sbi-ease);
 }
 
-/* Interaction: real pointer only, so touch never gets a stuck state ----- */
+/* Hover and keyboard focus ---------------------------------------------- */
 
 @media (hover: hover) and (pointer: fine) {
-  .sbi {
-    --sbi-push: 25%;   /* tiles below move by 25% of their square height */
-  }
-
-  /* Room under the last row for the revealed part */
-  .sbi__grid {
-    padding-bottom: calc(
-      (100cqi - (var(--sbi-cols) - 1) * var(--sbi-gap)) / var(--sbi-cols) * .25
-    );
-  }
-
-  /*
-    Closing: no delay, and z-index steps down only after the collapse has
-    finished, so the closing tile never snaps underneath its neighbour.
-  */
-  .sbi__tile {
-    z-index: 1;
-    transition:
-      transform var(--sbi-speed) var(--sbi-ease),
-      z-index 0s linear var(--sbi-speed);
-  }
-
-  .sbi__media,
-  .sbi__inner {
-    will-change: transform;
-    transition: transform var(--sbi-speed) var(--sbi-ease);
-  }
-
-  .sbi__label {
-    transition: opacity .25s ease .15s;   /* reappears as the tile closes */
-  }
-
-  /* Opening: short intent delay, z-index raised at once */
-  .sbi__tile:is(:hover, :focus-within) {
-    z-index: 2;
-    transition:
-      transform var(--sbi-speed) var(--sbi-ease),
-      z-index 0s;
-  }
-
-  .sbi__tile:is(:hover, :focus-within) .sbi__media,
-  .sbi__tile:is(:hover, :focus-within) .sbi__inner {
-    transform: scaleY(1);
-    transition-delay: var(--sbi-intent);
-  }
-
-  .sbi__tile:is(:hover, :focus-within) .sbi__label {
-    opacity: 0;
-    transition: opacity .15s ease var(--sbi-intent);
-  }
+  .sbi__link:hover img { transform: scale(var(--sbi-zoom-hover)); }
+  .sbi__link:hover .sbi__label { opacity: 0; transform: translateY(100%); }
 }
 
-/*
-  Tiles below the open one, in the same column, slide down in step with
-  the reveal. One rule set per column count, matching the grid breakpoints.
-*/
-@media (hover: hover) and (pointer: fine) and (max-width: 639.98px) {
-  .sbi__tile:nth-child(2n+1):is(:hover, :focus-within) ~ .sbi__tile:nth-child(2n+1),
-  .sbi__tile:nth-child(2n+2):is(:hover, :focus-within) ~ .sbi__tile:nth-child(2n+2) {
-    transform: translateY(var(--sbi-push));
-    transition-delay: var(--sbi-intent);
-  }
-}
-
-@media (hover: hover) and (pointer: fine) and (min-width: 640px) and (max-width: 1023.98px) {
-  .sbi__tile:nth-child(3n+1):is(:hover, :focus-within) ~ .sbi__tile:nth-child(3n+1),
-  .sbi__tile:nth-child(3n+2):is(:hover, :focus-within) ~ .sbi__tile:nth-child(3n+2),
-  .sbi__tile:nth-child(3n+3):is(:hover, :focus-within) ~ .sbi__tile:nth-child(3n+3) {
-    transform: translateY(var(--sbi-push));
-    transition-delay: var(--sbi-intent);
-  }
-}
-
-@media (hover: hover) and (pointer: fine) and (min-width: 1024px) and (max-width: 1279.98px) {
-  .sbi__tile:nth-child(4n+1):is(:hover, :focus-within) ~ .sbi__tile:nth-child(4n+1),
-  .sbi__tile:nth-child(4n+2):is(:hover, :focus-within) ~ .sbi__tile:nth-child(4n+2),
-  .sbi__tile:nth-child(4n+3):is(:hover, :focus-within) ~ .sbi__tile:nth-child(4n+3),
-  .sbi__tile:nth-child(4n+4):is(:hover, :focus-within) ~ .sbi__tile:nth-child(4n+4) {
-    transform: translateY(var(--sbi-push));
-    transition-delay: var(--sbi-intent);
-  }
-}
-
-@media (hover: hover) and (pointer: fine) and (min-width: 1280px) {
-  .sbi__tile:nth-child(6n+1):is(:hover, :focus-within) ~ .sbi__tile:nth-child(6n+1),
-  .sbi__tile:nth-child(6n+2):is(:hover, :focus-within) ~ .sbi__tile:nth-child(6n+2),
-  .sbi__tile:nth-child(6n+3):is(:hover, :focus-within) ~ .sbi__tile:nth-child(6n+3),
-  .sbi__tile:nth-child(6n+4):is(:hover, :focus-within) ~ .sbi__tile:nth-child(6n+4),
-  .sbi__tile:nth-child(6n+5):is(:hover, :focus-within) ~ .sbi__tile:nth-child(6n+5),
-  .sbi__tile:nth-child(6n+6):is(:hover, :focus-within) ~ .sbi__tile:nth-child(6n+6) {
-    transform: translateY(var(--sbi-push));
-    transition-delay: var(--sbi-intent);
-  }
-}
+.sbi__link:focus-visible img { transform: scale(var(--sbi-zoom-hover)); }
+.sbi__link:focus-visible .sbi__label { opacity: 0; transform: translateY(100%); }
 
 /*
   No prefers-reduced-motion override, on purpose: the home hero slideshow and the
   brand strip keep moving whatever the setting says (the owner's decision), and a
-  reveal that snaps open looks broken. The movement is small and slow, and only
-  happens when the visitor points at a tile.
+  zoom that snaps looks broken. The movement is small and only happens when the
+  visitor points at a tile.
 */
