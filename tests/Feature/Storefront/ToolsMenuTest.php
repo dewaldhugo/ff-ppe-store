@@ -110,7 +110,7 @@ it('keeps the Tools links in the mobile menu, in a group of their own, with the 
     preg_match('#id="mobile-menu".*?</nav>#s', $html, $drawer);
     preg_match('#<ul[^>]*data-drawer-tools.*?</ul>#s', $drawer[0], $tools);
 
-    expect($drawer[0])->toContain('>Tools</span>')
+    expect($drawer[0])->toMatch('#<button[^>]*aria-controls="drawer-tools"[^>]*>\s*Services and Knowledge\s*<svg#')
         ->and($tools[0])->toContain('href="'.route('size-guide').'"')->toContain('href="'.route('technical-features').'"')
         ->and($tools[0])->toContain('data-tool-icon="size-guide"')->toContain('data-tool-icon="technical-features"')
         ->and($tools[0])->toContain('href="'.config('store.ppe_health_check_url').'"')->toContain('data-tool-icon="scorecard"')->toContain('target="_blank"')
@@ -177,10 +177,13 @@ it('shows the same ruler and shield in the mobile menu\'s Tools group', function
     preg_match('#<ul[^>]*data-drawer-tools.*?</ul>#s', $html, $drawer);
     preg_match_all('#data-tool-icon="([^"]+)"[^>]*>(.*?)</svg>#s', $drawer[0], $icons, PREG_SET_ORDER);
 
-    expect($icons)->toHaveCount(3)
+    // Size guide, technical features, videos, PPE scorecard, wear trials.
+    expect($icons)->toHaveCount(5)
         ->and(html_entity_decode($icons[0][2]))->toContain(GuideIcons::PATHS['ruler'][1])
         ->and(html_entity_decode($icons[1][2]))->toContain('M9 12.75 11.25 15')
-        ->and(html_entity_decode($icons[2][2]))->toContain(GuideIcons::PATHS['clipboard-check'][0]);
+        ->and(html_entity_decode($icons[2][2]))->toContain(GuideIcons::PATHS['play-circle'][0])
+        ->and(html_entity_decode($icons[3][2]))->toContain(GuideIcons::PATHS['clipboard-check'][0])
+        ->and(html_entity_decode($icons[4][2]))->toContain(GuideIcons::PATHS['check-circle'][0]);
 });
 
 it('puts Careers in the main menu bar and the mobile menu just before Contact, and not in the Tools links', function (): void {
@@ -198,4 +201,33 @@ it('puts Careers in the main menu bar and the mobile menu just before Contact, a
 
     expect(implode('', toolLinks($html)))->not->toContain(route('careers'))
         ->and($drawerTools[0])->not->toContain(route('careers'));
+});
+
+it('starts the mobile menu\'s Tools group collapsed, opened by a button like the category groups', function (): void {
+    $html = $this->get(route('about'))->assertOk()->getContent();
+
+    preg_match('#<button[^>]*aria-controls="drawer-tools"[^>]*>#s', $html, $button);
+    preg_match('#<ul[^>]*data-drawer-tools[^>]*>#', $html, $list);
+
+    expect($button[0])->toContain('aria-expanded="false"')->toContain('x-bind:aria-expanded="open.toString()"')->toContain('x-on:click="open = ! open"')
+        ->and($list[0])->toContain('id="drawer-tools"')->toContain('x-show="open"')->toContain('x-cloak');
+});
+
+it('calls the mobile menu\'s group Services and Knowledge and lists Size Guide, Technical Features, Videos, the PPE Scorecard and Wear Trials in it, once each', function (): void {
+    $html = $this->get(route('about'))->assertOk()->getContent();
+
+    preg_match('#id="mobile-menu".*?</nav>#s', $html, $drawer);
+    preg_match('#<ul[^>]*data-drawer-tools.*?</ul>#s', $drawer[0], $group);
+    preg_match_all('#<a href="([^"]+)"#', $group[0], $links);
+
+    expect($links[1])->toBe([route('size-guide'), route('technical-features'), route('videos'), config('store.ppe_health_check_url'), route('wear-trials')])
+        ->and($group[0])->toContain('data-nav-badge')->toContain('>B2B<')
+        ->and($drawer[0])->not->toContain('>Tools<')
+        // Videos and Wear Trials are not also in the drawer's own list, and stay in the main menu bar.
+        ->and(substr_count($drawer[0], 'href="'.route('videos').'"'))->toBe(1)
+        ->and(substr_count($drawer[0], 'href="'.route('wear-trials').'"'))->toBe(1);
+
+    preg_match('#<nav aria-label="Main".*?</nav>#s', $html, $main);
+
+    expect($main[0])->toContain('href="'.route('videos').'"')->toContain('href="'.route('wear-trials').'"');
 });

@@ -21,6 +21,17 @@
     // The menu bar is the deep teal (brand-teal) with white links (5.4:1). Every link is a tab: the page you are on gets the lighter teal
     // (brand-teal-active, 4.6:1 with white) and an amber underline (brand-orange), and a hovered one a faint white wash. Every tab reserves
     // the same 4px underline, so nothing shifts when the current one changes.
+    // The mobile menu's "Services and Knowledge" group: the Tools links, plus Videos and Wear Trials (which stay in the main menu bar on a large
+    // screen, and so are left out of the drawer's own list), in this order.
+    $byIcon = collect($tools)->keyBy('icon');
+    $drawerTools = array_values(array_filter([
+        $byIcon->get('size-guide'),
+        $byIcon->get('technical-features'),
+        ['route' => 'videos', 'label' => 'Videos', 'icon' => 'video', 'active' => request()->routeIs('videos')],
+        $byIcon->get('scorecard'),
+        ['route' => 'wear-trials', 'label' => 'Wear Trials', 'badge' => 'B2B', 'icon' => 'wear-trials', 'active' => request()->routeIs('wear-trials')],
+    ]));
+    $drawerLinks = array_values(array_filter($links, fn (array $link): bool => ! in_array($link['route'], ['videos', 'wear-trials'], true)));
     $navLink = fn (bool $active): string => 'inline-flex items-center gap-2 border-b-4 px-4 py-3 font-semibold text-white transition-colors '
         .($active ? 'border-brand-orange bg-brand-teal-active' : 'border-transparent hover:bg-white/10');
     $productsActive = request()->routeIs('shop', 'category', 'product');
@@ -501,23 +512,38 @@
                         </ul>
                     </li>
 
-                    {{-- The same two pages as the Tools menu beside the search. --}}
-                    <li>
-                        <span class="block py-3 font-semibold text-ink">Tools</span>
+                    {{-- Services and Knowledge: the Tools pages beside the search plus Videos and Wear Trials, collapsed until opened, with the same plus and minus as the categories. --}}
+                    <li x-data="{ open: false }">
+                        <button
+                            type="button"
+                            class="flex w-full items-center justify-between py-3 text-left font-semibold text-ink"
+                            aria-expanded="false"
+                            aria-controls="drawer-tools"
+                            x-bind:aria-expanded="open.toString()"
+                            x-on:click="open = ! open"
+                            data-drawer-tools-toggle
+                        >
+                            Services and Knowledge
+                            <svg aria-hidden="true" class="h-6 w-6 shrink-0 text-brand-teal-active" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24" data-drawer-toggle-icon>
+                                <circle cx="12" cy="12" r="9"/>
+                                <path d="M8.5 12h7"/>
+                                <path d="M12 8.5v7" class="origin-center transition duration-200" x-bind:class="open && 'scale-y-0 opacity-0'"/>
+                            </svg>
+                        </button>
 
-                        <ul class="mb-3 space-y-1 border-l-2 border-brand-teal pl-4 text-base" data-drawer-tools>
-                            @foreach ($tools as $tool)
+                        <ul id="drawer-tools" x-show="open" x-cloak class="mb-3 space-y-1 border-l-2 border-brand-teal pl-4 text-base" data-drawer-tools>
+                            @foreach ($drawerTools as $tool)
                                 <li>
                                     <a href="{{ $tool['url'] ?? route($tool['route']) }}" class="flex items-center gap-2 py-2 font-semibold {{ $tool['active'] ? 'text-brand-blue' : 'text-ink' }}" @if ($tool['active']) aria-current="page" @endif @if ($tool['external'] ?? false) target="_blank" rel="noopener" @endif>
                                         <x-storefront.tool-icon :name="$tool['icon']" />
-                                        {{ $tool['label'] }}@if ($tool['external'] ?? false)<span class="sr-only"> (opens in a new tab)</span>@endif
+                                        {{ $tool['label'] }}@if (! empty($tool['badge'])) <span class="rounded bg-brand-orange px-1.5 py-0.5 text-[0.58781rem] font-bold leading-none text-brand-navy" data-nav-badge>{{ $tool['badge'] }}</span>@endif @if ($tool['external'] ?? false)<span class="sr-only"> (opens in a new tab)</span>@endif
                                     </a>
                                 </li>
                             @endforeach
                         </ul>
                     </li>
 
-                    @foreach ([...$links, ['route' => 'account', 'label' => 'Account', 'active' => request()->routeIs('account')]] as $link)
+                    @foreach ([...$drawerLinks, ['route' => 'account', 'label' => 'Account', 'active' => request()->routeIs('account')]] as $link)
                         <li><a href="{{ route($link['route']) }}" class="{{ $drawerLink($link['active']) }}" @if ($link['active']) aria-current="page" @endif>{{ $link['label'] }}@if (! empty($link['badge'])) <span class="rounded bg-brand-orange px-1.5 py-0.5 text-[0.58781rem] font-bold leading-none text-brand-navy" data-nav-badge>{{ $link['badge'] }}</span>@endif</a></li>
                     @endforeach
                 </ul>
