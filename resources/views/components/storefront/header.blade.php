@@ -479,7 +479,12 @@
                                             x-on:click="open = ! open"
                                         >
                                             {{ $category['name'] }}
-                                            <svg aria-hidden="true" class="h-4 w-4 transition-transform" x-bind:class="open && 'rotate-180'" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg>
+                                            {{-- A rounded plus in a circle that becomes a minus when the group is open (the upright stroke fades out). --}}
+                                            <svg aria-hidden="true" class="h-6 w-6 shrink-0 text-brand-teal-active" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24" data-drawer-toggle-icon>
+                                                <circle cx="12" cy="12" r="9"/>
+                                                <path d="M8.5 12h7"/>
+                                                <path d="M12 8.5v7" class="origin-center transition duration-200" x-bind:class="open && 'scale-y-0 opacity-0'"/>
+                                            </svg>
                                         </button>
 
                                         <ul id="drawer-category-{{ $loop->index }}" x-show="open" x-cloak class="space-y-1 pb-2 pl-4 text-ink-muted">
