@@ -99,3 +99,34 @@ it('has a draft only for categories that exist, in UK English with no em dashes'
 
     expect(array_keys(config('category_intros')))->toEqual(array_keys(config('seo.listing_meta')));
 });
+
+function metaDescriptionOf(string $html): string
+{
+    preg_match('#<meta name="description" content="([^"]*)"#', $html, $match);
+
+    return html_entity_decode($match[1] ?? '');
+}
+
+it('uses whole sentences from the intro as the meta description of the unfiltered first page', function (): void {
+    setIntro('safety-boots', '<p>Safety boots for work in the UK. Steel toe cap and metal free styles from trusted brands, with the safety class on each product so you can match the boot to the risks on your site.</p><p>Second paragraph.</p>');
+
+    $html = $this->get(route('category', 'safety-footwear/safety-boots'))->assertOk()->getContent();
+
+    expect(metaDescriptionOf($html))->toBe('Safety boots for work in the UK.');
+
+    setIntro('safety-boots', '<p>Safety boots for work in the UK. Steel toe cap and metal free styles.</p><p>Choose by class.</p>');
+
+    expect(metaDescriptionOf($this->get(route('category', 'safety-footwear/safety-boots'))->getContent()))
+        ->toBe('Safety boots for work in the UK. Steel toe cap and metal free styles. Choose by class.');
+});
+
+it('keeps the configured description when a category has no intro, and on filtered or later pages', function (): void {
+    $plain = metaDescriptionOf($this->get(route('category', 'safety-footwear/safety-boots'))->getContent());
+
+    expect($plain)->not->toBe('')->and($plain)->not->toContain('Written by staff');
+
+    setIntro('safety-boots', '<p>Written by staff.</p>');
+
+    expect(metaDescriptionOf($this->get(route('category', 'safety-footwear/safety-boots'))->getContent()))->toBe('Written by staff.')
+        ->and(metaDescriptionOf($this->get(route('category', ['path' => 'safety-footwear/safety-boots', 'in_stock' => 1]))->getContent()))->not->toContain('Written by staff');
+});

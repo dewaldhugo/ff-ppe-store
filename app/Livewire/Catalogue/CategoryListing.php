@@ -244,6 +244,14 @@ final class CategoryListing extends Component
             }
         }
 
+        // The intro staff wrote for the category is the best description of it, so on the same unfiltered page it
+        // replaces the one above (whole sentences from its start, up to the 160 characters a snippet shows).
+        $intro = $thin || $collection === null ? [] : $this->introParagraphs($collection);
+
+        if ($intro !== []) {
+            $description = MetaText::sentences(implode(' ', $intro), 160);
+        }
+
         $head = '<script type="application/ld+json">'
             .$breadcrumbStructuredData->toJson([...$crumbs, ['name' => $heading, 'url' => null]], $canonical)
             .'</script>';
@@ -269,7 +277,7 @@ final class CategoryListing extends Component
             'facetGroups' => $facetGroups,
             'activeFilters' => $this->activeFilters($facetGroups, $showPrices),
             'hasFilters' => $hasFilters,
-            'intro' => $thin || $collection === null ? [] : $this->introParagraphs($collection),
+            'intro' => $intro,
         ])->layout('components.layouts.storefront', [
             'title' => $title,
             'description' => MetaText::truncate($description, 160),

@@ -12,6 +12,28 @@ namespace App\Support;
  */
 final class MetaText
 {
+    /**
+     * As many whole sentences from the start of the text as fit in the limit, so a description ends on a full stop
+     * instead of an ellipsis. When even the first sentence is too long it is truncated at a word boundary.
+     */
+    public static function sentences(string $text, int $limit): string
+    {
+        $text = trim((string) preg_replace('/\s+/u', ' ', $text));
+        $kept = '';
+
+        foreach (preg_split('/(?<=[.!?])\s+/u', $text) ?: [] as $sentence) {
+            $next = $kept === '' ? $sentence : $kept.' '.$sentence;
+
+            if (mb_strlen($next) > $limit) {
+                break;
+            }
+
+            $kept = $next;
+        }
+
+        return $kept !== '' ? $kept : self::truncate($text, $limit);
+    }
+
     public static function truncate(string $text, int $limit): string
     {
         $text = trim($text);
