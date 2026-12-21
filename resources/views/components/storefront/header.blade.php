@@ -12,7 +12,12 @@
     $tools = [
         ['route' => 'size-guide', 'label' => 'Size Guide', 'icon' => 'size-guide', 'active' => request()->routeIs('size-guide')],
         ['route' => 'technical-features', 'label' => 'Technical Features', 'icon' => 'technical-features', 'active' => request()->routeIs('technical-features')],
+        ['route' => 'careers', 'label' => 'Careers', 'icon' => 'careers', 'active' => request()->routeIs('careers')],
     ];
+    // The free PPE scorecard is the survey on its own address (config/store.php), so it opens in a new tab; with no address set it is left out.
+    if (filled(config('store.ppe_health_check_url'))) {
+        $tools[] = ['url' => (string) config('store.ppe_health_check_url'), 'label' => 'PPE Scorecard', 'icon' => 'scorecard', 'active' => false, 'external' => true];
+    }
     // The menu bar is the deep teal (brand-teal) with white links (5.4:1). Every link is a tab: the page you are on gets the lighter teal
     // (brand-teal-active, 4.6:1 with white) and an amber underline (brand-orange), and a hovered one a faint white wash. Every tab reserves
     // the same 4px underline, so nothing shifts when the current one changes.
@@ -218,14 +223,16 @@
                 @foreach ($tools as $tool)
                     <li>
                         <a
-                            href="{{ route($tool['route']) }}"
+                            href="{{ $tool['url'] ?? route($tool['route']) }}"
                             title="{{ $tool['label'] }}"
                             class="inline-flex items-center gap-2 rounded-md border border-border-strong px-3 py-2.5 text-sm font-semibold text-brand-navy hover:bg-surface-muted {{ $tool['active'] ? 'bg-surface-muted' : '' }}"
                             @if ($tool['active']) aria-current="page" @endif
+                            @if ($tool['external'] ?? false) target="_blank" rel="noopener" @endif
                             data-tool-link
                         >
                             <x-storefront.tool-icon :name="$tool['icon']" />
                             <span class="sr-only xl:not-sr-only">{{ $tool['label'] }}</span>
+                            @if ($tool['external'] ?? false)<span class="sr-only"> (opens in a new tab)</span>@endif
                         </a>
                     </li>
                 @endforeach
@@ -496,9 +503,9 @@
                         <ul class="mb-3 space-y-1 border-l-2 border-brand-teal pl-4 text-base" data-drawer-tools>
                             @foreach ($tools as $tool)
                                 <li>
-                                    <a href="{{ route($tool['route']) }}" class="flex items-center gap-2 py-2 font-semibold {{ $tool['active'] ? 'text-brand-blue' : 'text-ink' }}" @if ($tool['active']) aria-current="page" @endif>
+                                    <a href="{{ $tool['url'] ?? route($tool['route']) }}" class="flex items-center gap-2 py-2 font-semibold {{ $tool['active'] ? 'text-brand-blue' : 'text-ink' }}" @if ($tool['active']) aria-current="page" @endif @if ($tool['external'] ?? false) target="_blank" rel="noopener" @endif>
                                         <x-storefront.tool-icon :name="$tool['icon']" />
-                                        {{ $tool['label'] }}
+                                        {{ $tool['label'] }}@if ($tool['external'] ?? false)<span class="sr-only"> (opens in a new tab)</span>@endif
                                     </a>
                                 </li>
                             @endforeach
