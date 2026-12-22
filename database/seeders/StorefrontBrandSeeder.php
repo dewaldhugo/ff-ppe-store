@@ -75,7 +75,6 @@ final class StorefrontBrandSeeder extends Seeder
         ['fento', 'Fento', ['Fento'], 'images/brands/fento.png', null],
         ['dickies', 'Dickies', ['Dickies'], 'images/brands/dickies.png', null],
         ['heydude', 'HEYDUDE', ['HEYDUDE'], 'images/brands/heydude.png', null],
-        ['ted-baker', 'Ted Baker', ['Ted Baker', 'Ted Baker Sport'], 'images/brands/ted-baker.png', null],
         ['mascot', 'Mascot', ['Mascot'], 'images/brands/mascot.png', '000000'],
         ['jack-jones', 'Jack & Jones', ['Jack & Jones'], 'images/brands/jack-jones.png', null],
         ['juicy-couture', 'Juicy Couture', ['Juicy Couture'], 'images/brands/juicy-couture.png', null],

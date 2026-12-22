@@ -24,6 +24,7 @@ it('answers 410 for a product page that starts with a removed brand', function (
 
 it('answers 410 for a removed brand page, and still 404 for a brand that never existed', function (): void {
     $this->get('/brands/sperry')->assertStatus(410);
+    $this->get('/brands/ted-baker')->assertStatus(410);
     $this->get('/brands/never-existed')->assertNotFound();
 });
 

@@ -295,7 +295,7 @@ return [
         'excluded_brands' => [
             'Safety Jogger',
             'All Saints', 'Bearpaw', 'Boudavida', 'Castore', 'Columbia', 'Divaz', 'Dune', 'Florence By Mills', 'Herschel Bags',
-            'Karen Millen', 'Sperry',
+            'Karen Millen', 'Sperry', 'Ted Baker',
         ],
 
         // Vendor brand => customer-facing brand. Null means no brand.
