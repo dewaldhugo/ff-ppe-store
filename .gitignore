@@ -30,3 +30,6 @@ Thumbs.db
 
 /.vite
 /storage/media-library
+
+# ScoreApp hosted files (uploaded by SFTP, not in git)
+/public/scoreapp
