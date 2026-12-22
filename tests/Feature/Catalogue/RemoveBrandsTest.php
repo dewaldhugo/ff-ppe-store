@@ -159,7 +159,7 @@ it('refuses to remove a brand while an order line points at one of its products'
 });
 
 it('keeps the removed fashion brands out of the Footsure import and out of the storefront brand seeder', function (): void {
-    $removed = ['All Saints', 'Bearpaw', 'Boudavida', 'Castore', 'Columbia', 'Divaz', 'Dune', 'Florence By Mills', 'Herschel Bags', 'Karen Millen', 'Sperry'];
+    $removed = ['All Saints', 'Bearpaw', 'Boudavida', 'Castore', 'Columbia', 'Divaz', 'Dune', 'Florence By Mills', 'Herschel Bags', 'Karen Millen', 'Sperry', 'Ted Baker'];
     $excluded = config('vendorsync.footsure.excluded_brands');
     $seeder = (string) file_get_contents(database_path('seeders/StorefrontBrandSeeder.php'));
 
