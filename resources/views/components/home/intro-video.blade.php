@@ -2,21 +2,21 @@
     The promo video beside the home intro text: a native player (controls, no autoplay, no loop, not muted, nothing fetched
     until played) with a play button over the poster. The button needs Alpine and stays hidden without it, when the
     native controls are all there is. The 16:9 box is reserved by `aspect-video`, so nothing shifts while the poster loads.
-    The files are versioned (-v1); a new cut gets a new name. The VideoObject JSON-LD uses absolute addresses on APP_URL.
+    The files are versioned (-v1, -v2); a new cut gets a new name. The poster keeps its own version. The VideoObject JSON-LD uses absolute addresses on APP_URL.
 --}}
 @php
-    $videoPath = 'video/frontline-difference-v1.mp4';
+    $videoPath = 'video/frontline-difference-v2.mp4';
     $posterPath = 'video/frontline-difference-poster-v1.jpg';
     $siteUrl = rtrim((string) config('app.url'), '/');
     $videoLd = [
         '@context' => 'https://schema.org',
         '@type' => 'VideoObject',
         'name' => 'The Frontline Difference',
-        'description' => 'A 75-second overview of how Frontline Safety Gear simplifies PPE procurement for UK and EU businesses.',
+        'description' => 'An 80-second overview of how Frontline Safety Gear simplifies PPE procurement for UK and EU businesses.',
         'thumbnailUrl' => $siteUrl.'/'.$posterPath,
         'contentUrl' => $siteUrl.'/'.$videoPath,
-        'uploadDate' => '2026-12-18',
-        'duration' => 'PT1M17S',
+        'uploadDate' => '2026-12-23',
+        'duration' => 'PT1M21S',
     ];
 @endphp
 
@@ -32,7 +32,7 @@
         width="1920"
         height="1080"
         poster="{{ asset($posterPath) }}"
-        aria-label="The Frontline Difference: a 75-second overview of Frontline Safety Gear"
+        aria-label="The Frontline Difference: an 80-second overview of Frontline Safety Gear"
         x-on:play="playing = true"
         x-on:ended="playing = false"
     >

@@ -58,7 +58,7 @@ it('has a native player that does not autoplay, loop or mute, and fetches nothin
     expect($video)->toContain(' controls')->toContain('playsinline')->toContain('preload="none"')
         ->and($video)->toContain('poster="'.asset('video/frontline-difference-poster-v1.jpg').'"')
         ->and($video)->not->toContain('autoplay')->not->toContain('loop')->not->toContain('muted')
-        ->and($html)->toContain('<source src="'.asset('video/frontline-difference-v1.mp4').'" type="video/mp4">')
+        ->and($html)->toContain('<source src="'.asset('video/frontline-difference-v2.mp4').'" type="video/mp4">')
         ->and($html)->toContain('aria-label="Play the Frontline Safety Gear overview video"')
         ->and($html)->toContain('x-on:play="playing = true"')
         ->and($html)->toContain('x-on:ended="playing = false"');
@@ -73,15 +73,15 @@ it('describes the video to search engines with VideoObject JSON-LD on absolute a
 
     expect($video)->toBeArray()
         ->and($video['name'])->toBe('The Frontline Difference')
-        ->and($video['description'])->toBe('A 75-second overview of how Frontline Safety Gear simplifies PPE procurement for UK and EU businesses.')
+        ->and($video['description'])->toBe('An 80-second overview of how Frontline Safety Gear simplifies PPE procurement for UK and EU businesses.')
         ->and($video['thumbnailUrl'])->toBe($site.'/video/frontline-difference-poster-v1.jpg')
-        ->and($video['contentUrl'])->toBe($site.'/video/frontline-difference-v1.mp4')
-        ->and($video['uploadDate'])->toBe('2026-12-18')
-        ->and($video['duration'])->toBe('PT1M17S');
+        ->and($video['contentUrl'])->toBe($site.'/video/frontline-difference-v2.mp4')
+        ->and($video['uploadDate'])->toBe('2026-12-23')
+        ->and($video['duration'])->toBe('PT1M21S');
 });
 
 it('has the video and poster files in public/video', function (): void {
-    expect(public_path('video/frontline-difference-v1.mp4'))->toBeFile()
+    expect(public_path('video/frontline-difference-v2.mp4'))->toBeFile()
         ->and(public_path('video/frontline-difference-poster-v1.jpg'))->toBeFile()
         ->and(getimagesize(public_path('video/frontline-difference-poster-v1.jpg'))[0])->toBe(1920);
 });
