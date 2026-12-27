@@ -411,10 +411,22 @@ describe('the Beeswift source', function (): void {
     it('aborts when the stock list lost a column', function (): void {
         $directory = bsFolder();
         bsWriteXlsx($directory.DIRECTORY_SEPARATOR.'data.xlsx', [BS_DATA_HEADER, bsDataRow()]);
+        $header = array_values(array_diff(BS_STOCK_HEADER, ['QTY']));
+        bsWriteCsv($directory, [array_fill(0, count($header), 'x')], $header);
+
+        expect(fn () => bsRecords())->toThrow(SourceAborted::class, 'is missing expected columns: QTY');
+    });
+
+    it('reads a stock list that has no VatPercent column', function (): void {
+        $directory = bsFolder();
+        bsWriteXlsx($directory.DIRECTORY_SEPARATOR.'data.xlsx', [BS_DATA_HEADER, bsDataRow()]);
         $header = array_values(array_diff(BS_STOCK_HEADER, ['VatPercent']));
         bsWriteCsv($directory, [array_slice(bsStockRow(), 0, 11)], $header);
 
-        expect(fn () => bsRecords())->toThrow(SourceAborted::class, 'is missing expected columns: VatPercent');
+        $stock = bsRecords()[0]->payload['rows'][0]['Stock'];
+
+        expect($stock)->not->toHaveKey('VatPercent')
+            ->and($stock['Price'])->toBe('18.10');
     });
 
     it('aborts when the data file lost a column', function (): void {

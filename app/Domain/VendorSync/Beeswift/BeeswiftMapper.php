@@ -541,7 +541,8 @@ final readonly class BeeswiftMapper implements VendorMapper
     }
 
     /**
-     * 20% or 0%, from the stock and price list's own `VatPercent`, or the data file's tax code (1 is standard, 2 is zero).
+     * 20% or 0%, from the stock and price list's own `VatPercent`, or the data file's tax code (1 is standard, 2 is zero). When
+     * neither says (the list has come without that column), 20%. Null is a rate that is stated and is not one of the two.
      *
      * @param  array<string, mixed>  $row
      * @param  ?array<string, mixed>  $stock
@@ -557,7 +558,7 @@ final readonly class BeeswiftMapper implements VendorMapper
         }
 
         return match (trim((string) ($row[BeeswiftColumns::TAX_RATE] ?? ''))) {
-            '1' => 2000,
+            '1', '' => 2000,
             '2' => 0,
             default => null,
         };
