@@ -1,0 +1,83 @@
+#!/usr/bin/env bash
+#
+# Everything that follows vs-live, for the whole catalogue: pictograms, product sheets, meta descriptions, link preview images,
+# the menu, the sitemaps and the checks.
+#
+#   vs-cleanup              waits for the queued images first, because a new product is published when its picture is saved
+#   vs-cleanup --no-wait    does not wait
+
+source "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/vs-lib.sh" || exit 1
+
+WAIT=1
+
+case "${1:-}" in
+    '') ;;
+    --no-wait) WAIT=0 ;;
+    *)
+        echo "Unknown option '$1'. The only option is --no-wait." >&2
+        exit 1
+        ;;
+esac
+
+# Waits until no image run is going and the thumbnails are made. Fails when the state cannot be read.
+wait_for_images() {
+    local status conversions
+
+    echo
+    echo "=== Waiting for the queued images"
+
+    while true; do
+        if ! status="$(php artisan vendorsync:status --no-ansi)"; then
+            echo "The state of the image runs could not be read."
+            return 1
+        fi
+
+        conversions="$(php artisan tinker --execute="echo Queue::size('conversions');" | tr -d '[:space:]')"
+
+        if ! [[ "$conversions" =~ ^[0-9]+$ ]]; then
+            echo "The size of the conversions queue could not be read."
+            return 1
+        fi
+
+        if ! grep -Eq '\|[[:space:]]*images[[:space:]]*\|[[:space:]]*running[[:space:]]*\|' <<<"$status" && [ "$conversions" -eq 0 ]; then
+            echo "All images are done."
+            return 0
+        fi
+
+        echo "$(date '+%H:%M:%S') still working. If this never ends, check that Horizon is running, or use vs-cleanup --no-wait."
+        sleep 60
+    done
+}
+
+main() {
+    step vendorsync:pictograms SJ
+    step vendorsync:product-sheets SJ
+    step vendorsync:product-sheets BR
+
+    if [ "$WAIT" -eq 1 ]; then
+        if wait_for_images; then
+            RESULTS+=("ok       wait for the images")
+        else
+            RESULTS+=("PROBLEM  wait for the images: the steps after it ran without waiting")
+            FAILED=1
+        fi
+    else
+        skip "wait for the images" "--no-wait"
+    fi
+
+    step catalogue:generate-meta-descriptions
+    step catalogue:generate-og-images
+    step catalogue:refresh-menu
+
+    # The sitemaps take their dates from the fingerprints.
+    if step seo:fingerprint; then
+        step seo:sitemaps
+    else
+        skip seo:sitemaps "seo:fingerprint failed"
+    fi
+
+    step catalogue:verify-media
+    step catalogue:verify-index
+}
+
+run_logged vs-cleanup
