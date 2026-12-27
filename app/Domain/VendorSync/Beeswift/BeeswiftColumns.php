@@ -102,6 +102,6 @@ final class BeeswiftColumns
         self::CATEGORY, self::SUB_CATEGORY, self::WEB_GROUP, self::WEB_GROUP_DESCRIPTION, self::COLOUR, self::SIZE,
     ];
 
-    /** Columns a stock and price list must have. */
-    public const array REQUIRED_STOCK = ['SKU', 'QTY', 'Uom', 'Price', 'PackSize', 'Curr', 'Description', 'Barcode', 'VatRate', 'VatPercent'];
+    /** Columns a stock and price list must have. `VatPercent` is not one: Beeswift has sent the list without it (BeeswiftMapper::vatBasisPoints()). */
+    public const array REQUIRED_STOCK = ['SKU', 'QTY', 'Uom', 'Price', 'PackSize', 'Curr', 'Description', 'Barcode', 'VatRate'];
 }

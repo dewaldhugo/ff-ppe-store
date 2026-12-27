@@ -413,6 +413,23 @@ describe('VAT', function (): void {
             ->and($standard->taxClass)->toBe('standard');
     });
 
+    it('is 20 percent when neither file states a rate', function (): void {
+        $helmet = ['Category' => 'Head & Face', 'Sub Category' => 'Head Protection'];
+        $blank = mapBs([bsRow(['Tax Rate' => '', ...$helmet], ['VatPercent' => ''])]);
+        $noStockRow = mapBs([bsRow(['Tax Rate' => '', ...$helmet], null)]);
+
+        expect($blank->product->variants[0]->taxClass)->toBe('standard')
+            ->and($noStockRow->product->variants[0]->taxClass)->toBe('standard')
+            ->and(bsHasMessage($blank, 'VAT rate that is not 0 or 20%'))->toBeFalse();
+    });
+
+    it('does not import a SKU with an unknown tax code', function (): void {
+        $result = mapBs([bsRow(['Item-no' => 'A', 'Tax Rate' => '3'], null), bsRow(['Item-no' => 'B'])]);
+
+        expect($result->product->variants)->toHaveCount(1)
+            ->and(bsHasMessage($result, 'VAT rate that is not 0 or 20%'))->toBeTrue();
+    });
+
     it('prices a 0% line outside footwear and helmets as standard rate and reports it', function (): void {
         $result = mapBs([bsRow([], ['VatPercent' => '0.000'])]);
 
