@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+#
+# Dry run of the vendor imports: prints what each would change and writes nothing to the catalogue.
+#
+#   vs-dry          Safety Jogger, Footsure, Beeswift and Blackrock
+#   vs-dry FS BS    only these
+
+source "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/vs-lib.sh" || exit 1
+
+set_vendors "$@"
+
+main() {
+    local vendor
+
+    for vendor in "${VENDORS[@]}"; do
+        step vendorsync:catalogue "$vendor" --dry-run
+    done
+}
+
+run_logged vs-dry

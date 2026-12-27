@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+#
+# The real vendor imports. Each queues the images of new and changed products. Run vs-dry first and vs-cleanup afterwards.
+#
+#   vs-live          Safety Jogger, Footsure, Beeswift and Blackrock
+#   vs-live FS BS    only these
+#
+# A vendor that fails does not stop the others. A Footsure run archives its CSV, so running it again needs a new upload.
+
+source "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/vs-lib.sh" || exit 1
+
+set_vendors "$@"
+
+main() {
+    local vendor
+
+    for vendor in "${VENDORS[@]}"; do
+        # The text and pictures of new Blackrock products come from these saved pages. Only pages not saved yet are fetched.
+        if [ "$vendor" = BR ]; then
+            step vendorsync:blackrock-pages
+            step vendorsync:blackrock-rodo
+        fi
+
+        step vendorsync:catalogue "$vendor"
+
+        # These two have a stock feed of their own: the catalogue run leaves the stock of existing variants alone.
+        case "$vendor" in
+            SJ | BR) step vendorsync:stock "$vendor" ;;
+        esac
+    done
+}
+
+run_logged vs-live
