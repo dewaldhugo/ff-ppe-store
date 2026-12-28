@@ -12,7 +12,7 @@ use InvalidArgumentException;
  * The markup is the one set for the vendor in the admin (Vendor markups, the
  * `vendor_markups` table), else the vendor's config entry
  * (`vendorsync.vendors.{CODE}.markup`), else the default
- * (`vendorsync.markup`, 1.5). It is validated every time a mapper is resolved,
+ * (`vendorsync.markup`, VENDORSYNC_MARKUP, 1.5). It is validated every time a mapper is resolved,
  * so a bad value stops the run before any price is calculated.
  */
 final class PricingRules
@@ -44,7 +44,7 @@ final class PricingRules
             return self::validated($set, "the markup set in the admin for {$vendorCode}");
         }
 
-        $default = self::validated(config('vendorsync.markup'), 'vendorsync.markup');
+        $default = self::validated(config('vendorsync.markup'), 'VENDORSYNC_MARKUP');
         $override = config("vendorsync.vendors.{$vendorCode}.markup");
 
         if ($override === null || $override === '') {

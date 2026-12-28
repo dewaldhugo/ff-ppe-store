@@ -61,6 +61,34 @@ describe('markup per vendor', function (): void {
         expect(PricingRules::markup('SJ'))->toBe('1.5');
     });
 
+    it('takes the default from VENDORSYNC_MARKUP, and 1.5 without it', function (): void {
+        $before = $_SERVER['VENDORSYNC_MARKUP'] ?? $_ENV['VENDORSYNC_MARKUP'] ?? null;
+
+        $defaultWith = function (?string $value): mixed {
+            if ($value === null) {
+                unset($_SERVER['VENDORSYNC_MARKUP'], $_ENV['VENDORSYNC_MARKUP']);
+                putenv('VENDORSYNC_MARKUP');
+            } else {
+                $_SERVER['VENDORSYNC_MARKUP'] = $_ENV['VENDORSYNC_MARKUP'] = $value;
+                putenv("VENDORSYNC_MARKUP={$value}");
+            }
+
+            return (require config_path('vendorsync.php'))['markup'];
+        };
+
+        try {
+            expect($defaultWith(null))->toBe('1.5')
+                ->and($defaultWith('1.54'))->toBe('1.54');
+
+            config()->set('vendorsync.markup', $defaultWith('1.54'));
+
+            expect(mapperPrice('SJ'))->toBe(1540)
+                ->and(mapperPrice('FS'))->toBe(1540);
+        } finally {
+            $defaultWith($before);
+        }
+    });
+
     it('gives each mapper a calculator of its own', function (): void {
         expect(mapperCalculator('SJ'))->not->toBe(mapperCalculator('FS'));
     });
@@ -78,7 +106,7 @@ describe('markup validation', function (): void {
         config()->set("vendorsync.vendors.{$code}.markup", $bad);
 
         expect(fn () => app("vendorsync.mapper.{$code}"))
-            ->toThrow(InvalidArgumentException::class, "VENDORSYNC_{$code}_MARKUP");
+            ->toThrow(InvalidArgumentException::class, "vendorsync.vendors.{$code}.markup");
     })->with([
         ['SJ', '0.9'],
         ['SJ', '5.5'],

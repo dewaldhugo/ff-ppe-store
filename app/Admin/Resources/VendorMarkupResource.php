@@ -20,7 +20,7 @@ use Throwable;
 
 /**
  * Vendor markups in the admin (Sales): the markup of each vendor, listing price ex VAT = vendor cost x markup. The vendors are rows of
- * `vendor_markups` (SJ, FS and BS; a new vendor gets a row of its own). One with no markup set uses the default (1.5). Saving a markup
+ * `vendor_markups` (SJ, FS and BS; a new vendor gets a row of its own). One with no markup set uses the default (VENDORSYNC_MARKUP, else 1.5). Saving a markup
  * can also reprice the vendor's current listing prices at once (App\Domain\VendorSync\Import\VendorRepricer, queued): it works from the
  * stored cost and changes listing prices only, so orders and invoices keep the price they were placed at, and client prices are
  * untouched. Admins only: it changes what customers pay.
