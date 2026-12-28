@@ -77,7 +77,6 @@ final class StorefrontBrandSeeder extends Seeder
         ['heydude', 'HEYDUDE', ['HEYDUDE'], 'images/brands/heydude.png', null],
         ['mascot', 'Mascot', ['Mascot'], 'images/brands/mascot.png', '000000'],
         ['jack-jones', 'Jack & Jones', ['Jack & Jones'], 'images/brands/jack-jones.png', null],
-        ['juicy-couture', 'Juicy Couture', ['Juicy Couture'], 'images/brands/juicy-couture.png', null],
         ['vivienne-westwood', 'Vivienne Westwood', ['Vivienne Westwood'], 'images/brands/vivienne-westwood.png', null],
         ['only', 'ONLY', ['ONLY'], 'images/brands/only.png', null],
         ['hunter-safety', 'Hunter Safety', ['Hunter Safety'], 'images/brands/hunter-safety.png', null],

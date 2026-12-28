@@ -294,7 +294,7 @@ return [
         // does not sell: they were removed with `catalogue:remove-brands` and are kept out of the import here.
         'excluded_brands' => [
             'Safety Jogger',
-            'All Saints', 'Bearpaw', 'Boudavida', 'Castore', 'Columbia', 'Divaz', 'Dune', 'Florence By Mills', 'Herschel Bags',
+            'All Saints', 'Bearpaw', 'Boudavida', 'Castore', 'Columbia', 'Divaz', 'Dune', 'Florence By Mills', 'Herschel Bags', 'Juicy Couture',
             'Karen Millen', 'Sperry', 'Ted Baker',
         ],
 

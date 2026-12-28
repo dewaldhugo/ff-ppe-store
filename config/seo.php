@@ -99,11 +99,11 @@ return [
     'gone' => [
         'product_prefixes' => [
             'all-saints-', 'bearpaw-', 'boudavida-', 'castore-', 'columbia-', 'divaz-', 'dune-',
-            'florence-by-mills-', 'herschel-bags-', 'karen-millen-', 'sperry-', 'ted-baker-',
+            'florence-by-mills-', 'herschel-bags-', 'karen-millen-', 'sperry-', 'ted-baker-', 'juicy-couture-',
         ],
         'brand_slugs' => [
             'all-saints', 'bearpaw', 'boudavida', 'castore', 'columbia', 'divaz', 'dune',
-            'florence-by-mills', 'herschel-bags', 'karen-millen', 'sperry', 'ted-baker', 'ted-baker-sport',
+            'florence-by-mills', 'herschel-bags', 'karen-millen', 'sperry', 'ted-baker', 'ted-baker-sport', 'juicy-couture',
         ],
     ],
 
