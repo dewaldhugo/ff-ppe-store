@@ -101,7 +101,7 @@ it('passes when the index holds exactly the products in the database', function 
         ->assertSuccessful();
 });
 
-it('expects drafts and soft-deleted products too, because the indexer indexes them', function (): void {
+it('expects drafts, and accepts a soft-deleted product that is still in the index', function (): void {
     Product::query()->update(['status' => 'draft']);
     Product::query()->orderBy('id')->firstOrFail()->delete();
 
@@ -110,14 +110,26 @@ it('expects drafts and soft-deleted products too, because the indexer indexes th
     $this->artisan('catalogue:verify-index')->assertSuccessful();
 });
 
-it('fails and names a soft-deleted product that is missing from the index', function (): void {
+it('accepts a soft-deleted product that is missing from the index, as after merging split products', function (): void {
     $deleted = Product::query()->orderBy('id')->firstOrFail();
     $deleted->delete();
 
     fakeIndexClient(array_values(array_diff(indexTestProductIds(), [$deleted->id])));
 
     $this->artisan('catalogue:verify-index')
-        ->expectsOutputToContain("1 products are missing from the index. First 1 product IDs: {$deleted->id}")
+        ->expectsOutputToContain('1 deleted products may be in it or not.')
+        ->expectsOutputToContain('OK: no product is missing from the index.')
+        ->assertSuccessful();
+});
+
+it('fails and names a draft product that is missing from the index', function (): void {
+    $draft = Product::query()->orderBy('id')->firstOrFail();
+    $draft->update(['status' => 'draft']);
+
+    fakeIndexClient(array_values(array_diff(indexTestProductIds(), [$draft->id])));
+
+    $this->artisan('catalogue:verify-index')
+        ->expectsOutputToContain("1 products are missing from the index. First 1 product IDs: {$draft->id}")
         ->assertFailed();
 });
 

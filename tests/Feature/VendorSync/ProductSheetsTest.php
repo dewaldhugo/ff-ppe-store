@@ -277,3 +277,28 @@ it('runs from the command, one product or all, and reports what it did', functio
 
     $this->artisan('vendorsync:product-sheets', ['vendor' => 'XX'])->expectsOutputToContain("Unknown vendor 'XX'")->assertFailed();
 });
+
+it('succeeds but says so when a sheet matches no colour', function (): void {
+    importLigeroWithSheets(function (array $payload): array {
+        $payload['documents'] = [
+            ['type' => 'PRODUCT_SHEET', 'label' => 'English', 'fileName' => 'a', 'url' => 'https://ws.safetyjogger.com/document/PRODUCT_SHEET/LIGERO/en/LIGERO_NAV_en.pdf'],
+            ['type' => 'PRODUCT_SHEET', 'label' => 'English', 'fileName' => 'b', 'url' => 'https://ws.safetyjogger.com/document/PRODUCT_SHEET/LIGERO/en/LIGERO_XXX_en.pdf'],
+        ];
+
+        return $payload;
+    });
+
+    $this->artisan('vendorsync:product-sheets', ['vendor' => 'SJ'])
+        ->expectsOutputToContain('284096: no colour matches the sheet')
+        ->assertSuccessful();
+});
+
+it('fails from the command when a sheet cannot be downloaded', function (): void {
+    importLigeroWithSheets(answer: fn (Request $request) => str_contains($request->url(), '/document/PRODUCT_SHEET/')
+        ? Http::response('missing', 404)
+        : null);
+
+    $this->artisan('vendorsync:product-sheets', ['vendor' => 'SJ'])
+        ->expectsOutputToContain('HTTP 404')
+        ->assertFailed();
+});
