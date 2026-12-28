@@ -25,6 +25,11 @@ use Throwable;
  * soft-deleted products while scout.soft_delete is true) and then each
  * product's own shouldBeSearchable(). It is not "published": drafts are
  * indexed too, because the admin panel searches the same index.
+ *
+ * A soft-deleted product may be in the index or not: Scout keeps it, marked
+ * deleted, and the storefront filters it out, while merging split products
+ * (vendorsync:merge-splits) takes the merged ones out on purpose. Its absence
+ * is therefore not a problem.
  */
 final class VerifyIndex extends Command
 {
@@ -82,11 +87,13 @@ final class VerifyIndex extends Command
     {
         $expected = $this->expectedIds();
         $indexed = $this->indexedIds($index);
-        $missing = array_keys(array_diff_key($expected, $indexed));
+        // Keyed by product ID, true for a soft-deleted one.
+        $missing = array_keys(array_filter(array_diff_key($expected, $indexed), fn (bool $deleted): bool => ! $deleted));
+        $deleted = count(array_filter($expected));
         $extra = array_keys(array_diff_key($indexed, $expected));
         $problems = 0;
 
-        $this->line(sprintf('Index [%s]: %d documents. Expected %d products (every product Scout indexes, drafts and soft-deleted included).', $uid, $documents, count($expected)));
+        $this->line(sprintf('Index [%s]: %d documents. Expected %d products (every product Scout indexes, drafts included). %d deleted products may be in it or not.', $uid, $documents, count($expected) - $deleted, $deleted));
 
         $problems += $this->report($missing, 'products are missing from the index', 'OK: no product is missing from the index.');
         $problems += $this->report($extra, 'documents in the index are not products that should be indexed', 'OK: no unexpected document in the index.');
@@ -109,7 +116,7 @@ final class VerifyIndex extends Command
     }
 
     /**
-     * @return array<int, true>
+     * @return array<int, bool> Product ID => whether it is soft-deleted.
      */
     private function expectedIds(): array
     {
@@ -120,7 +127,7 @@ final class VerifyIndex extends Command
             ->chunkById(500, function ($products) use (&$ids): void {
                 foreach ($products as $product) {
                     if ($product->shouldBeSearchable()) {
-                        $ids[(int) $product->id] = true;
+                        $ids[(int) $product->id] = $product->trashed();
                     }
                 }
             });

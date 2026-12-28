@@ -45,8 +45,9 @@ final class ProductSheetsCommand extends Command
 
         $totals = ['products' => 0, 'downloaded' => 0, 'kept' => 0, 'removed' => 0];
         $problems = [];
+        $unmatched = [];
 
-        $query->chunkById(100, function ($links) use ($sheets, &$totals, &$problems): void {
+        $query->chunkById(100, function ($links) use ($sheets, &$totals, &$problems, &$unmatched): void {
             foreach ($links as $link) {
                 $result = $sheets->sync($link, (bool) $this->option('refresh'));
 
@@ -56,7 +57,7 @@ final class ProductSheetsCommand extends Command
                 $totals['removed'] += $result->removed;
 
                 foreach ($result->unmatched as $url) {
-                    $problems[] = "{$link->vendor_product_id}: no colour matches the sheet {$url}";
+                    $unmatched[] = "{$link->vendor_product_id}: no colour matches the sheet {$url}";
                 }
 
                 foreach ($result->failed as $failure) {
@@ -75,7 +76,8 @@ final class ProductSheetsCommand extends Command
 
         $this->line("{$vendorCode}: {$totals['products']} products, {$totals['downloaded']} product sheets downloaded, {$totals['kept']} already stored, {$totals['removed']} removed.");
 
-        foreach ($problems as $problem) {
+        // A sheet for a colour the product does not have is the vendor's data, not a failure of the run.
+        foreach ([...$unmatched, ...$problems] as $problem) {
             $this->warn("  {$problem}");
         }
 
