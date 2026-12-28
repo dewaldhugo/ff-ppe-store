@@ -11,6 +11,7 @@ use Illuminate\Contracts\Cache\Lock;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
+use Throwable;
 
 /**
  * Persists runs in `sync_runs` and raises the alert for runs that failed or
@@ -53,7 +54,14 @@ final class RunRecorder
             return null;
         }
 
-        $this->failLeftover($vendor, $type, $staleAfterSeconds);
+        // The caller only releases a lock it was given, so one that is not handed over is released here.
+        try {
+            $this->failLeftover($vendor, $type, $staleAfterSeconds);
+        } catch (Throwable $exception) {
+            $lock->release();
+
+            throw $exception;
+        }
 
         return $lock;
     }
@@ -132,7 +140,9 @@ final class RunRecorder
     }
 
     /**
-     * Failed, aborted and stale runs are logged at error level and mailed.
+     * Failed, aborted and stale runs are logged at error level and mailed. An
+     * alert that cannot be mailed is logged and never stops the caller: the
+     * import it reports on (or the one starting after it) matters more.
      */
     public function alert(SyncRun $run): void
     {
@@ -152,7 +162,11 @@ final class RunRecorder
         $email = config('vendorsync.alert_email');
 
         if (filled($email)) {
-            Notification::route('mail', $email)->notify(new SyncRunAlert($run));
+            try {
+                Notification::route('mail', $email)->notify(new SyncRunAlert($run));
+            } catch (Throwable $exception) {
+                Log::error("VendorSync could not mail the alert for {$run->type} run {$run->id} of {$run->vendor->code}: {$exception->getMessage()}");
+            }
         }
     }
 }
