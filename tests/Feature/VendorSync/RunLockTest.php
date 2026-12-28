@@ -12,10 +12,13 @@ use App\Domain\VendorSync\Import\StockSync;
 use App\Domain\VendorSync\Models\SyncRun;
 use App\Domain\VendorSync\Models\VendorProduct;
 use App\Domain\VendorSync\Notifications\SyncRunAlert;
+use Illuminate\Notifications\ChannelManager;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Lunar\Models\Product;
+use Symfony\Component\Mailer\Exception\TransportException;
 use Tests\Support\VendorSync;
 
 beforeEach(function (): void {
@@ -193,6 +196,29 @@ it('only fails an image run that is older than the lock, since image runs finish
         ->assertFailed();
 
     expect(VendorProduct::query()->count())->toBe(32);
+});
+
+it('carries on when the alert cannot be mailed, and does not leave the lock behind', function (): void {
+    Log::spy();
+    config()->set('vendorsync.alert_email', 'alerts@example.com');
+    VendorSync::footsureFile();
+    VendorSync::import('FS');
+
+    Notification::swap(Mockery::mock(ChannelManager::class, function ($mock): void {
+        $mock->shouldReceive('send')->once()->andThrow(new TransportException('certificate verify failed'));
+    }));
+
+    $old = leftoverRun('FS', 'images', '5 hours');
+
+    app(ImageRun::class)->dispatch('FS', 'no-such-product');
+
+    expect($old->refresh()->status)->toBe('failed')
+        // The new image run was started and closed, so the mail failure did not stop it.
+        ->and(SyncRun::query()->where('type', 'images')->where('status', 'succeeded')->count())->toBe(1)
+        ->and(Cache::lock(lockName('FS', 'images'), 60)->get())->toBeTrue();
+
+    Log::shouldHaveReceived('error')->withArgs(fn (string $message): bool => str_contains($message, 'could not mail the alert')
+        && str_contains($message, 'certificate verify failed'))->once();
 });
 
 it('queues no image jobs with --without-images or when queue_images is off, and says how to queue them later', function (): void {
